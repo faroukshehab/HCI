@@ -1356,3 +1356,6 @@ small { font-size: var(--fs-xs); }
 }
 /* The arrow points down when the latest score is lower (H2: matches the words next to it). */
 .trend-pill.down svg { transform: scaleY(-1); }
+
+/* ---- Chunk 5: teacher screens ---- */
+.icon-pill svg { flex: 0 0 auto; }

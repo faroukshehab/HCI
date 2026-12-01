@@ -198,6 +198,13 @@ function queueState(data: AssessmentAppData, submission: SubmissionRecord) {
 function stateTone(state: string) {
   return state === STATE_READY || state === STATE_SHARED ? "ok" : state === STATE_READING ? "info" : "warn";
 }
+// B (L4-NoColour): every status pill carries an icon and a word, not colour alone.
+function stateIcon(state: string): IconName {
+  return state === STATE_READY || state === STATE_SHARED || state === "Up to date" ? "check" : state === STATE_READING ? "clock" : state === STATE_CHECK_TEXT ? "scan" : "alert";
+}
+function StatePill({ state, tone }: { state: string; tone?: string }) {
+  return <span className={`pill icon-pill ${tone ?? stateTone(state)}`}><Icon name={stateIcon(state)} size={14}/>{state}</span>;
+}
 
 function shortTitle(title: string) {
   return title.split(": ")[1] ?? title;
@@ -334,7 +341,7 @@ function SubmissionRow({ data, submission, onReview }: { data: AssessmentAppData
   return <Button className="student-row" onClick={() => onReview(submission.id)}>
     <Avatar initials={student.initials} color={student.color}/>
     <span className="student-info"><strong>{student.name}</strong><small>{assessment.subject} · {shortTitle(assessment.title)}</small></span>
-    <span className="row-state"><span className={"pill " + stateTone(state)}>{state}</span>{note && <small className={submission.reopened ? "row-note" : "row-note flag"}><Icon name={submission.reopened ? "clock" : "alert"} size={13}/> {note}</small>}</span>
+    <span className="row-state"><StatePill state={state}/>{note && <small className={submission.reopened ? "row-note" : "row-note flag"}><Icon name={submission.reopened ? "clock" : "alert"} size={13}/> {note}</small>}</span>
     <span className="row-score" title={submission.status === "published" ? "Teacher-approved and visible to the student" : allApproved ? "All marks approved by you, not shared yet" : "Includes marks that still follow the AI suggestion"}>{scoreLabel}</span>
     <Icon name="chevron" size={18}/>
   </Button>;
@@ -483,14 +490,15 @@ interface SupportHandlers {
 const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
 
 function PriorityPill({ priority }: { priority?: SupportPriority }) {
-  return priority ? <span className={`pill ${PRIORITY_WORDS[priority].tone}`}>{PRIORITY_WORDS[priority].label}</span> : <span className="pill">No current concern</span>;
+  return priority ? <span className={`pill icon-pill ${PRIORITY_WORDS[priority].tone}`}><Icon name={priority === "monitoring" ? "eye" : "alert"} size={14}/>{PRIORITY_WORDS[priority].label}</span> : <span className="pill icon-pill"><Icon name="check" size={14}/>No current concern</span>;
 }
 function StatusPill({ status }: { status?: SupportStatus }) {
-  return status ? <span className={`pill status-pill status-${status}`}>{STATUS_WORDS[status]}</span> : null;
+  return status ? <span className={`pill icon-pill status-pill status-${status}`}><Icon name={statusIcons[status]} size={14}/>{STATUS_WORDS[status]}</span> : null;
 }
 function DemoTag() {
   return <span className="pill demo-tag" title="Simulated demo data: not a real teacher record">Simulated demo</span>;
 }
+const statusIcons: Record<SupportStatus, IconName> = { new: "bell", reviewed: "eye", support: "check", improving: "trend", resolved: "check", dismissed: "close" };
 
 /** The answers behind a signal or topic, each with a button to open it in the review. */
 function EvidenceList({ data, evidence, onReviewAnswer, limit = 6 }: { data: AssessmentAppData; evidence: Evidence[]; onReviewAnswer: (submissionId: string, questionId?: string) => void; limit?: number }) {
@@ -849,7 +857,7 @@ function TeacherStudents({ data, searchTerm, onSearch, onReview, onProfile }: { 
         <span role="cell" className="student-cell"><Avatar initials={student.initials} color={student.color}/><span><button type="button" className="student-link" onClick={() => onProfile(student.id)}>{student.name}</button><small>Age {student.age}{(() => { const practice = (data.practiceLog ?? []).filter((entry) => entry.studentId === student.id); return practice.length ? ` · practised at home ${practice.length}×` : ""; })()}</small></span></span>
         <span role="cell">{published.length}</span>
         <span role="cell">{average === undefined ? "—" : average + "%"}</span>
-        <span role="cell"><span className={`pill ${needsReview ? stateTone(state) : ""}`}>{state}</span></span>
+        <span role="cell"><StatePill state={state} tone={needsReview ? stateTone(state) : ""}/></span>
         <span role="cell"><Button className="secondary-button btn-sm" disabled={!needsReview && !latestShared} onClick={() => { const target = needsReview ?? latestShared; if (target) onReview(target.id); }}>{needsReview ? "Review" : latestShared ? "View latest" : "No results yet"}</Button></span>
       </div>; })}
       {rows.length === 0 && <div className="empty"><span className="no-matches"><strong>No students match “{searchTerm.trim()}”.</strong><Button className="secondary-button btn-sm" onClick={() => onSearch("")}>Clear search</Button></span></div>}
