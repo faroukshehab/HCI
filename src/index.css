@@ -1382,3 +1382,5 @@ small { font-size: var(--fs-xs); }
 .new-tag { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px; background: var(--brand); color: #fff; font-size: var(--fs-xs); font-weight: 700; line-height: 1.5; margin-right: 8px; vertical-align: 1px; }
 .notification-item { padding: 12px; }
 .notification-dot { width: 10px; height: 10px; }
+/* Never smaller than A: the step numbers in the student's send dialog and the "Demo example" badge in the bell were 13px in B (A: 14px or more there). */
+.stepper-num, .demo-badge { font-size: var(--fs-xs); }
