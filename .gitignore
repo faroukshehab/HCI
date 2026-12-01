@@ -23,3 +23,6 @@ logs/
 # Local working material (reports, screenshots, test scripts with machine-specific paths) and editor settings
 /Claude outputs/
 /.claude/
+
+# Compiled modules for the data test suites
+/tests/.out/
