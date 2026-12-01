@@ -27,3 +27,11 @@ Only selectors or expected text changed. No check was weakened or removed.
 |---|---|---|
 | `tests/browser/enh-confidence.part.mjs`, `enh-questions.part.mjs`, `enh-suite-s1.part.mjs`, `enh-suite-s2.part.mjs` (6 places) | `btn('.dialog-actions button', 'sample')` → `btn('.upload-dialog button', 'sample')` | B-17 moved "Use a sample exam (demo)" next to the file chooser |
 | `tests/browser/enh-suite-s1.part.mjs` (1 check), `enh-suite-s2.part.mjs` (2 checks) | `T('.work-list')` → `T('[aria-labelledby="sent-title"] .work-list')`; expected text unchanged ("waiting for your teacher", "Sent ✓", "taking another look") | B-17 split My work into "To send" and "Sent"; a sent card is in the second list (commit `588c959`) |
+
+## Compromises
+
+| Item | What B does | Why not more |
+|---|---|---|
+| Browser Back button and B-15 | The "Leave without sending?" guard covers the sidebar, the role switch and notifications, but not the browser's Back/Forward buttons | Catching Back would need changes to routing (hash history); left as is (approved in the chunk 2 review) |
+| Notification type labels and the "Demo example" badge | Unchanged on student screens | They are demo content; changing them would break content parity (Phase 2 future work) |
+| V shortcut | Not added; shortcuts only move between questions | A's rule: shortcuts never mark, verify or share (H5 over H7) |
