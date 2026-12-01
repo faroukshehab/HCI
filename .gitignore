@@ -26,3 +26,6 @@ logs/
 
 # Compiled modules for the data test suites
 /tests/.out/
+
+# MS4 screenshots are kept locally (Git LFS is not installed)
+/docs/ms4/screenshots/
