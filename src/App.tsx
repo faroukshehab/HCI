@@ -235,18 +235,24 @@ function useUnsentDraft(label: string, dirty: boolean) {
   useEffect(() => () => { unsentDrafts.delete(id.current); }, []);
 }
 
-function HelpInboxItem({ request, studentName, question, before, onReply }: { request: HelpRequestRecord; studentName: string; question: string; before: HelpRequestRecord[]; onReply: (id: string, response: string) => void }) {
+function HelpInboxItem({ request, student, question, work, before, onReply }: { request: HelpRequestRecord; student: { name: string; initials: string; color?: string }; question: string; work: string; before: HelpRequestRecord[]; onReply: (id: string, response: string) => void }) {
+  const studentName = student.name;
+  const firstName = studentName.split(" ")[0];
   const [draft, setDraft] = useState(request.response ?? "");
   useUnsentDraft(`your reply to ${studentName}`, draft.trim() !== (request.response ?? "").trim());
-  return <article className="help-inbox-item">
-    <div className="help-inbox-meta"><strong>{studentName}</strong><span className="muted small">{dateLabel(request.createdAt)} · {request.language === "de" ? "German" : "English"}</span></div>
-    <p className="help-question">{question}</p>
-    {before.length > 0 && <p className="help-ladder-used"><span className="muted small">Help seen first:</span> {before.map((item) => <span key={item.id} className={`pill ${item.helpful === false ? "warn" : item.helpful ? "ok" : ""}`}>{ladderWords[stepOf(item)]}{item.helpful === false ? " · didn’t help" : item.helpful ? " · helped" : ""}</span>)}</p>}
+  const open = request.status === "open";
+  // B-25 (H6, H4): the same order as the student's Get help page: who, which question, what they tried, what they asked, then the reply.
+  return <article className={`help-inbox-item ${open ? "is-open" : "is-answered"}`} aria-label={`${studentName}: ${open ? "waiting for your reply" : "answered"}`}>
+    <div className="help-inbox-meta"><Avatar initials={student.initials} color={student.color}/><span className="help-inbox-who"><strong>{studentName}</strong><span className="muted">{dateLabel(request.createdAt)} · {request.language === "de" ? "German" : "English"}</span></span>{open ? <span className="pill icon-pill warn"><Icon name="clock" size={14}/>Waiting for your reply</span> : <span className="pill icon-pill ok"><Icon name="check" size={14}/>Answered</span>}</div>
+    <div className="help-question-card"><span className="help-q-num">{work}</span><p className="help-question">{question}</p></div>
+    {before.length > 0 && <p className="help-ladder-used"><span className="muted">Help seen first:</span> {before.map((item) => <span key={item.id} className={`pill ${item.helpful === false ? "warn" : item.helpful ? "ok" : ""}`}>{ladderWords[stepOf(item)]}{item.helpful === false ? " · didn’t help" : item.helpful ? " · helped" : ""}</span>)}</p>}
     {request.tried && <p className="help-tried"><small>Already tried</small>“{request.tried}”</p>}
-    {request.message && <p className="help-message">“{request.message}”</p>}
-    {request.status === "open" ? <div className="help-reply-form">
-      <div className="quick-replies" role="group" aria-label="Reply starters">{quickReplies[request.language].map((text) => <Button key={text} className="chip-button" onClick={() => setDraft((current) => (current ? current.trimEnd() + " " : "") + text)}>{text.trim()}</Button>)}</div>
-      <label className="sr-only" htmlFor={`help-reply-${request.id}`}>Reply to {studentName}</label><textarea id={`help-reply-${request.id}`} className="input" lang={request.language} value={draft} onChange={(event)=>setDraft(event.target.value)} placeholder="Write a reply"/><Button className="primary-button" disabled={!draft.trim()} onClick={()=>onReply(request.id, draft.trim())}>Send reply</Button></div>
+    {request.message && <p className="help-message-block"><small>{firstName} asks</small><span className="help-message">“{request.message}”</span></p>}
+    {open ? <div className="help-reply-form">
+      <label className="help-reply-label" htmlFor={`help-reply-${request.id}`}>Your reply to {firstName}</label>
+      <div className="quick-replies" role="group" aria-label="Reply starters"><span className="muted quick-label">Reply starters (added to your reply):</span>{quickReplies[request.language].map((text) => <Button key={text} className="chip-button" onClick={() => setDraft((current) => (current ? current.trimEnd() + " " : "") + text)}>{text.trim()}</Button>)}</div>
+      <textarea id={`help-reply-${request.id}`} className="input" lang={request.language} value={draft} onChange={(event)=>setDraft(event.target.value)} placeholder="Write a reply"/>
+      <div className="help-reply-actions"><span className="muted">{draft.trim() ? `${firstName} sees this on their Get help page and in their bell.` : "Write a reply or pick a starter to send."}</span><Button className="primary-button" disabled={!draft.trim()} onClick={()=>onReply(request.id, draft.trim())}>Send reply</Button></div></div>
       : <p className="help-reply"><small>Your reply</small>{request.response}</p>}
   </article>;
 }
@@ -922,7 +928,7 @@ function TeacherHelpRequests({ data, onReply, onNoteSeen }: { data: AssessmentAp
   const requests = data.helpRequests.filter((request) => request.kind === "teacher").slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const open = requests.filter((request) => request.status === "open");
   const answered = requests.filter((request) => request.status !== "open");
-  const render = (request: HelpRequestRecord) => { const question = getAssessment(data, request.assessmentId).questions[request.language].find((item) => item.id === request.questionId); const before = helpForQuestion(data, { studentId: request.studentId, assessmentId: request.assessmentId, questionId: request.questionId, assignmentId: request.assignmentId, before: request.createdAt }).filter((item) => item.kind !== "teacher"); return <HelpInboxItem key={request.id} request={request} studentName={getStudent(data, request.studentId).name} question={question?.prompt ?? "Assessment question"} before={before} onReply={onReply}/>; };
+  const render = (request: HelpRequestRecord) => { const question = getAssessment(data, request.assessmentId).questions[request.language].find((item) => item.id === request.questionId); const before = helpForQuestion(data, { studentId: request.studentId, assessmentId: request.assessmentId, questionId: request.questionId, assignmentId: request.assignmentId, before: request.createdAt }).filter((item) => item.kind !== "teacher"); const assignment = request.assignmentId ? data.assignments.find((item) => item.id === request.assignmentId) : undefined; const templateIds = assignment?.templateId ? data.templates.find((template) => template.id === assignment.templateId)?.questionIds : undefined; const all = getAssessment(data, request.assessmentId).questions[request.language]; const questions = templateIds ? templateIds.flatMap((id) => all.filter((item) => item.id === id)) : all.filter((item) => !item.custom); const number = questions.findIndex((item) => item.id === request.questionId) + 1; const work = (assignment ? assignmentLabel(data, assignment) : getAssessment(data, request.assessmentId).title) + (number > 0 ? ` · Question ${number}` : ""); return <HelpInboxItem key={request.id} request={request} student={getStudent(data, request.studentId)} question={question?.prompt ?? "Assessment question"} work={work} before={before} onReply={onReply}/>; };
   return <div className="page page-narrow">
     <PageHead title="Help requests" sub={open.length ? `${open.length} waiting for your reply` : "You’ve answered every request."}/>
     {open.length > 0 && <section className="help-inbox-list">{open.map(render)}</section>}

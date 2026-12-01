@@ -1359,3 +1359,19 @@ small { font-size: var(--fs-xs); }
 
 /* ---- Chunk 5: teacher screens ---- */
 .icon-pill svg { flex: 0 0 auto; }
+/* B-25 Help requests: one card order shared with the student's Get help page */
+.help-inbox-item { gap: 12px; }
+.help-inbox-item.is-open { border-color: var(--brand-line); }
+.help-inbox-meta { align-items: center; gap: 12px; justify-content: flex-start; }
+.help-inbox-who { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.help-inbox-item .help-question-card .help-question { margin: 0; font-size: var(--fs-md); }
+.help-message-block { margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.help-message-block small { font-size: var(--fs-xs); font-weight: 600; color: var(--text-2); }
+.help-message-block .help-message { font-size: var(--fs-md); color: var(--text); }
+.help-reply-form { flex-direction: column; align-items: stretch; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
+.help-reply-label { font-weight: 600; }
+.quick-replies { align-items: center; }
+.quick-label { margin-right: 4px; }
+.chip-button { min-height: 36px; }
+.help-reply-form textarea { flex: none; width: 100%; }
+.help-reply-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
