@@ -1,3 +1,3 @@
-/** MS4 study: a neutral label so participants can tell the two versions apart.
- *  Design A shows "Version 1", Design B shows "Version 2". Nothing else differs because of this file. */
-export const STUDY_VERSION_LABEL = "Version 1";
+/** MS4 study: a neutral label so participants can tell the two versions apart without implying an order.
+ *  Design A shows "Version K", Design B shows "Version M". Nothing else differs because of this file. */
+export const STUDY_VERSION_LABEL = "Version K";
