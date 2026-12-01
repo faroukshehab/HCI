@@ -64,7 +64,7 @@ if (FEATURES.includes("s2")) {
   check(P('text change keeps the approved mark and asks for a choice'), a1.teacherScore === before && a1.suggestionChanged === true && await js(`return !!document.querySelector('.suggestion-changed')`), JSON.stringify({ before, now: a1.teacherScore, ai: a1.aiScore }));
   check(P('publish is blocked'), await js(`return ${pub}.disabled`));
   check(P('title bar says what is left'), /2 things to do before sharing/.test(await T('.review-actions')), await T('.review-actions'));
-  await js(`btn('.qnav-item', 'Summary').click(); await wait(120); btn('.publish-checklist details', 'Show each item').open = true; await wait(60);`);
+  await js(`btn('.qnav-item', 'Summary').click(); await wait(120); btn('.publish-checklist details', 'Items to do').open = true; await wait(60);`);
   const rail = await T('.publish-checklist');
   check(P('checklist explains the changed mark in words'), /Choose changed marks \| 1 left/.test(rail) && /text changed after you approved/.test(rail), rail.slice(0, 260));
   await js(`btn('.qnav-item', 'Question 1').click(); await wait(120); btn('.verification-actions .primary-button', 'verify').click(); await wait(120);`);
@@ -84,7 +84,7 @@ if (FEATURES.includes("s2")) {
   await js(`const id = JSON.parse(localStorage.getItem('${KEY}')).submissions.find(s => s.fileName === 'plants-scan.png').id; location.hash = '#/teacher/review/' + id; await wait(300);`); await js(helpers);
   check(P('state survives leaving the review (still ready)'), await js(`return !${pub}.disabled`));
   await js(`${pub}.click(); await wait(100); const sb = btn('.dialog-actions button', 'Share results'); sb.click(); sb.click(); await wait(250);`);
-  check(P('double-clicking "Share results" shares once, with no error message'), !/can’t be shared/.test(await T('.toast')) && /published for Omar/.test(await T('.toast')) && /notified/.test(await T('.toast')), await T('.toast'));
+  check(P('double-clicking "Share results" shares once, with no error message'), !/can’t be shared/.test(await T('.toast')) && /shared with Omar/.test(await T('.toast')) && /notified/.test(await T('.toast')), await T('.toast'));
   const shared = (await subs()).find(s => s.fileName === 'plants-scan.png');
   check(P('published after confirming'), shared.status === 'published' && !!shared.publishedAt);
   await js(`document.querySelector('.icon-button.notification').click(); await wait(100);`);

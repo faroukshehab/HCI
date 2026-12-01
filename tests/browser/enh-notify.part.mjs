@@ -80,7 +80,7 @@ if (FEATURES.includes("notify")) {
     check(`Cancel: nothing is shared and no notification is created (${w})`, await js(`return sub('${ID}').status === 'needs_review' && !notes('omar').some(n => n.submissionId === '${ID}') && !document.querySelector('.confirm-dialog')`));
     await js(`document.querySelector('.final-publish button').click(); await wait(120); const b = btn('.confirm-dialog button', 'Share results'); b.click(); b.click(); await wait(300);`);
     const pub = await js(`return { status: sub('${ID}').status, n: notes('omar').filter(n => n.submissionId === '${ID}').length, kind: notes('omar').find(n => n.submissionId === '${ID}')?.kind, toast: toastText() }`);
-    check(`Confirmed once (double-click): published, exactly one notification, "Results published … notified" (${w})`, pub.status === 'published' && pub.n === 1 && pub.kind === 'result' && /Results published for Omar Hassan/.test(pub.toast) && /notified/.test(pub.toast), JSON.stringify(pub));
+    check(`Confirmed once (double-click): published, exactly one notification, "Results shared … notified" (${w})`, pub.status === 'published' && pub.n === 1 && pub.kind === 'result' && /Results shared with Omar Hassan/.test(pub.toast) && /notified/.test(pub.toast), JSON.stringify(pub));
     // Student receives it
     await js(`await role('Student'); await openBell();`);
     const bell = await js(`const first = document.querySelector('.notification-entry'); return { badge: document.querySelector('.notification span')?.innerText, first: first?.innerText.replace(/\\n/g, ' '), unread: first?.classList.contains('is-unread'), markBtn: !!first?.querySelector('.mark-one-read') }`);
