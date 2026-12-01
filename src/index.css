@@ -1195,3 +1195,4 @@ details.more[open] .signal-text em { display: none; }
 }
 main:focus { outline: none; }
 @media (max-width: 600px) { .bar-chart { overflow-x: auto; } .bar-plot { min-width: 420px; } }
+.study-version { margin: 0 0 8px; padding: 0 8px; font-size: var(--fs-xs); color: var(--text-3); }
