@@ -1215,3 +1215,44 @@ details.more[open] .signal-text em { display: none; }
 main:focus { outline: none; }
 @media (max-width: 600px) { .bar-chart { overflow-x: auto; } .bar-plot { min-width: 420px; } }
 .study-version { margin: 0 0 8px; padding: 0 8px; font-size: var(--fs-cap); color: var(--text-3); }
+
+/* ===========================================================================
+   Design B — T1 student upload (chunk 2)
+   =========================================================================== */
+.work-group { display: flex; flex-direction: column; gap: var(--sp-3); }
+.work-group-title { font-size: var(--fs-lg); font-weight: 700; }
+.work-group-title .muted { font-weight: 500; }
+.work-unit { display: block; color: var(--text-2); font-size: var(--fs-sm); margin-top: 2px; }
+.work-card .pill svg { flex: 0 0 auto; }
+/* Stepper: where the student is, in numbers and words (H1) */
+.stepper { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--sp-2); align-items: center; }
+.stepper li { display: flex; align-items: center; gap: 8px; font-size: var(--fs-sm); color: var(--text-2); font-weight: 500; }
+.stepper li + li::before { content: ""; width: 28px; height: 2px; background: var(--border-strong); margin-right: 4px; }
+.stepper li.current { color: var(--text); font-weight: 700; }
+.stepper-num { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--border-strong); font-size: var(--fs-cap); font-weight: 700; background: var(--surface); }
+.stepper li.current .stepper-num { background: var(--brand); border-color: var(--brand); color: #fff; }
+.stepper li.done .stepper-num { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.upload-dialog { width: min(660px, 100%); }
+.upload-body { display: flex; flex-direction: column; gap: var(--sp-4); }
+.field-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
+.field-stack select { width: 100%; }
+.upload-dropzone.has-error { border-color: var(--bad); }
+.file-error span strong { margin-right: 4px; }
+/* B-05: display-only thumbnails */
+.thumb-row { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+.thumb-row img { display: block; width: 88px; height: 88px; object-fit: cover; border-radius: var(--r-sm); border: 1px solid var(--border-strong); background: var(--surface-sunk); }
+.thumb-row.large img { width: 132px; height: 132px; }
+.thumb-none { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-sm); background: var(--surface-sunk); color: var(--text-2); font-weight: 500; }
+.face-option { min-height: 48px; padding: 8px 16px; }
+/* Sticky footer with a live checklist: the next step and what is missing are always visible (H1, H5, H6) */
+.upload-dialog .dialog-footer { position: sticky; bottom: -28px; margin: 0 -28px -28px; padding: 12px 28px 16px; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 16px; border-radius: 0 0 var(--r-lg) var(--r-lg); box-shadow: 0 -6px 16px rgba(28, 28, 30, .06); }
+.upload-dialog .dialog-footer .hint-line { grid-column: 1; grid-row: 2; }
+.upload-dialog .dialog-footer .dialog-actions { grid-column: 2; grid-row: 1 / span 2; }
+.sample-line { margin-top: calc(-1 * var(--sp-2)); }
+.ready-list { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--sp-4); flex-wrap: wrap; font-size: var(--fs-sm); color: var(--text-2); }
+.ready-list li { display: inline-flex; align-items: center; gap: 6px; }
+.ready-list li.is-done { color: var(--ok); font-weight: 600; }
+.upload-dialog .hint-line { text-align: left; }
+.submission-preview > div { grid-template-columns: 150px minmax(0, 1fr) auto; align-items: start; }
+.change-link { min-height: 32px; padding: 0 8px; font-size: var(--fs-sm); }
+@media (max-width: 560px) { .submission-preview > div { grid-template-columns: minmax(0, 1fr) auto; } .submission-preview dt { grid-column: 1 / -1; } }

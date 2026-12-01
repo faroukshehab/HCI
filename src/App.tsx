@@ -1733,7 +1733,7 @@ function TeacherAssessments({ data, practice, tabRoute, onTabRoute, onSaveTempla
   </div>;
 }
 
-function StudentHome({ data, onOpen, onOpenResult, onMarkSeen }: { data: AssessmentAppData; onOpen: (page: string) => void; onOpenResult: (id: string) => void; onMarkSeen: (id: string) => void }) {
+function StudentHome({ data, onOpen, onOpenResult, onMarkSeen, onSendWork }: { data: AssessmentAppData; onOpen: (page: string) => void; onOpenResult: (id: string) => void; onMarkSeen: (id: string) => void; onSendWork: (assignmentId: string) => void }) {
   const published = data.submissions.filter((submission) => submission.studentId === DEMO_STUDENT_ID && submission.status === "published").sort((a,b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""));
   // The next assessment is the earliest one Omar has not sent yet.
   const unsent = data.assignments.filter((assignment)=>assignment.studentId===DEMO_STUDENT_ID && !getAssignmentSubmission(data, assignment)).slice().sort((a,b)=>dueDateOrder(assignmentDue(data,a))-dueDateOrder(assignmentDue(data,b)));
@@ -1749,9 +1749,10 @@ function StudentHome({ data, onOpen, onOpenResult, onMarkSeen }: { data: Assessm
   ];
   return <div className="page page-narrow">
     <PageHead title="Hi Omar"/>
-    {notification ? <div className="next-up"><span className="next-up-icon"><Icon name="bell"/></span><div><strong>{notification.resultUpdated ? "Your teacher updated a result" : "Your teacher shared a new result"}</strong><span>{getAssessment(data, notification.assessmentId).title}</span></div><Button className="primary-button" onClick={() => { onMarkSeen(notification.id); onOpenResult(notification.id); }}>See it</Button></div>
-      : nextAssessment ? <div className="next-up"><span className="next-up-icon"><Icon name="book"/></span><div><small>Next</small><strong>{nextAssessment.title}</strong><span>{dueDateCopy(assignmentDue(data, nextAssignment))}</span></div><Button className="primary-button" onClick={() => onOpen("My work")}><Icon name="upload"/> Send my work</Button></div>
-      : <div className="next-up"><span className="next-up-icon done"><Icon name="check"/></span><div><strong>You’re all caught up!</strong><span>Your teacher will check your work.</span></div></div>}
+    {/* Design B: a new result and the next assessment to send are both shown, so "Send my work" is one click from Home (H6, L3-KLM). */}
+    {notification && <div className="next-up"><span className="next-up-icon"><Icon name="bell"/></span><div><strong>{notification.resultUpdated ? "Your teacher updated a result" : "Your teacher shared a new result"}</strong><span>{getAssessment(data, notification.assessmentId).title}</span></div><Button className="primary-button" onClick={() => { onMarkSeen(notification.id); onOpenResult(notification.id); }}>See it</Button></div>}
+    {nextAssessment ? <div className="next-up"><span className="next-up-icon"><Icon name="book"/></span><div><small>Next</small><strong>{(nextAssignment.templateId ? data.templates.find((item) => item.id === nextAssignment.templateId)?.title : undefined) ?? nextAssessment.title}</strong><span>{nextAssignment.templateId ? `${nextAssessment.title} · ` : ""}{dueDateCopy(assignmentDue(data, nextAssignment))}</span></div><Button className="primary-button" onClick={() => onSendWork(nextAssignment.id ?? "")}><Icon name="upload"/> Send my work</Button></div>
+      : !notification && <div className="next-up"><span className="next-up-icon done"><Icon name="check"/></span><div><strong>You’re all caught up!</strong><span>Your teacher will check your work.</span></div></div>}
     {latest && (() => {
       // "How you're doing": only teacher-shared information, in child-friendly words.
       const average = Math.round(published.reduce((sum, item) => sum + getSubmissionProgress(data, item), 0) / published.length);
@@ -1781,7 +1782,7 @@ function fileSizeLabel(bytes: number) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
-function StudentAssessments({ data, onUpload, onResults }: { data: AssessmentAppData; onUpload: (fileName: string, language: Language, assignmentId: string, confidenceRatings: Record<string, ConfidenceLevel>) => void; onResults: (id: string) => void }) {
+function StudentAssessments({ data, onUpload, onResults, startWith, onStarted }: { data: AssessmentAppData; onUpload: (fileName: string, language: Language, assignmentId: string, confidenceRatings: Record<string, ConfidenceLevel>) => void; onResults: (id: string) => void; startWith?: string | null; onStarted?: () => void }) {
   const assigned = data.assignments.filter((assignment) => assignment.studentId === DEMO_STUDENT_ID);
   const notSent = assigned.filter((assignment) => !getAssignmentSubmission(data, assignment));
   const [dialogFor, setDialogFor] = useState<string | null>(null);
@@ -1791,6 +1792,10 @@ function StudentAssessments({ data, onUpload, onResults }: { data: AssessmentApp
   const [chosen, setChosen] = useState<ChosenFile | null>(null);
   const [fileError, setFileError] = useState("");
   const [sending, setSending] = useState(false);
+  // B-05: thumbnails of the chosen photos, for the student's eyes only. Kept in memory, never stored or sent.
+  const [previews, setPreviews] = useState<{ url: string; name: string }[]>([]);
+  const [pageCount, setPageCount] = useState(0);
+  const clearPreviews = () => setPreviews((current) => { current.forEach((item) => URL.revokeObjectURL(item.url)); return []; });
   const firstFieldRef = useRef<HTMLSelectElement | null>(null);
   const mySubmissions = data.submissions.filter((submission) => submission.studentId === DEMO_STUDENT_ID).sort((a,b) => b.uploadedAt.localeCompare(a.uploadedAt));
   const selectedAssignment = assigned.find((assignment) => assignment.id === dialogFor);
@@ -1805,8 +1810,13 @@ function StudentAssessments({ data, onUpload, onResults }: { data: AssessmentApp
   const allRated = languageQuestions.every((question) => confidenceRatings[question.id] !== undefined);
   const ratedCount = languageQuestions.filter((question) => confidenceRatings[question.id] !== undefined).length;
   const ratings = Object.fromEntries(languageQuestions.map((question)=>[question.id, confidenceRatings[question.id] ?? "medium"])) as Record<string, ConfidenceLevel>;
-  const close = () => { setDialogFor(null); setStep("details"); setChosen(null); setFileError(""); setSending(false); };
-  const openUpload = (id: string) => { setDialogFor(id); setStep("details"); setChosen(null); setFileError(""); setSending(false); setConfidenceRatings({}); };
+  const close = () => { setDialogFor(null); setStep("details"); setChosen(null); setFileError(""); setSending(false); clearPreviews(); };
+  const openUpload = (id: string) => { setDialogFor(id); setStep("details"); setChosen(null); setFileError(""); setSending(false); setConfidenceRatings({}); clearPreviews(); };
+  // "Send my work" on Student Home opens this dialog directly (one click fewer, L3-KLM).
+  useEffect(() => { if (startWith && assigned.some((assignment) => assignment.id === startWith)) openUpload(startWith); if (startWith) onStarted?.(); }, [startWith]);
+  useEffect(() => () => clearPreviews(), []);
+  // Step 2 "Change" goes back to step 1 and puts the cursor on that field (H3, H6).
+  const changeField = (fieldId: string) => { setStep("details"); window.setTimeout(() => document.getElementById(fieldId)?.focus(), 0); };
   useEffect(() => {
     if (!dialogFor) return;
     firstFieldRef.current?.focus();
@@ -1820,11 +1830,14 @@ function StudentAssessments({ data, onUpload, onResults }: { data: AssessmentApp
     if (!files.length) return;
     // Several photos or pages can be sent together; every one is checked.
     const problem = validateExamFiles(files);
-    if (problem) { setChosen(null); setFileError(problem); return; }
+    if (problem) { setChosen(null); clearPreviews(); setFileError(problem); return; }
     setFileError("");
+    clearPreviews();
+    setPageCount(files.length);
+    setPreviews(files.filter((file) => file.type.startsWith("image/")).slice(0, 4).map((file) => ({ url: URL.createObjectURL(file), name: file.name })));
     setChosen({ name: filesLabel(files), type: files[0].type, size: files.reduce((sum, file) => sum + file.size, 0), sample: false });
   };
-  const useSample = () => { setFileError(""); setChosen({ name: `Sample ${language === "en" ? "English" : "German"} exam scan (demo)`, type: "", size: 0, sample: true }); };
+  const useSample = () => { setFileError(""); clearPreviews(); setPageCount(1); setChosen({ name: `Sample ${language === "en" ? "English" : "German"} exam scan (demo)`, type: "", size: 0, sample: true }); };
   const send = () => {
     if (!selectedAssignment || !chosen || sending) return;
     setSending(true);
@@ -1840,36 +1853,62 @@ function StudentAssessments({ data, onUpload, onResults }: { data: AssessmentApp
     if (submission.status === "processing") return { tone: "info", label: "Sent ✓ · getting it ready for your teacher", submission };
     return { tone: "warn", label: "Sent ✓ · waiting for your teacher", submission };
   };
+  // B-04: one name for an assessment everywhere: the teacher's template name first, the unit underneath (H4, H6).
+  const nameOf = (assignment: AssignmentRecord) => { const assessment = getAssessment(data, assignment.assessmentId); const template = assignment.templateId ? data.templates.find((item) => item.id === assignment.templateId) : undefined; return { title: template?.title ?? assessment.title, unit: template ? assessment.title : "", assessment, template }; };
+  const toSend = assigned.filter((assignment) => !statusFor(assignment.id)).sort((a, b) => dueDateOrder(assignmentDue(data, a)) - dueDateOrder(assignmentDue(data, b)));
+  const sent = assigned.filter((assignment) => statusFor(assignment.id));
+  const card = (assignment: AssignmentRecord) => { const { title, unit, assessment, template } = nameOf(assignment); const questionCount = template?.questionIds.length ?? assessment.questions.en.filter((question) => !question.custom).length; const status = statusFor(assignment.id); return <li className={`work-card ${status ? "is-sent" : ""}`} key={assignment.id ?? assignment.assessmentId}>
+      <span className="work-icon"><Icon name={status ? "check" : "file"} size={22}/></span>
+      <div className="row-main"><strong>{title}</strong>{unit && <span className="work-unit">{unit}</span>}<small>{status ? <span className={`pill ${status.tone}`}><Icon name={status.tone === "ok" ? "check" : "clock"} size={14}/> {status.label}</span> : `${dueDateCopy(assignmentDue(data, assignment))} · ${questionCount} question${questionCount === 1 ? "" : "s"}`}</small></div>
+      {status ? (status.tone === "ok" ? <Button className="secondary-button" onClick={() => onResults(status.submission.id)}>See my results</Button> : null) : <Button className="primary-button" onClick={() => openUpload(assignment.id ?? "")}><Icon name="upload"/> Send my work</Button>}
+    </li>; };
+  // B-06: what is still missing, in words, right next to the disabled "Next" (H1, H5, H9).
+  const missing = !chosen && !allRated ? "To go on, choose your photo or scan, and choose how sure you felt for every question." : !chosen ? "To go on, choose your photo or scan." : !allRated ? "Choose how sure you felt for every question to go on." : "";
+  const selectedName = selectedAssignment ? nameOf(selectedAssignment) : undefined;
   return <div className="page page-narrow">
     <PageHead title="My work" sub="Send a photo or scan of each finished assessment. Your teacher checks it before you see your marks."/>
-    <ul className="work-list">{assigned.map((assignment)=>{const assessment=getAssessment(data,assignment.assessmentId);const template=assignment.templateId?data.templates.find((item)=>item.id===assignment.templateId):undefined;const questionCount=template?.questionIds.length??assessment.questions.en.filter((question)=>!question.custom).length;const status=statusFor(assignment.id);return <li className={`work-card ${status ? "is-sent" : ""}`} key={assignment.id??assignment.assessmentId}>
-      <span className="work-icon"><Icon name={status ? "check" : "file"} size={22}/></span>
-      <div className="row-main"><strong>{assessment.title}</strong><small>{status ? <span className={`pill ${status.tone}`}>{status.label}</span> : `${dueDateCopy(assignmentDue(data, assignment))} · ${questionCount} question${questionCount === 1 ? "" : "s"}`}</small></div>
-      {status ? (status.tone === "ok" ? <Button className="secondary-button" onClick={()=>onResults(status.submission.id)}>See my results</Button> : null) : <Button className="primary-button" onClick={()=>openUpload(assignment.id??"")}><Icon name="upload"/> Send my work</Button>}
-    </li>;})}{assigned.length===0&&<li className="empty card">Your teacher hasn’t given you an assessment yet.</li>}</ul>
-    {mySubmissions.length > 0 && <details className="more card"><summary>Everything I sent ({mySubmissions.length})</summary><ul className="list more-body">{mySubmissions.map((submission)=>{const assessment=getAssessment(data,submission.assessmentId);const state=submission.status==="published"?"Results shared":submission.reopened?"Your teacher is taking another look":submission.status==="processing"?"Reading your work":"Waiting for your teacher";return <li className="sent-row" key={submission.id}><span className="row-main"><strong>{assessment.title}</strong><small>{submission.language==="en"?"English":"German"} · {submission.fileName}</small></span><span className={`pill ${submission.status==="published"?"ok":submission.status==="processing"?"info":"warn"}`}>{state}</span></li>;})}</ul></details>}
+    {/* Grouped by what the student has to do: work to send first, then work already sent (L2-IA, H6). */}
+    <section className="work-group" aria-labelledby="to-send-title"><h2 id="to-send-title" className="work-group-title">To send <span className="muted">({toSend.length})</span></h2>
+      <ul className="work-list">{toSend.map(card)}{toSend.length === 0 && <li className="empty card">{assigned.length ? "Nothing to send. Well done!" : "Your teacher hasn’t given you an assessment yet."}</li>}</ul></section>
+    {sent.length > 0 && <section className="work-group" aria-labelledby="sent-title"><h2 id="sent-title" className="work-group-title">Sent <span className="muted">({sent.length})</span></h2><ul className="work-list">{sent.map(card)}</ul></section>}
+    {mySubmissions.length > 0 && <details className="more card"><summary>Everything I sent ({mySubmissions.length})</summary><ul className="list more-body">{mySubmissions.map((submission)=>{const assessment=getAssessment(data,submission.assessmentId);const state=submission.status==="published"?"Results shared":submission.reopened?"Your teacher is taking another look":submission.status==="processing"?"Getting it ready for your teacher":"Waiting for your teacher";return <li className="sent-row" key={submission.id}><span className="row-main"><strong>{assessment.title}</strong><small>{submission.language==="en"?"English":"German"} · {submission.fileName}</small></span><span className={`pill ${submission.status==="published"?"ok":submission.status==="processing"?"info":"warn"}`}>{state}</span></li>;})}</ul></details>}
     {dialogFor && selectedAssignment && <div className="modal-backdrop" role="presentation" onClick={(event)=>{if(event.target===event.currentTarget)close();}}><section className="upload-dialog student-ui" role="dialog" aria-modal="true" aria-labelledby="upload-title">
       <div className="dialog-heading"><div><small className="step-label">{step === "details" ? "Step 1 of 2" : "Step 2 of 2"}</small><h2 id="upload-title">{step === "details" ? "Send your work" : "Send this to Ms. Raghda?"}</h2></div><Button className="close-button" title="Close" aria-label="Close" onClick={close}><Icon name="close"/></Button></div>
+      {/* A visible two-step path so the student always knows where they are (H1). */}
+      <ol className="stepper" aria-label="Steps"><li className={step === "details" ? "current" : "done"} aria-current={step === "details" ? "step" : undefined}><span className="stepper-num">{step === "details" ? "1" : <Icon name="check" size={14}/>}</span>Your work</li><li className={step === "preview" ? "current" : ""} aria-current={step === "preview" ? "step" : undefined}><span className="stepper-num">2</span>Check and send</li></ol>
       {step === "details" ? <>
-        <div className="field-row"><label className="field" htmlFor="exam-choice">Assessment<select id="exam-choice" ref={firstFieldRef} value={dialogFor} onChange={(event)=>{setDialogFor(event.target.value);setConfidenceRatings({});}}>{notSent.map((assignment)=>{const assessment=getAssessment(data,assignment.assessmentId);const template=assignment.templateId?data.templates.find((item)=>item.id===assignment.templateId):undefined;return <option key={assignment.id} value={assignment.id}>{assessment.title}{template ? ` (${template.title})` : ""}</option>;})}</select></label>
+        <div className="upload-body">
+        <div className="field-stack"><label className="field" htmlFor="exam-choice">Assessment<select id="exam-choice" ref={firstFieldRef} value={dialogFor} onChange={(event)=>{setDialogFor(event.target.value);setConfidenceRatings({});}}>{notSent.map((assignment)=>{const name=nameOf(assignment);return <option key={assignment.id} value={assignment.id}>{name.unit ? `${name.title} · ${name.unit}` : name.title}</option>;})}</select></label>
         <label className="field" htmlFor="exam-language">I wrote my answers in<select id="exam-language" value={language} onChange={(event)=>{setLanguage(event.target.value as Language); if (chosen?.sample) setChosen(null);}}>{availableLanguages.includes("en") && <option value="en">English</option>}{availableLanguages.includes("de") && <option value="de">German (Deutsch)</option>}</select></label></div>
-        <fieldset className="confidence-input-list"><legend>How sure were you? <span className="muted">{ratedCount} of {languageQuestions.length}</span></legend>{languageQuestions.map((question,index)=><div className="confidence-input" key={question.id} role="radiogroup" aria-label={`How sure were you about question ${index+1}?`}><span><b>Q{index+1}.</b> {question.prompt}</span><div className="face-options">{CONFIDENCE_LEVELS.map((level)=><label key={level} className={`face-option ${confidenceRatings[question.id]===level?"selected":""}`}><input type="radio" name={`confidence-${question.id}`} value={level} checked={confidenceRatings[question.id]===level} onChange={()=>setConfidenceRatings((current)=>({...current,[question.id]:level}))}/><span className="face" aria-hidden="true">{confidenceFaces[level]}</span><span>{confidenceWords[level]}</span></label>)}</div></div>)}</fieldset>
-        <label className={`upload-dropzone ${chosen ? "has-file" : ""}`} htmlFor="exam-file"><Icon name={chosen ? "check" : "upload"} size={26}/><strong>{chosen ? chosen.name : "Choose a photo or scan"}</strong><span>{chosen ? (chosen.sample ? "Sample answers will be used (demo)" : `${fileSizeLabel(chosen.size)} · click to choose again`) : "PDF, JPG or PNG · up to 20 MB each · several pages are fine"}</span><input id="exam-file" type="file" multiple accept={ACCEPTED_FILE_TYPES.join(",")} onChange={fileSelected}/></label>
-        {fileError && <p className="file-error" role="alert"><Icon name="alert" size={16}/>{fileError}</p>}
-        <div className="dialog-actions"><Button className="text-button" onClick={useSample}><Icon name="sparkles"/> Use a sample exam (demo)</Button><Button className="primary-button" disabled={!chosen || !allRated} onClick={()=>setStep("preview")}>Next <Icon name="arrow" size={16}/></Button></div>
-        {chosen && !allRated && <p className="hint-line" role="status">Choose how sure you felt for every question to go on.</p>}
+        {/* The photo comes first, as on paper: finish the work, take the photo, then think about how it went (L1-TA). */}
+        <label className={`upload-dropzone ${chosen ? "has-file" : ""} ${fileError ? "has-error" : ""}`} htmlFor="exam-file"><Icon name={chosen ? "check" : "upload"} size={26}/><strong>{chosen ? chosen.name : "Choose a photo or scan"}</strong><span>{chosen ? (chosen.sample ? "Sample answers will be used (demo)" : `${fileSizeLabel(chosen.size)} · click to choose again`) : "PDF, JPG or PNG · up to 20 MB each · several pages are fine"}</span><input id="exam-file" type="file" multiple accept={ACCEPTED_FILE_TYPES.join(",")} onChange={fileSelected} aria-describedby={fileError ? "file-error" : undefined}/></label>
+        <div className="sample-line"><Button className="text-button" onClick={useSample}><Icon name="sparkles"/> Use a sample exam (demo)</Button></div>
+        {fileError && <p className="file-error" id="file-error" role="alert"><Icon name="alert" size={16}/><span><strong>That file didn’t work.</strong> {fileError}</span></p>}
+        {previews.length > 0 && <ul className="thumb-row" aria-label="Your photos">{previews.map((item) => <li key={item.url}><img src={item.url} alt={`Your photo: ${item.name}`}/></li>)}</ul>}
+        <fieldset className="confidence-input-list"><legend>How sure were you? <span className="muted">{ratedCount} of {languageQuestions.length}</span></legend>{languageQuestions.map((question,index)=><div className="confidence-input" key={question.id} role="radiogroup" aria-label={`How sure were you about question ${index+1}?`}><span><b>Q{index+1}.</b> {question.prompt}</span><div className="face-options">{CONFIDENCE_LEVELS.map((level)=><label key={level} className={`face-option ${confidenceRatings[question.id]===level?"selected":""}`}><input type="radio" id={index === 0 && level === CONFIDENCE_LEVELS[0] ? "confidence-first" : undefined} name={`confidence-${question.id}`} value={level} checked={confidenceRatings[question.id]===level} onChange={()=>setConfidenceRatings((current)=>({...current,[question.id]:level}))}/><span className="face" aria-hidden="true">{confidenceFaces[level]}</span><span>{confidenceWords[level]}</span></label>)}</div></div>)}</fieldset>
+        <small className="storage-note">Demo: your file isn’t read for marking. Sample answers stand in for it, and the submission is saved in this browser. The photo preview stays on this screen only.</small>
+        </div>
+        {/* Sticky footer: a live checklist, so a disabled "Next" always says why (H1, H5, H9). */}
+        <div className="dialog-footer">
+          <ul className="ready-list" aria-label="Ready to go on?"><li className={chosen ? "is-done" : ""}><Icon name={chosen ? "check" : "clock"} size={16}/>{chosen ? "Photo or scan chosen" : "Choose your photo or scan"}</li><li className={allRated ? "is-done" : ""}><Icon name={allRated ? "check" : "clock"} size={16}/>How sure: {ratedCount} of {languageQuestions.length} questions</li></ul>
+          {missing && <p className="hint-line" role="status">{missing}</p>}
+          <div className="dialog-actions"><Button className="primary-button" disabled={!chosen || !allRated} onClick={()=>setStep("preview")}>Next <Icon name="arrow" size={16}/></Button></div>
+        </div>
       </> : <>
+        <div className="upload-body">
+        {previews.length > 0 ? <ul className="thumb-row large" aria-label="Your photos">{previews.map((item) => <li key={item.url}><img src={item.url} alt={`Your photo: ${item.name}`}/></li>)}</ul> : <div className="thumb-none"><Icon name="file" size={22}/><span>{chosen?.sample ? "Sample exam (demo)" : `${chosen?.name ?? ""}${pageCount > 1 ? ` · ${pageCount} files` : ""}`}</span></div>}
         <dl className="submission-preview">
-          <div><dt>Assessment</dt><dd>{selectedAssessment.title}</dd></div>
-          <div><dt>Language</dt><dd>{language === "en" ? "English" : "German (Deutsch)"}</dd></div>
-          <div><dt>Your work</dt><dd>{chosen?.sample ? `${chosen.name}` : `${chosen?.name} · ${chosen ? fileSizeLabel(chosen.size) : ""}`}</dd></div>
-          <div><dt>Questions</dt><dd>{languageQuestions.length}</dd></div>
-          <div><dt>How sure you felt</dt><dd><ul>{languageQuestions.map((question, index) => <li key={question.id}>Q{index+1}: {confidenceWords[ratings[question.id]]}</li>)}</ul></dd></div>
+          <div><dt>Assessment</dt><dd>{selectedName?.title}{selectedName?.unit ? <small className="muted"> · {selectedName.unit}</small> : null}</dd><button type="button" className="text-button change-link" onClick={() => changeField("exam-choice")}>Change</button></div>
+          <div><dt>Language</dt><dd>{language === "en" ? "English" : "German (Deutsch)"}</dd><button type="button" className="text-button change-link" onClick={() => changeField("exam-language")}>Change</button></div>
+          <div><dt>Your work</dt><dd>{chosen?.sample ? `${chosen.name}` : `${chosen?.name} · ${chosen ? fileSizeLabel(chosen.size) : ""}`}</dd><button type="button" className="text-button change-link" onClick={() => changeField("exam-file")}>Change</button></div>
+          <div><dt>Questions</dt><dd>{languageQuestions.length}</dd><span/></div>
+          <div><dt>How sure you felt</dt><dd><ul>{languageQuestions.map((question, index) => <li key={question.id}>Q{index+1}: {confidenceFaces[ratings[question.id]]} {confidenceWords[ratings[question.id]]}</li>)}</ul></dd><button type="button" className="text-button change-link" onClick={() => changeField(`confidence-first`)}>Change</button></div>
         </dl>
         <p className="preview-note"><Icon name="alert" size={16}/> <span><strong>What happens next:</strong> Ms. Raghda checks your work, then shares your marks with you. After you send it, you can’t change it or send it again.</span></p>
-        <div className="dialog-actions"><Button className="text-button" onClick={close}>Cancel</Button><Button className="secondary-button" onClick={()=>setStep("details")}>Go back and change</Button><Button className="primary-button" disabled={sending} onClick={send}><Icon name="check"/> Send to my teacher</Button></div>
+        <small className="storage-note">Demo: your file isn’t read for marking. Sample answers stand in for it, and the submission is saved in this browser. The photo preview stays on this screen only.</small>
+        </div>
+        <div className="dialog-footer"><div className="dialog-actions"><Button className="text-button" onClick={close}>Cancel</Button><Button className="secondary-button" onClick={()=>setStep("details")}>Go back and change</Button><Button className="primary-button" disabled={sending} onClick={send}><Icon name="check"/> Send to my teacher</Button></div></div>
       </>}
-      <small className="storage-note">Demo: your file isn’t read. Sample answers stand in for it, and the submission is saved in this browser.</small>
     </section></div>}
   </div>;
 }
@@ -2354,6 +2393,7 @@ export default function App() {
   const changeRole = (next: string) => guarded(() => switchRole(next));
   const switchRole = (next: string) => { pendingHash.current = null; setNotice(null); /* B-09: a message from the previous role never stays on screen (H1) */ setRole(next); setActive("Home"); setReviewing(false); setSelectedSubmissionId(null); setNotificationsOpen(false); setSearchTerm(""); setDetailId(null); setReviewQuestion(null); setCreateTab("new"); setNotFoundHash(null); };
   // Design B (H3): leaving a page with unsent typed text asks first; "Stay" keeps everything as it was.
+  const [uploadFor, setUploadFor] = useState<string | null>(null);
   const [leaveAction, setLeaveAction] = useState<{ run: () => void; what: string } | null>(null);
   const guarded = (run: () => void) => { const open = [...new Set(unsentDrafts.values())]; if (open.length) setLeaveAction({ run, what: open.join(" and ") }); else run(); };
   const setPage = (page: string) => guarded(() => openPage(page));
@@ -2635,9 +2675,9 @@ export default function App() {
   } else if (role === "Teacher" && active === "Help requests") {
     content = <TeacherHelpRequests data={data} onReply={replyToHelp} onNoteSeen={markParentNoteSeen}/>;
   } else if (role === "Student" && active === "Home") {
-    content = <StudentHome data={data} onOpen={setPage} onOpenResult={(id) => { setPage("My results"); setDetailId(id); }} onMarkSeen={(id) => markNotificationSeen(id, "student")}/>;
+    content = <StudentHome data={data} onOpen={setPage} onSendWork={(id) => guarded(() => { openPage("My work"); setUploadFor(id); })} onOpenResult={(id) => { setPage("My results"); setDetailId(id); }} onMarkSeen={(id) => markNotificationSeen(id, "student")}/>;
   } else if (role === "Student" && active === "My work") {
-    content = <StudentAssessments data={data} onUpload={startUpload} onResults={(id) => { setPage("My results"); setDetailId(id); }}/>;
+    content = <StudentAssessments data={data} startWith={uploadFor} onStarted={() => setUploadFor(null)} onUpload={startUpload} onResults={(id) => { setPage("My results"); setDetailId(id); }}/>;
   } else if (role === "Student" && active === "My results") {
     const open = detailId ? data.submissions.find((item) => item.id === detailId && item.status === "published" && item.studentId === DEMO_STUDENT_ID) : undefined;
     if (open) crumbs.push({ label: getAssessment(data, open.assessmentId).title });
