@@ -1984,8 +1984,8 @@ function AskForHelp({ data, focusId, start, onCreateHelp, onRateHelp }: { data: 
   const [questionId,setQuestionId]=useState(focus?.questionId??startQuestion?.id??"");
   const [message,setMessage]=useState("");
   const [tried,setTried]=useState("");
-  useUnsentDraft("your question to your teacher", `${message}${tried}`.trim() !== "");
   const [asking,setAsking]=useState(false);
+  useUnsentDraft("your question to your teacher", asking && `${message}${tried}`.trim() !== "");
   const selectedAssignment=assigned.find((assignment)=>assignment.id===assignmentId)??assigned[0];
   const assessment=getAssessment(data,selectedAssignment?.assessmentId??"");
   const permittedIds=selectedAssignment?.templateId?data.templates.find((template)=>template.id===selectedAssignment.templateId)?.questionIds:undefined;
@@ -2158,7 +2158,7 @@ function ParentAck({ submission, onRead }: { submission: SubmissionRecord; onRea
   const read = currentParentRead(submission);
   const [writing, setWriting] = useState(false);
   const [note, setNote] = useState("");
-  useUnsentDraft("your note to Ms. Raghda", writing && note.trim() !== "");
+  useUnsentDraft("your note to Ms. Raghda", !read && writing && note.trim() !== "");
   if (read) return <p className="parent-ack done"><Icon name="check" size={16}/><span>You marked this as read on {new Date(read.at).toLocaleDateString()}.{read.note ? ` Your note: “${read.note}”` : ""}</span></p>;
   return <div className="parent-ack">
     {writing ? <>
