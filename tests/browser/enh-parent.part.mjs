@@ -44,7 +44,7 @@ if (FEATURES.includes("parent")) {
     check(`Publishing gate unchanged: share becomes possible only after every check and decision (${w})`, canPublish);
     await js(`document.querySelector('.review-actions .primary-button').click(); await wait(120); btn('.dialog-actions button', 'Share results').click(); await wait(200);`);
     await js(`await role('Parent')`);
-    check(`Parent home: "Since your last visit · 1 new" after sharing (${w})`, await js(`return /Since your last visit · 1 new/i.test(document.querySelector('.next-up').innerText)`));
+    check(`Parent home: "Since your last visit · 1 new" after sharing (${w})`, await js(`return /Since your last visit · 1 new/i.test(document.querySelector('.parent-latest .latest-kicker').innerText)`));
     await js(`await role('Teacher')`);
   }
 }
