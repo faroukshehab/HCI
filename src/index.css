@@ -19,7 +19,7 @@
   --text-2: #45454c;      /* 9.6:1 on white */
   --text-3: #5d5d66;      /* 6.6:1 on white, smallest allowed for secondary text */
   --border: #e4e1da;
-  --border-strong: #c9c5bb;
+  --border-strong: #857f74;   /* 3.97:1 on white: field and control borders meet WCAG 1.4.11 (3:1) */
 
   /* Brand: deep desaturated teal (7.4:1 on white) */
   --brand: #0f5f5a;
@@ -66,7 +66,7 @@ body { margin: 0; min-width: 320px; background: var(--bg); color: var(--text); f
 button, input, select, textarea { font: inherit; color: inherit; }
 h1, h2, h3, h4 { font-family: var(--font); color: var(--text); margin: 0; }
 p { margin: 0; }
-:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand) 45%, transparent); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }   /* 6.9:1 on the background (H7, WCAG 2.4.7) */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
 /* --- Buttons ------------------------------------------------------------ */
@@ -189,7 +189,7 @@ details.more > .more-body { padding: 0 0 14px 17px; display: flex; flex-directio
 .role-switch small { display: block; font-size: var(--fs-xs); color: var(--text-2); margin: 0 0 6px 4px; font-weight: 600; }
 .role-switch > div { display: flex; background: var(--surface-sunk); border-radius: var(--r-sm); padding: 3px; }
 .role-switch button { flex: 1; border: 0; background: transparent; color: var(--text-2); font-size: var(--fs-xs); font-weight: 500; min-height: 38px; padding: 6px 2px; border-radius: 6px; cursor: pointer; }
-.role-switch button.selected { background: var(--surface); color: var(--brand-strong); font-weight: 700; box-shadow: var(--shadow); outline: 1.5px solid var(--brand-line); }
+.role-switch button.selected { background: var(--surface); color: var(--brand-strong); font-weight: 700; box-shadow: var(--shadow); outline: 2px solid var(--brand); }
 
 .main-shell { flex: 1; margin-left: 256px; min-width: 0; display: flex; flex-direction: column; }
 .topbar { height: 64px; position: sticky; top: 0; z-index: 15; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 32px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
@@ -241,7 +241,7 @@ details.more > .more-body { padding: 0 0 14px 17px; display: flex; flex-directio
    Teacher screens (Stage 3, step 3)
    =========================================================================== */
 .search-box { display: flex; align-items: center; gap: 8px; min-width: 300px; height: 42px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--text-3); }
-.search-box:focus-within { outline: 3px solid color-mix(in srgb, var(--brand) 35%, transparent); }
+.search-box:focus-within { outline: 3px solid var(--brand); outline-offset: 2px; }
 .search-box input { border: 0; outline: 0; flex: 1; font-size: var(--fs-md); background: transparent; color: var(--text); min-width: 0; }
 .inline-select { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-sm); color: var(--text-2); font-weight: 600; }
 .inline-select select { font-size: var(--fs-md); font-weight: 400; color: var(--text); padding: 7px 10px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--surface); min-height: 38px; }
