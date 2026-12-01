@@ -1331,5 +1331,28 @@ main:focus { outline: none; }
 /* Bare <small> never falls to the browser's 80% (12.8px); content stays at 14px or more (H8, L4-Older). */
 small { font-size: var(--fs-xs); }
 .score-line .axis { font-size: var(--fs-xs); }
+.parent-latest { display: flex; flex-direction: column; gap: 18px; border-color: var(--brand-line); }
+.latest-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.latest-title-block { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.latest-kicker { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--brand-strong); }
+.latest-title-block h2 { font-size: var(--fs-xl); font-weight: 700; line-height: 1.25; }
+.latest-score { display: flex; flex-direction: column; align-items: flex-end; flex: 0 0 auto; padding: 10px 16px; border-radius: var(--r-md); background: var(--brand-soft); }
+.latest-score strong { font-size: var(--fs-2xl); line-height: 1.1; color: var(--brand-strong); }
+.latest-score span { color: var(--text-2); font-size: var(--fs-sm); }
+.latest-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+.latest-block { background: var(--surface-sunk); border-radius: var(--r-sm); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.latest-block h3 { display: flex; align-items: center; gap: 8px; font-size: var(--fs-md); font-weight: 600; }
+.latest-block h3 svg { color: var(--brand); }
+.latest-block p { margin: 0; }
+.latest-message { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.latest-topics { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.latest-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 14px; border-top: 1px solid var(--border); }
+.latest-read { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); }
+.latest-read.done svg { color: var(--ok); }
+@media (max-width: 720px) {
+  .latest-grid { grid-template-columns: 1fr; }
+  .latest-head { flex-direction: column; }
+  .latest-score { align-items: flex-start; }
+}
 /* The arrow points down when the latest score is lower (H2: matches the words next to it). */
 .trend-pill.down svg { transform: scaleY(-1); }

@@ -2139,6 +2139,44 @@ function ScoreLine({ points }: { points: { at: string; percent: number }[] }) {
   </svg>;
 }
 
+// Confirmed learning gaps and confirmed flags (not the overall-progress one): the same topics Teacher feedback lists under "To practise".
+function practiseTopics(submission: SubmissionRecord) {
+  return [...new Set([...(submission.learningGaps ?? []).filter((topic) => submission.learningGapDecisions?.[topic] === "confirmed"), ...submission.flags.filter((flag) => flag.decision === "confirmed" && flag.topicKey !== "overall-progress").map((flag) => flag.topicKey)])];
+}
+
+// B (T4): the score, the teacher's message, the topics to practise and the read status of one shared result, together on Home.
+function LatestResultPanel({ data, submission, unseenCount, onOpenFeedback, onPractise }: { data: AssessmentAppData; submission: SubmissionRecord; unseenCount: number; onOpenFeedback: () => void; onPractise: () => void }) {
+  const assessment = getAssessment(data, submission.assessmentId);
+  const topics = practiseTopics(submission);
+  const read = currentParentRead(submission);
+  const message = submission.overallFeedback?.trim();
+  return <section className="card parent-latest" aria-labelledby="latest-title">
+    <div className="latest-head">
+      <div className="latest-title-block">
+        <p className="latest-kicker"><Icon name={unseenCount ? "bell" : "check"} size={16}/>{unseenCount ? `Since your last visit · ${unseenCount} new` : "Latest result"}</p>
+        <h2 id="latest-title">{assessment.title}</h2>
+        <span className="muted">Shared {dateLabel(submission.publishedAt ?? submission.uploadedAt)}{submission.revisions?.length ? " · corrected by the teacher" : ""}</span>
+      </div>
+      <div className="latest-score"><strong>{getSubmissionProgress(data, submission)}%</strong><span>{getSubmissionScore(data, submission)} of {getSubmissionMaxScore(data, submission)} marks</span></div>
+    </div>
+    <div className="latest-grid">
+      <div className="latest-block">
+        <h3><Icon name="book" size={18}/> Message from Ms. Raghda</h3>
+        {message ? <p className="latest-message" lang={submission.language}>{message}</p> : <p className="muted">No overall message was shared with this result.</p>}
+      </div>
+      <div className="latest-block">
+        <h3><Icon name="sparkles" size={18}/> Topics to practise</h3>
+        {topics.length ? <ul className="latest-topics">{topics.map((topic) => <li key={topic}>{getTopicLabel(data, topic)}</li>)}</ul> : <p className="muted">Nothing to practise from this result.</p>}
+        {topics.length > 0 && <Button className="text-button" onClick={onPractise}>Practise at home <Icon name="arrow" size={16}/></Button>}
+      </div>
+    </div>
+    <div className="latest-foot">
+      <span className={read ? "latest-read done" : "latest-read"}><Icon name={read ? "check" : "clock"} size={16}/>{read ? `You marked this as read on ${dateLabel(read.at)}` : "Not marked as read yet"}</span>
+      <Button className="primary-button" onClick={onOpenFeedback}>Read all feedback <Icon name="arrow" size={16}/></Button>
+    </div>
+  </section>;
+}
+
 function ParentHome({ data, onOpen, onOpenFeedback }: { data: AssessmentAppData; onOpen: (page: string) => void; onOpenFeedback: (id: string) => void }) {
   const child = getStudent(data, DEMO_PARENT_CHILD_ID);
   const firstName = child.name.split(" ")[0];
@@ -2159,7 +2197,7 @@ function ParentHome({ data, onOpen, onOpenFeedback }: { data: AssessmentAppData;
   const highlight = unseen[0] ?? latest;
   return <div className="page page-narrow">
     <PageHead title={`${firstName}’s learning`} sub="Only results Ms. Raghda has checked and shared appear here."/>
-    {highlight ? <div className="next-up"><span className="next-up-icon"><Icon name={unseen.length ? "bell" : "check"}/></span><div><small>{unseen.length ? `Since your last visit · ${unseen.length} new` : "Latest result"}</small><strong>{getAssessment(data, highlight.assessmentId).title} · {getSubmissionProgress(data, highlight)}%</strong><span>Shared {new Date(highlight.publishedAt ?? highlight.uploadedAt).toLocaleDateString()}{highlight.revisions?.length ? " · corrected by the teacher" : ""}</span></div><Button className="primary-button" onClick={() => onOpenFeedback(highlight.id)}>View feedback</Button></div>
+    {highlight ? <LatestResultPanel data={data} submission={highlight} unseenCount={unseen.length} onOpenFeedback={() => onOpenFeedback(highlight.id)} onPractise={() => onOpen("Practise at home")}/>
       : <div className="next-up"><span className="next-up-icon"><Icon name="clock"/></span><div><strong>No shared results yet</strong><span>Results appear after the teacher checks and shares them.</span></div></div>}
     {submissions.length > 0 && <section className="card glance" aria-labelledby="glance-title">
       <div className="card-head-inline"><h2 id="glance-title" className="section-title">At a glance</h2><Button className="text-button" onClick={() => onOpen("Results")}>Progress by subject <Icon name="arrow" size={16}/></Button></div>
@@ -2214,7 +2252,7 @@ function ParentFeedback({ data, openId, onRead }: { data: AssessmentAppData; ope
       const assessment = getAssessment(data, submission.assessmentId);
       const questions = getSubmissionQuestions(data, submission);
       const fullMarks = questions.filter((question) => submission.answers.find((answer) => answer.questionId === question.id)?.teacherScore === question.maxScore).length;
-      const practise = [...new Set([...(submission.learningGaps ?? []).filter((topic) => submission.learningGapDecisions?.[topic] === "confirmed"), ...submission.flags.filter((flag) => flag.decision === "confirmed" && flag.topicKey !== "overall-progress").map((flag) => flag.topicKey)])];
+      const practise = practiseTopics(submission);
       return <details className="result-question" key={submission.id} open={openId ? openId === submission.id : index === 0}>
         <summary><span className="result-question-prompt">{assessment.title}<small className="summary-meta">{submission.language === "de" ? "German" : "English"} · Shared {dateLabel(submission.publishedAt ?? submission.uploadedAt)}{submission.revisions?.length ? " · corrected" : ""}{currentParentRead(submission) ? " · read" : ""}</small></span><span className="pill brand">{getSubmissionScore(data, submission)} / {getSubmissionMaxScore(data, submission)}</span></summary>
         <div className="in-short"><span><Icon name="check" size={16}/> Full marks on {fullMarks} of {questions.length} question{questions.length === 1 ? "" : "s"}</span>{practise.length > 0 && <span><Icon name="sparkles" size={16}/> To practise: {practise.map((topic) => getTopicLabel(data, topic)).join(", ")}</span>}</div>
