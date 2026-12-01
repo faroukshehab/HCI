@@ -47,7 +47,7 @@ if (FEATURES.includes("s1")) {
   // D. Upload, reload while it is being read
   await js(`await role('Student'); await go('My work'); btn('.work-card', 'Fractions').querySelector('.primary-button').click(); await wait(150); btn('.upload-dialog button', 'sample').click(); await wait(60); document.querySelectorAll('.confidence-input').forEach(g => g.querySelectorAll('.face-option input')[1].click()); await wait(60); btn('.dialog-actions button', 'Next').click(); await wait(60); btn('.dialog-actions button', 'Send to my teacher').click(); await wait(80);`);
   await js(`location.reload()`).catch(() => {}); await sleep(1500); await js(helpers);
-  check(P('upload no longer stuck after a reload while it was being read'), /waiting for your teacher/.test(await T('.work-list')), (await T('.work-list')).slice(0, 160));
+  check(P('upload no longer stuck after a reload while it was being read'), /waiting for your teacher/.test(await T('[aria-labelledby="sent-title"] .work-list')), (await T('[aria-labelledby="sent-title"] .work-list')).slice(0, 160));
   const up = await js(`return JSON.parse(localStorage.getItem('${KEY}')).submissions.find(s => s.id.startsWith('upload-'))`);
   check(P('recovered upload has answers, OCR text and a grade'), up.status === 'needs_review' && up.answers.length >= 4 && up.answers.every(a => a.extractedText && a.aiRationale));
   // E. Publish it properly; notifications per role

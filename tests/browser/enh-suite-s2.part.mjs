@@ -30,7 +30,7 @@ if (FEATURES.includes("s2")) {
   await js(`${rate} btn('.dialog-actions button', 'Next').click(); await wait(80); const b = btn('.dialog-actions button', 'Send to my teacher'); b.click(); b.click(); await wait(200);`);
   let ups = (await subs()).filter(s => s.id.startsWith('upload-'));
   check(P('double-click on Send creates exactly one submission'), ups.length === 1 && ups[0].assignmentId === 'assignment-omar-plants', `${ups.length} created`);
-  check(P('card now says sent; only two left to send'), /Sent ✓/.test(await T('.work-list')) && (await js(`return [...document.querySelectorAll('.work-card .primary-button')].filter(b => /Send my work/.test(b.textContent)).length`)) === 2);
+  check(P('card now says sent; only two left to send'), /Sent ✓/.test(await T('[aria-labelledby="sent-title"] .work-list')) && (await js(`return [...document.querySelectorAll('.work-card .primary-button')].filter(b => /Send my work/.test(b.textContent)).length`)) === 2);
   await js(`[...document.querySelectorAll('.work-card .primary-button')].find(b => /Send my work/.test(b.textContent)).click(); await wait(150);`);
   check(P('dialog no longer offers the sent assessment'), !(await js(`return [...document.querySelector('#exam-choice').options].map(o => o.text)`)).some(o => /Plants/.test(o)));
   await js(`btn('.upload-dialog button', 'sample').click(); await wait(60); setVal(document.querySelector('#exam-language'), 'de'); await wait(100);`);
@@ -123,7 +123,7 @@ if (FEATURES.includes("s2")) {
   await js(`await go('My results')`);
   check(P('student: reopened result hidden (after reload)'), (await js(`return document.querySelectorAll('.result-link').length`)) === 5);
   await js(`await go('My work')`);
-  check(P('student told the teacher is taking another look'), /taking another look/.test(await T('.work-list')));
+  check(P('student told the teacher is taking another look'), /taking another look/.test(await T('[aria-labelledby="sent-title"] .work-list')));
   await js(`await role('Parent'); await go('Results');`);
   check(P('parent: reopened result hidden'), (await js(`return document.querySelectorAll('.parent-result-row').length`)) === 5);
   await js(`await role('Teacher'); await go('Review submissions');`);
