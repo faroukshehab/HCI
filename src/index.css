@@ -1359,6 +1359,7 @@ small { font-size: var(--fs-xs); }
 
 /* ---- Chunk 5: teacher screens ---- */
 .icon-pill svg { flex: 0 0 auto; }
+.source-badge { font-size: var(--fs-xs); }
 /* B-25 Help requests: one card order shared with the student's Get help page */
 .help-inbox-item { gap: 12px; }
 .help-inbox-item.is-open { border-color: var(--brand-line); }
