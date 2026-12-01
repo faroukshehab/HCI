@@ -195,7 +195,7 @@ export interface HelpRequestRecord {
 }
 
 export interface AssessmentAppData {
-  version: 1 | 2 | 3 | 4 | 5;
+  version: 1 | 2 | 3 | 4 | 5 | 6;
   students: StudentRecord[];
   assessments: AssessmentDefinition[];
   assignments: AssignmentRecord[];
@@ -397,7 +397,15 @@ const measurementQuestions: Record<Language, QuestionDefinition[]> = {
 export const DEMO_STUDENT_ID = "omar";
 export const DEMO_PARENT_CHILD_ID = DEMO_STUDENT_ID;
 export const STORAGE_KEY = "brightpath-ms3-assessment-v1";
-export const CURRENT_VERSION = 5;
+export const CURRENT_VERSION = 6;
+
+/** Study control (MS4): built-in assessments are due a few days from today, so open assignments never show
+ *  "Past due" during a study session. Order and spacing match the original dates. Recorded results keep their dates. */
+function dueInDays(days: number) {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
 /** Before saved data is upgraded, the untouched original is copied to STORAGE_KEY + "-backup-v<old version>". */
 export const BACKUP_KEY_PREFIX = STORAGE_KEY + "-backup-v";
 /** Restoring first copies the data it replaces to STORAGE_KEY + "-before-restore-<time>". */
@@ -464,10 +472,10 @@ function seedFlag(id: string, topicKey: string, title: string, description: stri
   return { id, topicKey, title, description, severity: "High", decision };
 }
 
-const plants: AssessmentDefinition = { id: "plants", title: "Science: Plants & Life Cycles", subject: "Science", grade: "Grade 4", dueDate: "2026-11-18", questions: scienceQuestions };
-const fractions: AssessmentDefinition = { id: "fractions", title: "Math: Fractions in Everyday Life", subject: "Math", grade: "Grade 4", dueDate: "2026-11-20", questions: fractionQuestions };
-const weather: AssessmentDefinition = { id: "weather", title: "Science: Weather & Water", subject: "Science", grade: "Grade 4", dueDate: "2026-11-25", questions: weatherQuestions };
-const measurement: AssessmentDefinition = { id: "measurement", title: "Math: Measurement & Data", subject: "Math", grade: "Grade 4", dueDate: "2026-11-27", questions: measurementQuestions };
+const plants: AssessmentDefinition = { id: "plants", title: "Science: Plants & Life Cycles", subject: "Science", grade: "Grade 4", dueDate: dueInDays(3), questions: scienceQuestions };
+const fractions: AssessmentDefinition = { id: "fractions", title: "Math: Fractions in Everyday Life", subject: "Math", grade: "Grade 4", dueDate: dueInDays(5), questions: fractionQuestions };
+const weather: AssessmentDefinition = { id: "weather", title: "Science: Weather & Water", subject: "Science", grade: "Grade 4", dueDate: dueInDays(8), questions: weatherQuestions };
+const measurement: AssessmentDefinition = { id: "measurement", title: "Math: Measurement & Data", subject: "Math", grade: "Grade 4", dueDate: dueInDays(10), questions: measurementQuestions };
 const demoAssessments = [plants, fractions, weather, measurement];
 
 function seedSubmission(args: {
@@ -537,6 +545,9 @@ function makeHelpRequest(args: Omit<HelpRequestRecord, "createdAt"> & { createdA
  *  fraction questions plus one 1-mark comparing question (18 of 25 marks = 72%), with comparing fractions as the
  *  recurring error and a confirmed support flag. It is labelled as demo data everywhere it appears. */
 export const DEMO_RESULT_ID = "demo-result-fractions";
+/** The demo result's personal message. Version 6 adds the official brief's feedback wording (last sentence). */
+const DEMO_RESULT_FEEDBACK_V5 = "Well done on fractions of a whole and of a group, Omar! Next, let’s practise comparing fractions together. I’ll help you.";
+export const DEMO_RESULT_FEEDBACK = DEMO_RESULT_FEEDBACK_V5 + " Practice comparing fractions with different denominators.";
 export function demoFractionsCheck(assessments: AssessmentDefinition[]) {
   const custom: CustomQuestionRecord = { id: "demo-q-compare-thirds", assessmentId: "fractions", language: "en", status: "ready", createdAt: "2026-11-01T09:00:00.000Z",
     question: buildCustomQuestion({ assessmentId: "fractions", language: "en", topicKey: "fraction-comparison", topicLabel: "Comparing fractions", difficulty: "easy", maxScore: 1,
@@ -572,7 +583,7 @@ export function demoFractionsCheck(assessments: AssessmentDefinition[]) {
     learningGaps: gaps, learningGapDecisions: Object.fromEntries(gaps.map((topic) => [topic, "confirmed"])),
     flags: [{ id: `${DEMO_RESULT_ID}-support`, topicKey: "fraction-comparison", title: "Requires additional support in fractions", description: "Comparing fractions was wrong in two answers in this check (the larger bottom number was taken as the larger fraction).", severity: "High", decision: "confirmed" }],
     notificationSeen: false, seenBy: { student: false, parent: true }, demo: true,
-    overallFeedback: "Well done on fractions of a whole and of a group, Omar! Next, let’s practise comparing fractions together. I’ll help you.",
+    overallFeedback: DEMO_RESULT_FEEDBACK,
     resultHighlights: { weakness: "Fractions", recurringError: "Incorrect comparison of fractions", support: "Requires additional support in fractions" },
   };
   return { custom, template, assignment, submission };
@@ -999,6 +1010,8 @@ function upgradeSavedData(data: AssessmentAppData, demo: AssessmentAppData, from
   const refreshed = data.submissions.map((submission) => {
     const seed = demo.submissions.find((item) => item.id === submission.id);
     if (seed === submission) { current.add(submission.id); return submission; }
+    // Version 6: the seeded 72% result gets the brief's feedback wording, only if its message was never edited.
+    if (fromVersion < 6 && submission.id === DEMO_RESULT_ID && submission.overallFeedback === DEMO_RESULT_FEEDBACK_V5) return { ...submission, overallFeedback: DEMO_RESULT_FEEDBACK };
     // Only data from before version 4 still holds the old template-style demo records.
     if (fromVersion < 4 && seed && isUntouchedLegacySeed(submission)) {
       current.add(submission.id);
@@ -1142,7 +1155,7 @@ export function readAssessmentData(): AssessmentAppData {
     const saved = window.localStorage.getItem(STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved) as SavedAppData;
-      if ((parsed.version === 1 || parsed.version === 2 || parsed.version === 3 || parsed.version === 4 || parsed.version === 5)
+      if ((parsed.version === 1 || parsed.version === 2 || parsed.version === 3 || parsed.version === 4 || parsed.version === 5 || parsed.version === 6)
         && Array.isArray(parsed.students)
         && Array.isArray(parsed.assessments)
         && Array.isArray(parsed.submissions)
