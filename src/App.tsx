@@ -217,8 +217,20 @@ const quickReplies: Record<Language, string[]> = {
 };
 const ladderWords: Record<LadderStep, string> = { hint1: "Small hint", hint2: "Bigger hint", example: "Example", teacher: "Asked you" };
 
+// Design B (H3, H5): text someone has typed but not sent is never lost silently when they leave the page.
+// Each open form registers its unsent text here; navigation asks before leaving while any is registered.
+const unsentDrafts = new Map<string, string>();
+let draftCounter = 0;
+function useUnsentDraft(label: string, dirty: boolean) {
+  const id = useRef("");
+  if (!id.current) id.current = `draft-${++draftCounter}`;
+  useEffect(() => { if (dirty) unsentDrafts.set(id.current, label); else unsentDrafts.delete(id.current); }, [dirty, label]);
+  useEffect(() => () => { unsentDrafts.delete(id.current); }, []);
+}
+
 function HelpInboxItem({ request, studentName, question, before, onReply }: { request: HelpRequestRecord; studentName: string; question: string; before: HelpRequestRecord[]; onReply: (id: string, response: string) => void }) {
   const [draft, setDraft] = useState(request.response ?? "");
+  useUnsentDraft(`your reply to ${studentName}`, draft.trim() !== (request.response ?? "").trim());
   return <article className="help-inbox-item">
     <div className="help-inbox-meta"><strong>{studentName}</strong><span className="muted small">{dateLabel(request.createdAt)} · {request.language === "de" ? "German" : "English"}</span></div>
     <p className="help-question">{question}</p>
@@ -552,6 +564,7 @@ function FlagCase({ data, studentId, handlers }: { data: AssessmentAppData; stud
   const [supportDate, setSupportDate] = useState(todayIso());
   const [supportNote, setSupportNote] = useState("");
   const [error, setError] = useState("");
+  useUnsentDraft("your note on this case", `${reason}${note}${supportNote}`.trim() !== "");
   const closed = support.status === "resolved" || support.status === "dismissed";
   const pickRecommendation = (item: Recommendation) => { setKind(item.kind); setTopicKey(item.topicKey ?? ""); setSupportNote(item.text + "."); setShowSupport(true); setError(""); window.setTimeout(() => document.getElementById("support-form")?.scrollIntoView({ block: "center" }), 50); };
   const saveSupport = () => {
@@ -1292,6 +1305,7 @@ function SendToStudent({ data, studentId, topics, defaultTopic, defaultKind = "f
   const [busy, setBusy] = useState(false);
   const sendFired = useRef(false);
   const [error, setError] = useState("");
+  useUnsentDraft("your message", edited && message.trim() !== "");
   const change = (nextKind: NotificationKind, nextTopic: string) => { setKind(nextKind); setTopicKey(nextTopic); if (!edited) setMessage(wording(nextKind, nextTopic)); setError(""); };
   const send = () => {
     if (busy || sendFired.current) return;
@@ -1931,6 +1945,7 @@ function AskForHelp({ data, focusId, start, onCreateHelp, onRateHelp }: { data: 
   const [questionId,setQuestionId]=useState(focus?.questionId??startQuestion?.id??"");
   const [message,setMessage]=useState("");
   const [tried,setTried]=useState("");
+  useUnsentDraft("your question to your teacher", `${message}${tried}`.trim() !== "");
   const [asking,setAsking]=useState(false);
   const selectedAssignment=assigned.find((assignment)=>assignment.id===assignmentId)??assigned[0];
   const assessment=getAssessment(data,selectedAssignment?.assessmentId??"");
@@ -2104,6 +2119,7 @@ function ParentAck({ submission, onRead }: { submission: SubmissionRecord; onRea
   const read = currentParentRead(submission);
   const [writing, setWriting] = useState(false);
   const [note, setNote] = useState("");
+  useUnsentDraft("your note to Ms. Raghda", writing && note.trim() !== "");
   if (read) return <p className="parent-ack done"><Icon name="check" size={16}/><span>You marked this as read on {new Date(read.at).toLocaleDateString()}.{read.note ? ` Your note: “${read.note}”` : ""}</span></p>;
   return <div className="parent-ack">
     {writing ? <>
@@ -2335,8 +2351,13 @@ export default function App() {
   };
   const selectedSubmission = data.submissions.find((submission) => submission.id === selectedSubmissionId) ?? null;
   const openReview = (id: string) => { pendingHash.current = null; setSelectedSubmissionId(id); setReviewing(true); setReviewQuestion(null); setNotFoundHash(null); setNotificationsOpen(false); };
-  const changeRole = (next: string) => { pendingHash.current = null; setNotice(null); /* B-09: a message from the previous role never stays on screen (H1) */ setRole(next); setActive("Home"); setReviewing(false); setSelectedSubmissionId(null); setNotificationsOpen(false); setSearchTerm(""); setDetailId(null); setReviewQuestion(null); setCreateTab("new"); setNotFoundHash(null); };
-  const setPage = (page: string) => {
+  const changeRole = (next: string) => guarded(() => switchRole(next));
+  const switchRole = (next: string) => { pendingHash.current = null; setNotice(null); /* B-09: a message from the previous role never stays on screen (H1) */ setRole(next); setActive("Home"); setReviewing(false); setSelectedSubmissionId(null); setNotificationsOpen(false); setSearchTerm(""); setDetailId(null); setReviewQuestion(null); setCreateTab("new"); setNotFoundHash(null); };
+  // Design B (H3): leaving a page with unsent typed text asks first; "Stay" keeps everything as it was.
+  const [leaveAction, setLeaveAction] = useState<{ run: () => void; what: string } | null>(null);
+  const guarded = (run: () => void) => { const open = [...new Set(unsentDrafts.values())]; if (open.length) setLeaveAction({ run, what: open.join(" and ") }); else run(); };
+  const setPage = (page: string) => guarded(() => openPage(page));
+  const openPage = (page: string) => {
     pendingHash.current = null; setCreatePreset(null); setHelpStart(null); setActive(page); setReviewing(false); setSelectedSubmissionId(null); setNotificationsOpen(false); setSearchTerm(""); setDetailId(null); setReviewQuestion(null); setCreateTab("new"); setNotFoundHash(null);
     // Opening the help page shows every teacher reply, so those notices are cleared; it starts on the newest new reply.
     const newestReply = role === "Student" && page === "Get help" ? data.helpRequests.filter((item) => item.studentId === DEMO_STUDENT_ID && item.kind === "teacher" && item.status === "answered" && item.responseSeen === false).sort((a, b) => (b.responseAt ?? "").localeCompare(a.responseAt ?? ""))[0] : undefined;
@@ -2485,7 +2506,8 @@ export default function App() {
     toast("All updates marked as read.");
     setNotificationsOpen(false);
   };
-  const selectNotification = (item: TopbarNotification) => {
+  const selectNotification = (item: TopbarNotification) => guarded(() => openNotification(item));
+  const openNotification = (item: TopbarNotification) => {
     if (role === "Student" && item.view) {
       const note = item.view;
       if (!note.readAt) setData((current) => markNotificationsRead(current, DEMO_STUDENT_ID, [note.id]));
@@ -2636,5 +2658,5 @@ export default function App() {
   if (active === "Home" && !reviewing) crumbs = [{ label: "Home" }];
   const openHelpCount = data.helpRequests.filter((request) => request.kind === "teacher" && request.status === "open").length;
   const counts: Record<string, number> = role === "Teacher" ? { "Review submissions": reviewQueue.filter((submission) => queueState(data, submission) !== STATE_READY).length, "Help requests": openHelpCount, "Flagged students": classOverview(data).newFlags } : {};
-  return <div className="app-shell"><a className="skip-link" href="#main" onClick={(event) => { event.preventDefault(); const main = document.getElementById("main"); main?.focus(); main?.scrollIntoView(); }}>Skip to content</a><Sidebar active={reviewing ? "Review submissions" : active} setActive={setPage} role={role} setRole={changeRole} counts={counts} onOpenHelp={() => setShowHelp(true)}/><div className="main-shell"><Topbar role={role} crumbs={crumbs} notifications={notificationItems} notificationsOpen={notificationsOpen} onNotificationsToggle={() => setNotificationsOpen((current) => !current)} onSelectNotification={selectNotification} onMarkAllRead={role === "Teacher" ? undefined : markAllRead} onMarkRead={role === "Student" ? (item) => markStudentRead([item.id]) : undefined}/><main id="main" tabIndex={-1} className={`main ${role === "Student" ? "student-ui" : ""} ${reviewing ? "review-main" : ""}`}>{content}</main></div>{storageWarning && <div className="storage-warning" role="status">Brightpath couldn’t safely save changes in this browser. Keep this page open; saved records were left untouched.</div>}{notice && <div className={`toast ${notice.kind}`} role={notice.kind === "error" ? "alert" : "status"}><span><Icon name={notice.kind === "error" ? "alert" : notice.kind === "ok" ? "check" : "help"} size={16}/></span>{notice.text}</div>}{showHelp && <DemoHelpDialog onClose={() => setShowHelp(false)}/>}</div>;
+  return <div className="app-shell"><a className="skip-link" href="#main" onClick={(event) => { event.preventDefault(); const main = document.getElementById("main"); main?.focus(); main?.scrollIntoView(); }}>Skip to content</a><Sidebar active={reviewing ? "Review submissions" : active} setActive={setPage} role={role} setRole={changeRole} counts={counts} onOpenHelp={() => setShowHelp(true)}/><div className="main-shell"><Topbar role={role} crumbs={crumbs} notifications={notificationItems} notificationsOpen={notificationsOpen} onNotificationsToggle={() => setNotificationsOpen((current) => !current)} onSelectNotification={selectNotification} onMarkAllRead={role === "Teacher" ? undefined : markAllRead} onMarkRead={role === "Student" ? (item) => markStudentRead([item.id]) : undefined}/><main id="main" tabIndex={-1} className={`main ${role === "Student" ? "student-ui" : ""} ${reviewing ? "review-main" : ""}`}>{content}</main></div>{storageWarning && <div className="storage-warning" role="status">Brightpath couldn’t safely save changes in this browser. Keep this page open; saved records were left untouched.</div>}{notice && <div className={`toast ${notice.kind}`} role={notice.kind === "error" ? "alert" : "status"}><span><Icon name={notice.kind === "error" ? "alert" : notice.kind === "ok" ? "check" : "help"} size={16}/></span>{notice.text}</div>}{showHelp && <DemoHelpDialog onClose={() => setShowHelp(false)}/>}{leaveAction && <ConfirmDialog title="Leave without sending?" confirmLabel="Leave anyway" onCancel={() => setLeaveAction(null)} onConfirm={() => { const run = leaveAction.run; unsentDrafts.clear(); setLeaveAction(null); run(); }}><p>You started {leaveAction.what} but haven’t sent it yet. If you leave now, your writing will be lost.</p><p className="muted">Choose “Cancel” to stay and finish it.</p></ConfirmDialog>}</div>;
 }
