@@ -6,7 +6,7 @@ const fresh = (p) => { delete require.cache[require.resolve(p)]; return require(
 let M = fresh(__dirname + '/../.out/assessmentData.js');
 let fails = 0; const check = (n, ok, x = '') => { if (!ok) fails++; console.log(`${ok ? 'PASS' : 'FAIL'} ${n}${x ? '  — ' + x : ''}`); };
 const fs = require('fs');
-const src = fs.readdirSync(require('path').join(__dirname, '../../src')).filter(f => /\.tsx?$/.test(f)).map(f => fs.readFileSync('/Users/faroukshehab/Desktop/semester9/HCI/AI Learning Assessment System/src/' + f, 'utf8')).join('\n');
+const src = fs.readdirSync(require('path').join(__dirname, '../../src')).filter(f => /\.tsx?$/.test(f)).map(f => fs.readFileSync(require('path').join(__dirname, '../../src', f), 'utf8')).join('\n');
 check('The source never calls localStorage.clear()', !/localStorage\.clear\(/.test(src));
 check('"Before reset" keys are listed and restorable by the existing backup code', M.BEFORE_RESET_PREFIX.startsWith(M.BEFORE_RESTORE_PREFIX));
 const live = M.createDemoData();
