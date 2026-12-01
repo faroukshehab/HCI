@@ -1837,7 +1837,7 @@ function StudentAssessments({ data, onUpload, onResults }: { data: AssessmentApp
     if (!submission) return undefined;
     if (submission.status === "published") return { tone: "ok", label: "Results are ready", submission };
     if (submission.reopened) return { tone: "warn", label: "Your teacher is taking another look", submission };
-    if (submission.status === "processing") return { tone: "info", label: "Sent ✓ · reading your work", submission };
+    if (submission.status === "processing") return { tone: "info", label: "Sent ✓ · getting it ready for your teacher", submission };
     return { tone: "warn", label: "Sent ✓ · waiting for your teacher", submission };
   };
   return <div className="page page-narrow">
