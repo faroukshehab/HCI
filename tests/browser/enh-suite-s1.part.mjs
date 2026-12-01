@@ -61,7 +61,7 @@ if (FEATURES.includes("s1")) {
   check(P("parent opening a result does not clear the student's notice (badge = 1 result + 3 unread demo notifications)"), (await bell()) === '4');
   await js(`await role('Parent');`); check(P('parent notice stays cleared for the parent'), (await bell()) === '0');
   // F. Help request, teacher reply and the reply notification
-  await js(`await role('Student'); await go('Get help'); const s = btn('.help-compose select', ''); setVal(s, [...s.options].find(o => /Weather/.test(o.text)).value); await wait(120); btn('.q-chip', 'Q2').click(); await wait(100); btn('.ladder-step button', 'Write to my teacher').click(); await wait(80); setVal(field('What feels confusing'), 'Where does the yellow dust go?'); await wait(60); btn('.ask-teacher-form button', 'Send to my teacher').click(); await wait(150);`);
+  await js(`await role('Student'); await go('Get help'); const s = btn('.help-compose select', ''); setVal(s, [...s.options].find(o => /Weather/.test(o.text)).value); await wait(120); btn('.q-chip', 'Q2').click(); await wait(100); btn('.ladder-step button', 'Ask my teacher').click(); await wait(80); setVal(field('What feels confusing'), 'Where does the yellow dust go?'); await wait(60); btn('.ask-teacher-form button', 'Send to my teacher').click(); await wait(150);`);
   check(P('the teacher request shows as waiting'), /Waiting for your teacher/.test(await T('.teacher-note')));
   await js(`await role('Teacher');`);
   const tb = await bell(); const listed = await js(`document.querySelector('.icon-button.notification').click(); await wait(100); return document.querySelectorAll('.notification-item').length`);
