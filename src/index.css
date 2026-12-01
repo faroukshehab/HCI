@@ -1256,3 +1256,6 @@ main:focus { outline: none; }
 .submission-preview > div { grid-template-columns: 150px minmax(0, 1fr) auto; align-items: start; }
 .change-link { min-height: 32px; padding: 0 8px; font-size: var(--fs-sm); }
 @media (max-width: 560px) { .submission-preview > div { grid-template-columns: minmax(0, 1fr) auto; } .submission-preview dt { grid-column: 1 / -1; } }
+.work-card .pill { white-space: normal; }
+.work-card .row-main strong, .work-unit { overflow-wrap: anywhere; }
+@media (max-width: 560px) { .work-card { flex-wrap: wrap; padding: 16px; } .work-card > .primary-button, .work-card > .secondary-button { width: 100%; } }
