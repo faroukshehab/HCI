@@ -126,7 +126,7 @@ Click counts start at the role's Home page. Typing and file dialogs are not coun
 | Review layout | Three zones: question rail on the left, the student's work in the centre (original and extracted text), a sticky marking panel on the right. At 1280 the panel stacks under the work, so it never wraps (B-03) | A-H8-02 | H8, L2-SF |
 | Progress | A persistent checklist in the header: "Answers checked 0/2 · Learning gaps 0/1 · Red flags 0/1"; each item jumps to where it is decided | – | H1, H6 |
 | Verify | "Verify and go to next" merges verify with moving on; the last question goes to the Summary. This saves the "select next question" click for each question. Plain "Verify" stays available | – | H7, L3-KLM |
-| Shortcuts | J/K, S and ? stay; add **V** (verify and next). Shortcuts are shown in the action bar | – | H7, H10 |
+| Shortcuts | J/K, S and ? stay and are shown in the action bar. No shortcut for verifying: A's rule is that shortcuts only move between questions and never mark, verify or share (error prevention wins over speed here) | – | H7, H10; trade-off H7 vs H5 |
 | Summary | Numbered sections kept. "What this means" under Learning gaps and Red flags (B-11). Sticky bar: "Approve & share" with the remaining blockers listed beside it, not only in a tooltip | A-H10-01 | H10, H5, H6 |
 | Wording | "Share" everywhere: "Approve & share", "Share results", "Results shared with …" (B-01) | A-H4-01 | H4 |
 | Confirmation | Same dialog and the same gate (`getPublishBlockers`); the title and button use "share" | – | H5 |
@@ -207,7 +207,6 @@ All of them inherit the tokens, type scale and colours.
 ### Features
 - Nothing is added or removed.
 - **"Verify and go to next"** combines two existing actions.
-- **The V shortcut** is an accelerator for the existing Verify.
 
 ### R1–R12
 - **R12:** the share gate stays in `getPublishBlockers`, untouched.
