@@ -1049,6 +1049,20 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
   const audience = hasParent ? `${student.name.split(" ")[0]} and their parent (${parentName})` : student.name.split(" ")[0];
   const languageName = submission.language === "en" ? "English" : "German";
   const decisionsLeft = unresolvedGaps + unresolvedFlags;
+  // Design B (B-18): the publish blockers, always visible before "Approve & share" (H1, H5, H6, H9).
+  // Each open item takes the teacher to where it is decided; the gate itself is still getPublishBlockers.
+  const gapTotal = (submission.learningGaps ?? []).length;
+  const goToSummarySection = (id: string) => { selectQuestion(SUMMARY); window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: "center" }), 60); };
+  const firstBlocked = (kind: string) => blockers.find((item) => item.kind === kind && item.questionId)?.questionId;
+  // Design B (B-19): "Verify and go to next" = the same Verify as before, then the same move to the next question, after the save has rendered.
+  const [pendingQuestion, setPendingQuestion] = useState<string | null>(null);
+  // It moves on only once the text and feedback boxes show the saved answer again, exactly as a second click would in A;
+  // moving on earlier would save a stale feedback box over the updated suggestion (found by the T2 parity check).
+  useEffect(() => {
+    if (!pendingQuestion) return;
+    if (answer && (feedbackDraft !== (answer.teacherFeedback ?? "") || extractionDraft !== (answer.extractedText ?? ""))) return;
+    const target = pendingQuestion; setPendingQuestion(null); selectQuestion(target);
+  }, [pendingQuestion, submission, feedbackDraft, extractionDraft]);
   const qIndex = selectedQuestion ? questions.indexOf(selectedQuestion) : -1;
   const firstName = student.name.split(" ")[0];
   // Confidence: this submission's answers, plus repeated patterns across this student's shared work and this one.
@@ -1078,7 +1092,7 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
   const saveOverall = () => { if (locked) return; if (overallDraft === (submission.overallFeedback ?? "")) { toast("Your personal message is already saved."); return; } edit(submission.id, (current) => ({ ...current, overallFeedback: overallDraft.trim() ? overallDraft : undefined })); toast(overallDraft.trim() ? "Personal message saved. It is shared with the result." : "Personal message removed."); };
   const markLabel = !answer ? "" : locked ? "Shared mark" : answer.markSource === "teacher" ? (differsFromAi ? "Changed by you" : "Approved by you") : "AI draft · not approved yet";
   return <div className="review-page">
-    <header className="review-head">
+    <header className="review-head review-sticky">
       <Button className="icon-button" onClick={leaveReview} aria-label="Back to review submissions" title="Back"><Icon name="arrow" size={18}/></Button>
       <div className="review-title"><Title>{student.name}</Title><p>{assessment.title} · {languageName} · {locked ? `Shared ${submission.publishedAt ? new Date(submission.publishedAt).toLocaleDateString() : ""}` : `Uploaded ${new Date(submission.uploadedAt).toLocaleDateString()}`}</p></div>
       <div className="review-actions">
@@ -1093,11 +1107,18 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
         </>}
       </div>
     </header>
-    {!locked && <div className="review-progress" aria-label="Review progress"><span><strong>{progress.reviewed} of {questions.length}</strong> answers checked</span>{progress.attention > 0 && <span className="progress-attention"><Icon name="alert" size={14}/> {progress.attention} need{progress.attention === 1 ? "s" : ""} attention</span>}<span>{decisionsLeft ? `${decisionsLeft} gap or flag decision${decisionsLeft === 1 ? "" : "s"} left` : "Gaps and flags decided"}</span><div className="meter" aria-hidden="true"><span style={{ width: `${Math.round((progress.reviewed / Math.max(1, questions.length)) * 100)}%` }}/></div></div>}
     {locked && <p className="review-banner ok"><Icon name="check" size={16}/> Shared with {audience}. Marks and feedback are locked; reopen to correct a mistake{submission.revisions?.length ? ` · corrected ${submission.revisions.length}×` : ""}.{hasParent && currentParentRead(submission) ? ` Read by ${parentName} on ${new Date(currentParentRead(submission)!.at).toLocaleDateString()}.` : ""}</p>}
     {!locked && submission.reopened && <p className="review-banner warn"><Icon name="alert" size={16}/> Reopened {new Date(submission.reopened.at).toLocaleDateString()}{submission.reopened.reason ? ` — “${submission.reopened.reason}”` : ""}. Hidden from {audience} until you share it again.</p>}
     <div className="review-layout">
       <nav className="question-nav" aria-label="Questions">
+        {!locked && <div className="review-progress share-check" role="group" aria-label="Before you can share">
+        <span className="share-check-title">{blockers.length ? "Before you can share" : "Ready to share"}</span>
+        <button type="button" className={`share-chip ${verifiedCount === questions.length ? "done" : ""}`} onClick={() => { const id = firstBlocked("verify"); if (id) selectQuestion(id); }} disabled={verifiedCount === questions.length}><Icon name={verifiedCount === questions.length ? "check" : "clock"} size={15}/><span><strong>{verifiedCount}/{questions.length}</strong> answers verified{progress.attention > 0 ? ` · ${progress.attention} to check` : ""}</span></button>
+        {changedMarks > 0 && <button type="button" className="share-chip" onClick={() => { const id = firstBlocked("changed-mark"); if (id) selectQuestion(id); }}><Icon name="alert" size={15}/><span><strong>{changedMarks}</strong> changed mark{changedMarks === 1 ? "" : "s"} to choose</span></button>}
+        {gapTotal > 0 && <button type="button" className={`share-chip ${unresolvedGaps === 0 ? "done" : ""}`} onClick={() => goToSummarySection("gaps-card")}><Icon name={unresolvedGaps === 0 ? "check" : "clock"} size={15}/><span>Learning gaps <strong>{gapTotal - unresolvedGaps}/{gapTotal}</strong> decided</span></button>}
+        {submission.flags.length > 0 && <button type="button" className={`share-chip ${unresolvedFlags === 0 ? "done" : ""}`} onClick={() => goToSummarySection("flags-card")}><Icon name={unresolvedFlags === 0 ? "check" : "clock"} size={15}/><span>Red flags <strong>{submission.flags.length - unresolvedFlags}/{submission.flags.length}</strong> decided</span></button>}
+        <span className="sr-only">{decisionsLeft ? `${decisionsLeft} gap or flag decision${decisionsLeft === 1 ? "" : "s"} left` : "Gaps and flags decided"}</span>
+      </div>}
         {progress.rows.map(({ question, answer: item, checks: itemChecks }, index) => {
           const approved = item?.markSource === "teacher";
           const changed = Boolean(item && item.markSource === "teacher" && item.teacherScore !== item.aiScore);
@@ -1182,6 +1203,11 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
             {answer.markHistory?.length ? <ul className="plain-list">{answer.markHistory.map((change, index) => <li key={index}>{dateLabel(change.at)}: {change.from} → {change.to} {change.by === "accept-ai" ? "(AI suggestion accepted)" : change.by === "keep-own" ? "(kept your mark)" : "(set by you)"} · AI suggested {change.aiScore}</li>)}</ul> : <p className="muted small">No changes yet. The AI suggestion ({answer.aiScore}) is always kept, whatever mark you set.</p>}
           </div></details>
         </section>
+        {(() => { const next = questions[qIndex + 1]?.id ?? SUMMARY; const prev = questions[qIndex - 1]?.id; const needsVerify = !locked && (!answer.verified || extractionDraft !== answer.extractedText); return <div className="step-bar" role="group" aria-label="Move between questions">
+          <Button className="secondary-button" disabled={!prev} onClick={() => prev && selectQuestion(prev)}><span className="flip"><Icon name="arrow" size={16}/></span> Previous</Button>
+          <span className="step-bar-pos">Question {qIndex + 1} of {questions.length}<small><kbd>J</kbd> <kbd>K</kbd> move · <kbd>S</kbd> Summary</small></span>
+          <Button className={needsVerify ? "primary-button" : "secondary-button"} onClick={() => { if (needsVerify) { saveFeedback(false); saveAndVerifyText(); setPendingQuestion(next); } else selectQuestion(next); }}>{needsVerify ? (next === SUMMARY ? "Verify and go to Summary" : "Verify and go to next") : (next === SUMMARY ? "Go to Summary" : "Next question")} <Icon name="arrow" size={16}/></Button>
+        </div>; })()}
       </section>}
 
       {onSummary && <section className="answer-review summary-view" aria-label="Summary">
@@ -1194,7 +1220,7 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
             <li className={unresolvedGaps === 0 ? "done" : ""}><Icon name={unresolvedGaps === 0 ? "check" : "clock"} size={16}/> Decide learning gaps <strong>{unresolvedGaps} left</strong></li>
             <li className={unresolvedFlags === 0 ? "done" : ""}><Icon name={unresolvedFlags === 0 ? "check" : "clock"} size={16}/> Decide flags <strong>{unresolvedFlags} left</strong></li>
           </ul>
-          {blockers.length > 0 && <details className="more"><summary>Show each item</summary><ul className="blocker-list more-body">{blockers.map((item, index) => <li key={index} className={item.kind}>{item.questionId ? <button type="button" onClick={() => jumpTo(item.questionId)}>{item.text}</button> : <span>{item.text}</span>}</li>)}</ul></details>}
+          {blockers.length > 0 && <details className="more" open><summary>Items to do ({blockers.length})</summary><ul className="blocker-list more-body">{blockers.map((item, index) => <li key={index} className={item.kind}>{item.questionId ? <button type="button" onClick={() => jumpTo(item.questionId)}>{item.text}</button> : <span>{item.text}</span>}</li>)}</ul></details>}
           <p className="muted small">Nothing is visible to {audience} until you confirm sharing.</p>
         </section>}
         <section className="step-card overall-card" aria-labelledby="overall-title">
@@ -1207,17 +1233,19 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
           </dl>
         </section>
 
-        <section className="step-card">
+        <section className="step-card" id="gaps-card">
           <header className="step-head"><span className="step-num">{locked ? 2 : 3}</span><h2 className="step-title">Learning gaps</h2><span className={`pill ${unresolvedGaps ? "warn" : ""}`}>{signals.length ? (unresolvedGaps ? `${unresolvedGaps} to decide` : "Decided") : "None"}</span></header>
           {signals.length ? signals.map((signal) => { const decision = submission.learningGapDecisions?.[signal.topicKey] ?? "pending"; return <div className="decision-row" key={signal.topicKey}>
             <div className="decision-main"><strong>{getTopicLabel(data, signal.topicKey)}</strong><small className="muted">{signal.recurring ? `Teacher-confirmed in ${signal.earlierCount} earlier shared result${signal.earlierCount === 1 ? "" : "s"}.` : "Suggested by a low mark in this assessment only."}</small></div>
             <div className="decision-actions"><Button disabled={locked} className={`secondary-button btn-sm ${decision === "confirmed" ? "selected" : ""}`} onClick={() => updateGapDecision(signal.topicKey, "confirmed")}>Confirm gap</Button><Button disabled={locked} className={`secondary-button btn-sm ${decision === "dismissed" ? "selected" : ""}`} onClick={() => updateGapDecision(signal.topicKey, "dismissed")}>Dismiss</Button></div>
           </div>; }) : <p className="muted">No gaps suggested by your current marks.</p>}
+          {!locked && signals.length > 0 && <p className="what-means"><Icon name="help" size={15}/><span><strong>What this means:</strong> confirm a gap to share it with {firstName}{hasParent ? " and their parent" : ""} as a topic to practise; dismiss it if the low mark was a one-off. Nothing is shared until you share the result.</span></p>}
           {signals.length > 0 && <p className="muted small">Only gaps you confirm are shared with the student and parent.</p>}
         </section>
 
-        <section className="step-card">
+        <section className="step-card" id="flags-card">
           <header className="step-head"><span className="step-num">{locked ? 3 : 4}</span><h2 className="step-title">Red flags</h2><span className={`pill ${unresolvedFlags ? "warn" : ""}`}>{submission.flags.length ? (unresolvedFlags ? `${unresolvedFlags} to decide` : "Decided") : "None"}</span></header>
+          {!locked && submission.flags.length > 0 && <p className="what-means"><Icon name="help" size={15}/><span><strong>What this means:</strong> a red flag is a pattern worth following up. Confirm it to follow it up (the parent sees it as an area to keep practising); dismiss it if it doesn’t apply.</span></p>}
           {submission.flags.length === 0 ? <p className="muted">No flags were raised.</p> : submission.flags.map((flag) => <div className="decision-row" key={flag.id}>
             <div className="decision-main"><strong>{flag.title} <span className={`pill ${flag.severity === "High" ? "bad" : "warn"}`}>{flag.severity === "High" ? "High" : "Watch"}</span></strong><details className="more"><summary>Details</summary><div className="more-body"><p>{flag.description}</p>{flag.decision === "confirmed" && <p>Parents see a confirmed flag in plain language as an area to keep practising.</p>}</div></details></div>
             <div className="decision-actions"><Button disabled={locked} className={`secondary-button btn-sm ${flag.decision === "confirmed" ? "selected" : ""}`} onClick={() => updateFlag(flag.id, "confirmed")}>Confirm</Button><Button disabled={locked} className={`secondary-button btn-sm ${flag.decision === "dismissed" ? "selected" : ""}`} onClick={() => updateFlag(flag.id, "dismissed")}>Dismiss</Button></div>
