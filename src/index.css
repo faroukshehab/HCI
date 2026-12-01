@@ -1259,3 +1259,4 @@ main:focus { outline: none; }
 .work-card .pill { white-space: normal; }
 .work-card .row-main strong, .work-unit { overflow-wrap: anywhere; }
 @media (max-width: 560px) { .work-card { flex-wrap: wrap; padding: 16px; } .work-card > .primary-button, .work-card > .secondary-button { width: 100%; } }
+@media (max-width: 560px) { .next-up { flex-wrap: wrap; } .next-up > .primary-button { width: 100%; } }
