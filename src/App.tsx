@@ -9,7 +9,6 @@ import {
   getAssignmentSubmission,
   publishSubmission,
   reopenSubmission,
-  validateExamFile,
   validateExamFiles,
   filesLabel,
   MAX_FILES,
@@ -24,13 +23,11 @@ import {
   getPublishBlockers,
   getTopicLabel,
   reconcileLearningSignals,
-  getQuestion,
   getStudent,
   getSubmissionMaxScore,
   getSubmissionProgress,
   getSubmissionQuestions,
   getSubmissionScore,
-  getQuestionDifficulty,
   gradeAnswer,
   readAssessmentData,
   storeAssessmentData,
@@ -50,7 +47,6 @@ import {
   type AssessmentAppData,
   type AttentionFlag,
   type ConfidenceLevel,
-  type HelpKind,
   type HelpRequestRecord,
   type Language,
   type QuestionDefinition,
@@ -59,8 +55,8 @@ import {
 import { BALANCE_PRESETS, CONFIDENCE_LEVELS, DIFFICULTY_LEVELS, OUTCOMES, PATTERN_RULE, answerOutcome, assignmentState, balanceSuggestions, currentParentRead, languagesFor, questionBank, helpByQuestion, helpForQuestion, parentProgress, type ParentTopicStatus, ladderState, stepAllowed, stepOf, LADDER, type LadderStep, classAverage, difficultyCounts, difficultyOf, isBalanced, targetCounts, templateDuplicates, type BalancePreset, type BalanceSuggestion, confidenceGrid, confidencePatterns, confidenceRows, rowMatches, singleSignals, studentConfidenceSummary, type AnswerOutcome, type ConfidencePattern, type ConfidenceRow } from "./insights";
 import { getHelpText, getSelfCheck } from "./helpContent";
 import { NOTIFICATION_WORDS, SENDABLE_KINDS, addNotification, markNotificationsRead, notificationsFor, replyNotification, resultNotification, sentTo, teacherNotification, unreadCount, type StudentNotificationView } from "./notifications";
-import { answerChecks, markBreakdown, needsAttention, openChecks, reviewProgress, type AnswerCheck } from "./review";
-import { LOW_RESULT, PRIORITY_WORDS, SECURE, STATUS_WORDS, SUPPORT_KIND_WORDS, WEAK_TOPIC, classOverview, classWrongIdeas, flaggedStudents, studentSupport, topicInsights, type Evidence, type Recommendation, type SupportPriority, type SupportStatus, type TopicInsight } from "./support";
+import { answerChecks, markBreakdown, needsAttention, openChecks, reviewProgress } from "./review";
+import { LOW_RESULT, PRIORITY_WORDS, SECURE, STATUS_WORDS, SUPPORT_KIND_WORDS, WEAK_TOPIC, classOverview, flaggedStudents, studentSupport, topicInsights, type Evidence, type Recommendation, type SupportPriority, type SupportStatus, type TopicInsight } from "./support";
 import type { MarkChange, NotificationKind, SupportCaseRecord, SupportKind } from "./assessmentData";
 import { formatRoute, guardRoute, parseRoute, type CreateTab, type Role, type Route } from "./routes";
 import { matchesSearch } from "./search";
@@ -697,14 +693,6 @@ function TeacherLearningInsights({ data, onReview, handlers }: { data: Assessmen
   const singles = singleSignals(sharedRows);
   const overview = classOverview(data);
   const topics = topicInsights(data);
-  const ideas = classWrongIdeas(data);
-  const reliable = topics.filter((topic) => topic.answers >= 3);
-  const hardest = reliable.slice(0, 3);
-  const strongest = [...reliable].sort((a, b) => b.percent - a.percent).slice(0, 3);
-  const improving = topics.filter((topic) => topic.trend === "improving").sort((a, b) => (b.trendDelta ?? 0) - (a.trendDelta ?? 0));
-  const falling = topics.filter((topic) => topic.trend === "falling").sort((a, b) => (a.trendDelta ?? 0) - (b.trendDelta ?? 0));
-  const mostNeed = [...topics].filter((topic) => topic.needSupport.length).sort((a, b) => b.needSupport.length - a.needSupport.length).slice(0, 3);
-  const first = flaggedStudents(data).filter((item) => item.priority && item.status !== "resolved" && item.status !== "dismissed").slice(0, 3);
   const waitingStudents = overview.all.filter((item) => item.waitingPreview);
   const sharedResults = data.submissions.filter((submission) => submission.status === "published");
   const sharedCount = sharedResults.length;
@@ -716,14 +704,11 @@ function TeacherLearningInsights({ data, onReview, handlers }: { data: Assessmen
   const recurringIdeas = allIdeas.filter((idea) => idea.evidence.length >= 2).sort((a, b) => b.students.length - a.students.length || b.evidence.length - a.evidence.length);
   const isolatedIdeas = allIdeas.filter((idea) => idea.evidence.length < 2);
   const attention = flaggedStudents(data).filter((item) => item.priority && item.status !== "resolved" && item.status !== "dismissed");
-  // Focus topics: most students needing support first, then the lowest class average (topics with 3+ answers).
-  const focus = [...reliable].sort((a, b) => b.needSupport.length - a.needSupport.length || a.percent - b.percent).slice(0, 5);
   const rank = (priority?: SupportPriority) => priority === "high" ? 0 : priority === "attention" ? 1 : priority === "monitoring" ? 2 : 3;
   const byPriority = (a: { priority?: SupportPriority; average?: number }, b: { priority?: SupportPriority; average?: number }) => rank(a.priority) - rank(b.priority) || (a.average ?? 101) - (b.average ?? 101);
   const pendingFlags = data.submissions.reduce((count, submission) => count + submission.flags.filter((flag) => flag.decision === "pending").length, 0);
   const tabs: { id: typeof tab; label: string; count?: number }[] = [{ id: "overview", label: "Overview" }, { id: "topics", label: "Topics", count: topics.length }, { id: "students", label: "Students", count: data.students.length }, { id: "confidence", label: "Confidence", count: patterns.length }, { id: "help", label: "Help asked", count: helpRows.length }];
   const showTopic = (key: string) => { setTab("topics"); setOpenTopic(key); window.setTimeout(() => document.getElementById(`topic-${key}`)?.scrollIntoView({ block: "start" }), 60); };
-  const topicLink = (topic: TopicInsight, extra: React.ReactNode) => <li key={topic.topicKey}><Button className="list-row insight-link" onClick={() => showTopic(topic.topicKey)}><span className="row-main"><strong>{topic.label}</strong><small>{extra}</small></span><Icon name="chevron" size={16}/></Button></li>;
   return <div className="page">
     <PageHead title="Learning insights" sub="From shared, teacher-approved results. Patterns to help you plan, not diagnoses."/>
     <div className="tabs" role="group" aria-label="Insight type">{tabs.map((item) => <Button key={item.id} className={tab === item.id ? "selected" : ""} onClick={() => setTab(item.id)}>{item.label}{item.count !== undefined && <span className="count">{item.count}</span>}</Button>)}</div>
