@@ -1307,3 +1307,20 @@ main:focus { outline: none; }
 /* ---- Design B · Chunk 4: student result and Get help (T3) ---- */
 .result-feedback small { display: flex; align-items: center; gap: 6px; }
 .result-question-body .result-help { align-self: flex-start; min-height: 48px; }
+.chip-field { display: flex; flex-direction: column; gap: 8px; }
+.chip-label { font-weight: 600; font-size: var(--fs-sm); color: var(--text-2); }
+.q-chip { min-height: 44px; }
+.help-question-card { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: var(--r-sm); border: 1px solid var(--brand-line); background: var(--brand-soft); }
+.help-q-num { font-weight: 700; color: var(--brand-strong); font-size: var(--fs-sm); }
+.help-question-card .help-question-text { padding: 0; background: transparent; font-size: var(--fs-md); }
+/* Vertical stepper: a line joins the step numbers; the next step is marked "You are here". */
+.help-ladder { gap: 0; position: relative; }
+.help-ladder .ladder-step { position: relative; margin-bottom: 12px; }
+.help-ladder .ladder-step:not(:last-child)::after { content: ""; position: absolute; left: 38px; top: 54px; bottom: -14px; width: 2px; background: var(--border-strong); z-index: 1; }
+.ladder-step.current { border: 2px solid var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+.ladder-step.current .ladder-num { background: var(--brand); color: #fff; }
+.here-tag { display: inline-block; margin-left: 10px; padding: 2px 10px; border-radius: 999px; background: var(--brand); color: #fff; font-size: var(--fs-xs); font-weight: 700; vertical-align: middle; }
+.teacher-note.is-sent { padding: 12px 14px; border-radius: var(--r-sm); background: var(--ok-soft); border: 1px solid var(--ok); }
+.sent-line { display: flex; align-items: center; gap: 8px; color: var(--ok); }
+.sent-line strong { color: var(--text); }
+.sent-next { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--text-2); }

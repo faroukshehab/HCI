@@ -1810,6 +1810,13 @@ function fileSizeLabel(bytes: number) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
+// B-04: one name format for an assignment on every student screen: "Template · Unit" (or the unit alone).
+function assignmentLabel(data: AssessmentAppData, assignment: AssignmentRecord) {
+  const assessment = getAssessment(data, assignment.assessmentId);
+  const template = assignment.templateId ? data.templates.find((item) => item.id === assignment.templateId) : undefined;
+  return template ? `${template.title} · ${assessment.title}` : assessment.title;
+}
+
 function StudentAssessments({ data, onUpload, onResults, startWith, onStarted }: { data: AssessmentAppData; onUpload: (fileName: string, language: Language, assignmentId: string, confidenceRatings: Record<string, ConfidenceLevel>) => void; onResults: (id: string) => void; startWith?: string | null; onStarted?: () => void }) {
   const assigned = data.assignments.filter((assignment) => assignment.studentId === DEMO_STUDENT_ID);
   const notSent = assigned.filter((assignment) => !getAssignmentSubmission(data, assignment));
@@ -1998,7 +2005,7 @@ const stepWords: Record<LadderStep, { title: string; short: string; button: stri
   hint1: { title: "Small hint", short: "A tiny clue to get you started", button: "Show a small hint" },
   hint2: { title: "Bigger hint", short: "A stronger clue", button: "Show a bigger hint" },
   example: { title: "Example", short: "A similar problem, solved. It uses a different question.", button: "Show an example" },
-  teacher: { title: "Ask my teacher", short: "A private note to Ms. Raghda", button: "Write to my teacher" },
+  teacher: { title: "Ask my teacher", short: "Write a private note to Ms. Raghda", button: "Ask my teacher" },
 };
 
 function AskForHelp({ data, focusId, start, onCreateHelp, onRateHelp }: { data: AssessmentAppData; focusId?: string | null; start?: { assessmentId?: string; topicKey?: string; questionId?: string }; onCreateHelp: (request: HelpRequestRecord) => void; onRateHelp: (id: string, helpful: boolean) => void }) {
@@ -2038,6 +2045,9 @@ function AskForHelp({ data, focusId, start, onCreateHelp, onRateHelp }: { data: 
     onCreateHelp({...base(),id:`help-${Date.now()}`,kind:"teacher",message:message.trim(),tried:tried.trim()||undefined,status:"open"});
     setMessage("");setTried("");setAsking(false);
   };
+  // B-20: the step to do next is marked "You are here" (the first open step, else Ask my teacher).
+  const current=activeQuestion?(LADDER.find((step)=>step!=="teacher"&&stepAllowed(step,settings)&&ladder.unlocked.has(step)&&!ladder.used.has(step))??(stepAllowed("teacher",settings)?"teacher":undefined)):undefined;
+  const questionNumber=activeQuestion?questions.findIndex((question)=>question.id===activeQuestion.id)+1:0;
   const others=data.helpRequests.filter((request)=>request.studentId===DEMO_STUDENT_ID&&!requests.some((item)=>item.id===request.id)).slice().sort((a,b)=>(b.responseAt??b.createdAt).localeCompare(a.responseAt??a.createdAt));
   const renderOther=(request: HelpRequestRecord)=>{const question=getAssessment(data,request.assessmentId).questions[request.language].find((item)=>item.id===request.questionId);return <article className="help-answer" key={request.id}>
     <div className="help-answer-head"><strong>{stepWords[stepOf(request)].title}</strong><span className={`pill ${request.status==="open"?"warn":"ok"}`}>{request.status==="open"?"Waiting for your teacher":request.kind==="teacher"?"Your teacher replied":"Ready"}</span></div>
@@ -2048,27 +2058,27 @@ function AskForHelp({ data, focusId, start, onCreateHelp, onRateHelp }: { data: 
   return <div className="page page-narrow">
     <PageHead title="Get help" sub="Start with a small hint. Each step helps a bit more, but never gives you the answer."/>
     <section className="card help-compose">
-      <div className="field-row"><label className="field">Assessment<select value={selectedAssignment?.id??""} onChange={(event)=>{setAssignmentId(event.target.value);setQuestionId("");setAsking(false);}}>{assigned.map((assignment)=>{const template=assignment.templateId?data.templates.find((item)=>item.id===assignment.templateId):undefined;return <option key={assignment.id} value={assignment.id}>{getAssessment(data,assignment.assessmentId).title}{template?` (${template.title})`:""}</option>;})}</select></label><label className="field">Language<select value={language} onChange={(event)=>setLanguage(event.target.value as Language)}><option value="en">English</option><option value="de">German (Deutsch)</option></select></label></div>
-      <div className="question-chips" role="group" aria-label="Which question do you need help with?">{questions.map((question,index)=><Button key={question.id} className={`q-chip ${activeQuestion?.id===question.id?"selected":""}`} aria-pressed={activeQuestion?.id===question.id} onClick={()=>{setQuestionId(question.id);setAsking(false);}}>Q{index+1}</Button>)}</div>
-      {activeQuestion&&<p className="help-question-text" lang={language}>{activeQuestion.prompt}</p>}
+      <div className="field-row"><label className="field">Which work?<select value={selectedAssignment?.id??""} onChange={(event)=>{setAssignmentId(event.target.value);setQuestionId("");setAsking(false);}}>{assigned.map((assignment)=><option key={assignment.id} value={assignment.id}>{assignmentLabel(data,assignment)}</option>)}</select></label><label className="field">Language<select value={language} onChange={(event)=>setLanguage(event.target.value as Language)}><option value="en">English</option><option value="de">German (Deutsch)</option></select></label></div>
+      <div className="chip-field"><span className="chip-label" id="help-q-label">Which question?</span><div className="question-chips" role="group" aria-labelledby="help-q-label">{questions.map((question,index)=><Button key={question.id} className={`q-chip ${activeQuestion?.id===question.id?"selected":""}`} aria-pressed={activeQuestion?.id===question.id} aria-label={`Question ${index+1}`} onClick={()=>{setQuestionId(question.id);setAsking(false);}}>Q{index+1}</Button>)}</div></div>
+      {activeQuestion&&<div className="help-question-card"><span className="help-q-num">Question {questionNumber}</span><p className="help-question-text" lang={language}>{activeQuestion.prompt}</p></div>}
       {activeQuestion&&getSelfCheck(activeQuestion.id,language)&&<details className="more self-check"><summary>Check your answer before you send it</summary><ul className="more-body" lang={language}>{getSelfCheck(activeQuestion.id,language)!.map((line)=><li key={line}><span aria-hidden="true">☐</span> {line}</li>)}</ul></details>}
     </section>
     {activeQuestion&&<ol className="help-ladder" aria-label="Help steps">{LADDER.map((step,index)=>{
       const allowed=stepAllowed(step,settings);const used=ladder.used.has(step);const unlocked=ladder.unlocked.has(step);const request=latestFor(step);
       // The step directly below this one (skipping steps the teacher turned off), for the "Not yet" message.
       const following=LADDER.slice(index+1).find((item)=>item!=="teacher"&&stepAllowed(item,settings));
-      return <li key={step} className={`ladder-step ${used?"used":""} ${!allowed?"off":!unlocked?"locked":""}`}>
+      return <li key={step} className={`ladder-step ${used?"used":""} ${!allowed?"off":!unlocked?"locked":""} ${current===step?"current":""}`} aria-current={current===step?"step":undefined}>
         <span className="ladder-num" aria-hidden="true">{used&&step!=="teacher"?<Icon name="check" size={16}/>:index+1}</span>
         <div className="ladder-body">
-          <div className="ladder-head"><strong>{stepWords[step].title}</strong><small>{allowed?stepWords[step].short:hasWrittenHelp?"Your teacher turned this off for this assessment.":"There’s no written hint for this question yet. You can ask your teacher."}</small></div>
+          <div className="ladder-head"><strong>{stepWords[step].title}{current===step&&<span className="here-tag">You are here</span>}</strong><small>{allowed?stepWords[step].short:hasWrittenHelp?"Your teacher turned this step off for this work.":"There’s no written hint for this question yet. You can ask your teacher."}</small></div>
           {step!=="teacher"&&used&&request&&<>
             <p className="help-response"><Icon name={step==="example"?"book":"sparkles"} size={18}/><span>{request.response}</span></p>
             {request.helpful===undefined?<div className="did-help" role="group" aria-label="Did this help?"><span>Did this help?</span><Button className="secondary-button btn-sm" onClick={()=>onRateHelp(request.id,true)}>Yes</Button><Button className="secondary-button btn-sm" onClick={()=>onRateHelp(request.id,false)}>Not yet</Button></div>
               :<p className="did-help-answer">{request.helpful?"Great! Try the question again on your paper.":following?`That’s okay. Try the ${stepWords[following].title.toLocaleLowerCase()} below.`:stepAllowed("teacher",settings)?"That’s okay. You can ask your teacher.":"That’s okay. Talk to your teacher in class."}</p>}
           </>}
-          {step!=="teacher"&&!used&&allowed&&(unlocked?<Button className="primary-button" onClick={()=>reveal(step)}>{stepWords[step].button}</Button>:<small className="muted">Opens after the step before.</small>)}
+          {step!=="teacher"&&!used&&allowed&&(unlocked?<Button className="primary-button" onClick={()=>reveal(step)}>{stepWords[step].button}</Button>:<small className="muted">Try the step above first.</small>)}
           {step==="teacher"&&allowed&&<>
-            {request&&<div className="teacher-note"><span className={`pill ${request.status==="open"?"warn":"ok"}`}>{request.status==="open"?"Waiting for your teacher":"Your teacher replied"}</span><p className="muted">You wrote: “{request.message}”</p>{request.response&&<p className="help-response"><Icon name="book" size={18}/><span>{request.response}</span></p>}</div>}
+            {request&&<div className={`teacher-note ${request.status==="open"?"is-sent":"is-answered"}`}>{request.status==="open"?<><p className="sent-line"><Icon name="check" size={18}/><strong>Your question was sent to your teacher.</strong></p><p className="sent-next"><span className="pill warn">Waiting for your teacher</span> You’ll see the answer here and in your bell.</p></>:<span className="pill ok">Your teacher replied</span>}<p className="muted">You wrote: “{request.message}”</p>{request.response&&<p className="help-response"><Icon name="book" size={18}/><span>{request.response}</span></p>}</div>}
             {asking?<div className="ask-teacher-form">
               <label className="field">What I already tried (optional)<textarea value={tried} onChange={(event)=>setTried(event.target.value)} placeholder="I drew two pizzas…"/></label>
               <label className="field">What feels confusing?<textarea value={message} onChange={(event)=>setMessage(event.target.value)} placeholder="I don’t understand why…"/></label>
@@ -2527,7 +2537,7 @@ export default function App() {
   };
   const createHelp = (request: HelpRequestRecord) => {
     setData((current) => ({ ...current, helpRequests: [request, ...current.helpRequests] }));
-    if (request.kind === "teacher") toast("Your teacher has received your question.");
+    if (request.kind === "teacher") toast("Your question was sent to your teacher.");
   };
   // Parent: "We've read this" (with an optional note) and "We practised this". Nothing else changes.
   const markParentRead = (id: string, note?: string) => {
