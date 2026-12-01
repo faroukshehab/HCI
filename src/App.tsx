@@ -2330,7 +2330,7 @@ export default function App() {
   };
   const selectedSubmission = data.submissions.find((submission) => submission.id === selectedSubmissionId) ?? null;
   const openReview = (id: string) => { pendingHash.current = null; setSelectedSubmissionId(id); setReviewing(true); setReviewQuestion(null); setNotFoundHash(null); setNotificationsOpen(false); };
-  const changeRole = (next: string) => { pendingHash.current = null; setRole(next); setActive("Home"); setReviewing(false); setSelectedSubmissionId(null); setNotificationsOpen(false); setSearchTerm(""); setDetailId(null); setReviewQuestion(null); setCreateTab("new"); setNotFoundHash(null); };
+  const changeRole = (next: string) => { pendingHash.current = null; setNotice(null); /* B-09: a message from the previous role never stays on screen (H1) */ setRole(next); setActive("Home"); setReviewing(false); setSelectedSubmissionId(null); setNotificationsOpen(false); setSearchTerm(""); setDetailId(null); setReviewQuestion(null); setCreateTab("new"); setNotFoundHash(null); };
   const setPage = (page: string) => {
     pendingHash.current = null; setCreatePreset(null); setHelpStart(null); setActive(page); setReviewing(false); setSelectedSubmissionId(null); setNotificationsOpen(false); setSearchTerm(""); setDetailId(null); setReviewQuestion(null); setCreateTab("new"); setNotFoundHash(null);
     // Opening the help page shows every teacher reply, so those notices are cleared; it starts on the newest new reply.
