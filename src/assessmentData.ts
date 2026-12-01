@@ -396,7 +396,9 @@ const measurementQuestions: Record<Language, QuestionDefinition[]> = {
 
 export const DEMO_STUDENT_ID = "omar";
 export const DEMO_PARENT_CHILD_ID = DEMO_STUDENT_ID;
-export const STORAGE_KEY = "brightpath-ms3-assessment-v1";
+/** MS4 study: Design B keeps its own saved data, so it never reads, upgrades or overwrites Design A's
+ *  (which uses "brightpath-ms3-assessment-v1"), even on the same origin. Backup keys follow this key. */
+export const STORAGE_KEY = "brightpath-ms4-design-b-v1";
 export const CURRENT_VERSION = 6;
 
 /** Study control (MS4): built-in assessments are due a few days from today, so open assignments never show
