@@ -21,7 +21,7 @@ if (FEATURES.includes("confidence")) {
     check(`Review summary separates right / partly / not yet (${w})`, sum.lines.length === 4 && sum.lines.some(l => /Partly right/.test(l)) && sum.lines.some(l => /Not yet right/.test(l)) && sum.grid, sum.lines.join(' | '));
     report.confidenceSummary = sum;
     // Student upload: nothing pre-selected, Next blocked until every question is rated.
-    await js(`await role('Student'); await go('My work'); btn('.work-card button', 'Send my work').click(); await wait(150); btn('.dialog-actions button', 'sample').click(); await wait(80);`);
+    await js(`await role('Student'); await go('My work'); btn('.work-card button', 'Send my work').click(); await wait(150); btn('.upload-dialog button', 'sample').click(); await wait(80);`);
     check(`Upload: no confidence pre-selected (${w})`, await js(`return document.querySelectorAll('.face-option input:checked').length === 0`));
     check(`Upload: Next disabled until every question is rated (${w})`, await js(`return btn('.dialog-actions button', 'Next').disabled && !!document.querySelector('.hint-line')`));
     await js(`const groups = [...document.querySelectorAll('.confidence-input')]; groups.forEach((g, i) => g.querySelectorAll('.face-option input')[i % 3].click()); await wait(100);`);
