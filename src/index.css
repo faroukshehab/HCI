@@ -1375,3 +1375,9 @@ small { font-size: var(--fs-xs); }
 .chip-button { min-height: 36px; }
 .help-reply-form textarea { flex: none; width: 100%; }
 .help-reply-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+/* B-26 (H1, L4-NoColour): unread is shown with the word "New", not only a tinted row and dot */
+.notif-title-row { display: block; }
+.notif-title-row strong { display: inline; }
+.new-tag { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px; background: var(--brand); color: #fff; font-size: var(--fs-xs); font-weight: 700; line-height: 1.5; margin-right: 8px; vertical-align: 1px; }
+.notification-item { padding: 12px; }
+.notification-dot { width: 10px; height: 10px; }
