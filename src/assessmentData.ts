@@ -1022,9 +1022,10 @@ function upgradeSavedData(data: AssessmentAppData, demo: AssessmentAppData, from
   });
   const upgraded: AssessmentAppData = { ...data, submissions: refreshed };
   // Work the teacher has started keeps every teacher decision. Unpublished records get a fresh AI
-  // suggestion from the new grader; published records are history and are left exactly as shared.
+  // suggestion from the version 5 grader; published records are history and are left exactly as shared.
+  // Data already on version 5 was graded by that same grader, so it is left alone (version 6 changes data only).
   upgraded.submissions = refreshed.map((submission) => {
-    if (submission.status !== "needs_review" || current.has(submission.id)) return submission;
+    if (fromVersion >= 5 || submission.status !== "needs_review" || current.has(submission.id)) return submission;
     const questions = getSubmissionQuestions(upgraded, submission);
     const answers = submission.answers.map((answer) => {
       const question = questions.find((item) => item.id === answer.questionId);
