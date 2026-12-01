@@ -380,7 +380,7 @@ function TeacherHome({ data, onReview, onOpen }: { data: AssessmentAppData; onRe
     <nav className="shortcut-grid shortcut-grid-3" aria-label="Shortcuts">{shortcuts.map((item) => <Button key={item.page} className="shortcut" onClick={() => onOpen(item.page)}><span className="shortcut-icon"><Icon name={item.icon} size={20}/></span><strong>{item.page}</strong><small>{item.status}</small></Button>)}</nav>
     <section className="card card-flush" aria-labelledby="recent-title">
       <div className="card-head"><h2 id="recent-title" className="section-title">Recent activity</h2></div>
-      <ul className="list">{recentActivity.map((submission) => <li key={submission.id}><Button className="list-row activity-row" onClick={() => onReview(submission.id)}><span className={"activity-dot " + (submission.status === "published" ? "ok" : "brand")}><Icon name={submission.status === "published" ? "check" : "scan"} size={14}/></span><span className="row-main"><strong>{getStudent(data, submission.studentId).name} · {shortTitle(getAssessment(data, submission.assessmentId).title)}</strong><small>{submission.status === "published" ? (submission.resultUpdated ? "Corrected result shared" : "Result shared") : submission.reopened ? "Reopened for correction" : "Submitted · " + queueState(data, submission).toLocaleLowerCase()}</small></span><small className="muted">{dateLabel(submission.publishedAt ?? submission.uploadedAt)}</small></Button></li>)}{recentActivity.length === 0 && <li className="empty">No assessment activity yet.</li>}</ul>
+      <ul className="list">{recentActivity.map((submission) => <li key={submission.id}><Button className="list-row activity-row" onClick={() => onReview(submission.id)}><span className={"activity-dot " + (submission.status === "published" ? "ok" : "brand")}><Icon name={submission.status === "published" ? "check" : "scan"} size={14}/></span><span className="row-main"><strong>{getStudent(data, submission.studentId).name} · {shortTitle(getAssessment(data, submission.assessmentId).title)}</strong><small>{submission.status === "published" ? (submission.resultUpdated ? "Corrected result shared" : "Result shared") : submission.reopened ? "Reopened for correction" : "Submitted · " + queueState(data, submission).toLocaleLowerCase()}</small></span><small className="muted">{dateLabel(submission.publishedAt ?? submission.uploadedAt)}</small></Button></li>)}{recentActivity.length === 0 && <li className="empty">No activity yet. Work students send and results you share will be listed here.</li>}</ul>
     </section>
   </div>;
 }
@@ -455,7 +455,7 @@ function TeacherQueue({ data, searchTerm, onSearch, onReview, onUpload }: { data
     <div className="tab-bar"><div className="tabs" role="group" aria-label="Filter submissions">{tabs.map((item) => <Button key={item.id} className={tab === item.id ? "selected" : ""} onClick={() => setTab(item.id)}>{item.label}<span className="count">{count(item.id)}</span></Button>)}</div>
       {tab === "review" && <label className="inline-select">Show<select value={subFilter} onChange={(event) => setSubFilter(event.target.value as typeof subFilter)}><option value="all">All</option><option value="action">Needs a decision</option><option value="ocr">Scanned text to check</option></select></label>}
     </div>
-    <section className="card card-flush"><div className="queue-list">{queue.length ? queue.map((submission) => <SubmissionRow key={submission.id} data={data} submission={submission} onReview={onReview}/>) : <div className="empty">{searching ? <span className="no-matches"><strong>No matches for “{searchTerm.trim()}” here.</strong><Button className="secondary-button btn-sm" onClick={() => onSearch("")}>Clear search</Button></span> : tab === "shared" ? "Nothing has been shared yet." : tab === "ready" ? "Nothing is ready to share yet." : "Nothing to review."}</div>}</div></section>
+    <section className="card card-flush"><div className="queue-list">{queue.length ? queue.map((submission) => <SubmissionRow key={submission.id} data={data} submission={submission} onReview={onReview}/>) : <div className="empty">{searching ? <span className="no-matches"><strong>No matches for “{searchTerm.trim()}” here.</strong><Button className="secondary-button btn-sm" onClick={() => onSearch("")}>Clear search</Button></span> : tab === "shared" ? "Nothing has been shared yet. Results move here when you share them." : tab === "ready" ? "Nothing is ready to share yet. A result moves here once every answer is checked and every gap and flag is decided." : "Nothing to review. New work appears here when a student sends it or you upload it."}</div>}</div></section>
     {elsewhere.length > 0 && <p className="search-elsewhere">Also matching: {elsewhere.map(({ item, n }) => <Button key={item} className="text-button" onClick={() => setTab(item)}>{n} in {tabs.find((entry) => entry.id === item)?.label}</Button>)}</p>}
     {tab === "shared" && <p className="muted small">Shared results are read-only. Open one to reopen it for a correction.</p>}
   </div>;
@@ -467,7 +467,7 @@ function ClassResultsChart({ data }: { data: AssessmentAppData }) {
   const average = published.length ? Math.round(published.reduce((sum, item) => sum + getSubmissionProgress(data, item), 0) / published.length) : 0;
   return <section className="card" aria-labelledby="class-results-title">
     <div className="card-head-inline"><h2 id="class-results-title" className="section-title">Shared results</h2><span className="muted">Class average <strong className="text-strong">{average}%</strong> · {published.length} results</span></div>
-    {rows.length === 0 ? <p className="empty">No results have been shared yet.</p> : <div className="bar-chart" role="img" aria-label={`Scores of the last ${rows.length} shared results: ${rows.map((row) => `${getStudent(data, row.studentId).name} ${getSubmissionProgress(data, row)}%`).join(", ")}`}>
+    {rows.length === 0 ? <p className="empty">No results have been shared yet. Scores appear here after you review and share a result.</p> : <div className="bar-chart" role="img" aria-label={`Scores of the last ${rows.length} shared results: ${rows.map((row) => `${getStudent(data, row.studentId).name} ${getSubmissionProgress(data, row)}%`).join(", ")}`}>
       <div className="bar-axis" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
       <div className="bar-plot" aria-hidden="true">{rows.map((row) => { const score = getSubmissionProgress(data, row); const student = getStudent(data, row.studentId); return <div className="bar-col" key={row.id}><div className="bar-track"><span className="bar" style={{ height: `${Math.max(2, score)}%` }}><em>{score}%</em></span></div><small>{student.name.split(" ")[0]}<br/>{dateLabel(row.publishedAt ?? row.uploadedAt)}</small></div>; })}</div>
     </div>}
@@ -498,13 +498,13 @@ const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase() + text.s
 function PriorityPill({ priority }: { priority?: SupportPriority }) {
   return priority ? <span className={`pill icon-pill ${PRIORITY_WORDS[priority].tone}`}><Icon name={priority === "monitoring" ? "eye" : "alert"} size={14}/>{PRIORITY_WORDS[priority].label}</span> : <span className="pill icon-pill"><Icon name="check" size={14}/>No current concern</span>;
 }
+const statusIcons: Record<SupportStatus, IconName> = { new: "bell", reviewed: "eye", support: "check", improving: "trend", resolved: "check", dismissed: "close" };
 function StatusPill({ status }: { status?: SupportStatus }) {
   return status ? <span className={`pill icon-pill status-pill status-${status}`}><Icon name={statusIcons[status]} size={14}/>{STATUS_WORDS[status]}</span> : null;
 }
 function DemoTag() {
   return <span className="pill demo-tag" title="Simulated demo data: not a real teacher record">Simulated demo</span>;
 }
-const statusIcons: Record<SupportStatus, IconName> = { new: "bell", reviewed: "eye", support: "check", improving: "trend", resolved: "check", dismissed: "close" };
 
 /** The answers behind a signal or topic, each with a button to open it in the review. */
 function EvidenceList({ data, evidence, onReviewAnswer, limit = 6 }: { data: AssessmentAppData; evidence: Evidence[]; onReviewAnswer: (submissionId: string, questionId?: string) => void; limit?: number }) {
@@ -552,7 +552,7 @@ function TeacherFlaggedStudents({ data, openId, handlers }: { data: AssessmentAp
       <span className="flag-row-score">{item.average === undefined ? "—" : `${item.average}%`}<small>average</small></span>
       <span className="flag-pills"><PriorityPill priority={item.priority}/><StatusPill status={item.status}/></span>
       <Icon name="chevron" size={18}/>
-    </Button></li>; })}{shown.length === 0 && <li className="empty">{filter === "open" ? "No student is flagged right now." : "No students in this group."}</li>}</ul></section>
+    </Button></li>; })}{shown.length === 0 && <li className="empty">{filter === "open" ? "No student is flagged right now. A flag appears when shared results show a repeated difficulty." : "No students in this group. Choose another filter above."}</li>}</ul></section>
     {waiting.length > 0 && <section className="card card-flush" aria-labelledby="waiting-title">
       <h2 id="waiting-title" className="section-title card-pad">Waiting for your review</h2>
       <p className="muted small card-pad-x">These results aren’t shared yet, so they don’t count. If you share them as marked now, the flag would change as shown.</p>
@@ -811,7 +811,7 @@ function TeacherLearningInsights({ data, onReview, handlers }: { data: Assessmen
           <span className="topic-cell"><span className={`pill ${trendWords[topic.trend].tone}`}>{trendWords[topic.trend].label}</span></span>
         </Button>
         {openTopic === topic.topicKey && <TopicDetail data={data} topic={topic} handlers={handlers}/>}
-      </li>)}{topics.length === 0 && <li className="empty">No shared results yet.</li>}</ul>
+      </li>)}{topics.length === 0 && <li className="empty">No shared results yet. They appear here after you review and share them.</li>}</ul>
       <p className="muted small card-pad">Class average from shared answers in each topic. Trend compares the earlier half of those answers with the more recent half (4 answers or more).</p>
     </section>}
     {tab === "students" && <section className="card card-flush"><ul className="list">{overview.all.slice().sort(byPriority).map((item) => { const student = getStudent(data, item.studentId); const change = item.results.length >= 2 ? item.results[item.results.length - 1].percent - item.results[0].percent : undefined; return <li className="list-row student-insight-row" key={item.studentId}>
@@ -830,7 +830,7 @@ function TeacherLearningInsights({ data, onReview, handlers }: { data: Assessmen
       <section className="card card-flush">
         <h2 className="section-title card-pad">Repeated patterns by topic</h2>
         {shownPatterns.length ? <ul className="list">{shownPatterns.map((pattern) => { const student = getStudent(data, pattern.studentId); const latest = data.submissions.filter((item) => item.studentId === pattern.studentId && item.status === "published").sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""))[0]; return <li className="list-row" key={pattern.kind + pattern.studentId + pattern.topicKey}><Avatar initials={student.initials} color={student.color}/><span className="row-main"><strong>{student.name} · {getTopicLabel(data, pattern.topicKey)}</strong><small>{patternText(pattern, student.name.split(" ")[0])} {pattern.topicAnswers} answers in this topic so far.</small></span><span className={`pill ${pattern.kind === "sure-not-right" ? "warn" : "info"}`}>{pattern.kind === "sure-not-right" ? "Worth a conversation" : "Build confidence"}</span>{latest && <Button className="secondary-button btn-sm" onClick={() => onReview(latest.id)}>Open latest</Button>}</li>; })}</ul>
-          : <p className="empty">No repeated pattern yet.</p>}
+          : <p className="empty">No repeated pattern yet. A pattern appears when the same wrong idea shows up in several shared answers.</p>}
         <p className="muted small card-pad">{singles ? `${singles} single answer${singles === 1 ? "" : "s"} with a confidence signal ${singles === 1 ? "is" : "are"} not shown as a pattern yet. ` : ""}{PATTERN_NOTE}</p>
       </section>
     </>}
@@ -839,7 +839,7 @@ function TeacherLearningInsights({ data, onReview, handlers }: { data: Assessmen
       {helpRows.length ? <ul className="list">{helpRows.map((row) => { const assessment = getAssessment(data, row.assessmentId); const question = questionBank(assessment).find((item) => item.id === row.questionId); return <li className="insight-row" key={row.assessmentId + row.questionId}>
         <div className="insight-main"><strong>{question?.prompt ?? row.questionId}</strong><small>{shortTitle(assessment.title)} · {row.students.size} student{row.students.size === 1 ? "" : "s"}{row.notHelpful ? ` · “didn’t help” ${row.notHelpful}×` : ""}</small>
           <p className="chip-list">{LADDER.filter((step) => row.steps[step]).map((step) => <span className="pill" key={step}>{ladderWords[step]} × {row.steps[step]}</span>)}</p></div>
-      </li>; })}</ul> : <p className="empty">No student has asked for help yet.</p>}
+      </li>; })}</ul> : <p className="empty">No student has asked for help yet. Questions appear here when a student uses “Ask my teacher”.</p>}
       <p className="muted small card-pad">Many requests on one question can mean the question or the topic needs another look in class.</p>
     </section>}
   </div>;
@@ -904,7 +904,7 @@ function TeacherStudentProfile({ data, studentId, onReview, onBack, onOpenCase, 
     <ProfileSupportCard data={data} studentId={studentId} onOpenCase={onOpenCase}/>
     <details className="more card"><summary>Send {firstName} a message</summary><div className="more-body"><SendToStudent data={data} studentId={studentId} topics={studentSupport(data, studentId).topics.map((topic) => topic.topicKey)} defaultTopic={studentSupport(data, studentId).weakestTopics[0]?.topicKey} onSend={onSend}/></div></details>
     {waiting.length > 0 && <section className="card card-flush"><h2 className="section-title card-pad">Waiting for review</h2><ul className="list">{waiting.map((item) => <li className="list-row" key={item.id}><span className="row-main"><strong>{getAssessment(data, item.assessmentId).title}</strong><small>Uploaded {dateLabel(item.uploadedAt)} · {item.language === "de" ? "German" : "English"}</small></span><span className={`pill ${stateTone(queueState(data, item))}`}>{queueState(data, item)}</span><Button className="primary-button btn-sm" onClick={() => onReview(item.id)}>Review</Button></li>)}</ul></section>}
-    {progress.length === 0 ? <p className="empty card">No shared results yet.</p> : progress.map((group) => <section className="card subject-card" key={group.subject} aria-labelledby={`profile-${group.subject}`}>
+    {progress.length === 0 ? <p className="empty card">No shared results yet. They appear here after you review and share them.</p> : progress.map((group) => <section className="card subject-card" key={group.subject} aria-labelledby={`profile-${group.subject}`}>
       <div className="card-head-inline"><h2 id={`profile-${group.subject}`} className="section-title">{group.subject}</h2><span className="muted small">{group.points.length} shared result{group.points.length === 1 ? "" : "s"}</span></div>
       {group.points.length > 1 && <ScoreLine points={group.points}/>}
       <ul className="topic-status-list">{(Object.keys(teacherTopicWords) as ParentTopicStatus[]).filter((status) => group.topics.some((topic) => topic.status === status)).map((status) => <li key={status}><span className={`pill ${teacherTopicWords[status].tone}`}>{teacherTopicWords[status].label}</span><span className="row-main"><strong>{group.topics.filter((topic) => topic.status === status).map((topic) => `${topic.label} (${topic.latestPercent}%)`).join(", ")}</strong></span></li>)}</ul>
@@ -917,7 +917,7 @@ function TeacherStudentProfile({ data, studentId, onReview, onBack, onOpenCase, 
       <p className="muted small">{PATTERN_NOTE}</p>
     </div></details>
     <details className="more card"><summary>Help asked ({help.length})</summary><div className="more-body">{help.length ? <ul className="list">{help.map((item) => { const question = getAssessment(data, item.assessmentId).questions[item.language].find((entry) => entry.id === item.questionId); return <li className="list-row" key={item.id}><span className="row-main"><strong>{ladderWords[stepOf(item)]}{item.helpful === false ? " · didn’t help" : item.helpful ? " · helped" : ""}</strong><small>{question?.prompt ?? item.questionId} · {dateLabel(item.createdAt)}</small></span>{item.kind === "teacher" && <span className={`pill ${item.status === "open" ? "warn" : "ok"}`}>{item.status === "open" ? "Waiting for you" : "Answered"}</span>}</li>; })}</ul> : <p className="muted">{firstName} hasn’t asked for help yet.</p>}</div></details>
-    <details className="more card"><summary>Assignments ({assignments.length}){practice.length ? ` · home practice ${practice.length}×` : ""}</summary><div className="more-body"><ul className="list">{assignments.map((assignment) => { const template = assignment.templateId ? data.templates.find((item) => item.id === assignment.templateId) : undefined; const sent = getAssignmentSubmission(data, assignment); const off = assignment.help ? (Object.keys(helpSettingWords) as (keyof HelpSettings)[]).filter((key) => !assignment.help![key]).map((key) => helpSettingWords[key].toLocaleLowerCase()) : []; return <li className="list-row" key={assignment.id}><span className="row-main"><strong>{getAssessment(data, assignment.assessmentId).title}{template ? ` · ${template.title}` : ""}</strong><small>{dueDateCopy(assignmentDue(data, assignment))}{off.length ? ` · help off: ${off.join(", ")}` : ""}</small></span><span className={`pill ${sent ? (sent.status === "published" ? "ok" : "warn") : ""}`}>{sent ? (sent.status === "published" ? "Shared" : "Sent · waiting for review") : "Not sent yet"}</span></li>; })}{assignments.length === 0 && <li className="muted">No assignments yet.</li>}</ul></div></details>
+    <details className="more card"><summary>Assignments ({assignments.length}){practice.length ? ` · home practice ${practice.length}×` : ""}</summary><div className="more-body"><ul className="list">{assignments.map((assignment) => { const template = assignment.templateId ? data.templates.find((item) => item.id === assignment.templateId) : undefined; const sent = getAssignmentSubmission(data, assignment); const off = assignment.help ? (Object.keys(helpSettingWords) as (keyof HelpSettings)[]).filter((key) => !assignment.help![key]).map((key) => helpSettingWords[key].toLocaleLowerCase()) : []; return <li className="list-row" key={assignment.id}><span className="row-main"><strong>{getAssessment(data, assignment.assessmentId).title}{template ? ` · ${template.title}` : ""}</strong><small>{dueDateCopy(assignmentDue(data, assignment))}{off.length ? ` · help off: ${off.join(", ")}` : ""}</small></span><span className={`pill ${sent ? (sent.status === "published" ? "ok" : "warn") : ""}`}>{sent ? (sent.status === "published" ? "Shared" : "Sent · waiting for review") : "Not sent yet"}</span></li>; })}{assignments.length === 0 && <li className="muted">No assignments yet. Assign an assessment from Create assessment.</li>}</ul></div></details>
   </div>;
 }
 
@@ -933,7 +933,7 @@ function TeacherHelpRequests({ data, onReply, onNoteSeen }: { data: AssessmentAp
     <PageHead title="Help requests" sub={open.length ? `${open.length} waiting for your reply` : "You’ve answered every request."}/>
     {open.length > 0 && <section className="help-inbox-list">{open.map(render)}</section>}
     {answered.length > 0 && <details className="more card"><summary>Answered ({answered.length})</summary><div className="help-inbox-list">{answered.map(render)}</div></details>}
-    {requests.length === 0 && <p className="empty card">No student has asked for teacher help yet.</p>}
+    {requests.length === 0 && <p className="empty card">No student has asked for teacher help yet. When a student uses “Ask my teacher”, their question appears here for you to answer.</p>}
     {notes.length > 0 && <section className="card card-flush" aria-labelledby="parent-notes-title">
       <h2 id="parent-notes-title" className="section-title card-pad">Notes from parents{newNotes ? <span className="pill brand">{newNotes} new</span> : null}</h2>
       <ul className="list">{notes.map(({ submission, read, index }) => <li className="list-row parent-note" key={submission.id + index}><span className="row-main"><strong>Nadia Hassan · parent of {getStudent(data, submission.studentId).name.split(" ")[0]}</strong><small>About {shortTitle(getAssessment(data, submission.assessmentId).title)} · {dateLabel(read.at)}</small><span className="parent-note-text">“{read.note}”</span></span>{read.teacherSeenAt ? <span className="pill ok">Seen</span> : <Button className="secondary-button btn-sm" onClick={() => onNoteSeen(submission.id, index)}>Mark as seen</Button>}</li>)}</ul>
@@ -1573,7 +1573,7 @@ function CustomQuestionsPanel({ data, newOpen, onNewOpen, onSave, onDelete, toas
       <span className={`pill ${difficultyTone[level]}`}>{difficultyWords[level]}</span><span className={`pill ${ready ? "ok" : "warn"}`}>{ready ? "Ready" : "Draft"}</span>
       {used.answers ? <Button className="secondary-button btn-sm" title="Students have answered it, so it can’t be changed" onClick={() => duplicate(record)}>Duplicate</Button> : <Button className="secondary-button btn-sm" onClick={() => setEditing(record)}>Edit</Button>}
       {!used.answers && !used.templates && <Button className="text-button" aria-label={`Delete “${record.question.prompt.slice(0, 40)}”`} onClick={() => setDeleting(record)}>Delete</Button>}
-    </li>; })}</ul></section> : <p className="empty card">You haven’t written a question yet.</p>}
+    </li>; })}</ul></section> : <p className="empty card">You haven’t written a question yet. Your own questions are listed here once you save them.</p>}
     {records.some((record) => usage(record.id).templates || usage(record.id).answers) && <p className="muted small">Questions used in a template or answered by students can’t be deleted, so their results stay complete.</p>}
     {deleting && <ConfirmDialog title="Delete this question?" confirmLabel="Delete question" onCancel={() => setDeleting(null)} onConfirm={() => { onDelete(deleting.id); setDeleting(null); }}>
       <p>“{deleting.question.prompt}” will be removed from your questions. It isn’t used in any template or student work. This can’t be undone.</p>
@@ -1649,7 +1649,7 @@ function TeacherAssessments({ data, practice, tabRoute, onTabRoute, onSaveTempla
   const acceptSuggestion = (suggestion: BalanceSuggestion) => { setConfirmDuplicate(false); setQuestionIds((current) => { const at = suggestion.removeId ? current.indexOf(suggestion.removeId) : -1; const without = current.filter((id) => id !== suggestion.removeId); if (!suggestion.addId || without.includes(suggestion.addId)) return without; if (at >= 0) { const next = [...without]; next.splice(at, 0, suggestion.addId); return next; } return [...without, suggestion.addId]; }); };
   const setDifficulty = (id: string, level: DifficultyLevel) => setOverrides((current) => { const next = { ...current }; if (level === difficultyOf(id, {}, bank)) delete next[id]; else next[id] = level; return next; });
   const saveDraft = () => {
-    if (!ready) { toast("!Add a title and at least one question first."); return; }
+    if (!ready) { toast("!To save, add a title (step 1) and at least one question (step 2)."); return; }
     if (hasDuplicate && !confirmDuplicate) { setConfirmDuplicate(true); return; }
     onSaveTemplate(buildTemplate());
     setConfirmDuplicate(false);
@@ -2230,7 +2230,7 @@ function ParentResults({ data, onOpenFeedback }: { data: AssessmentAppData; onOp
   const progress = parentProgress(data, parentApprovedSubmissions(data));
   return <div className="page page-narrow">
     <PageHead title="Results" sub={`Teacher-checked progress for ${firstName}, one subject at a time.`}/>
-    {progress.length === 0 ? <p className="empty card">No results have been shared yet.</p> : progress.map(({ subject, results, points, topics }) => {
+    {progress.length === 0 ? <p className="empty card">No results have been shared yet. They appear here after Ms. Raghda checks and shares them.</p> : progress.map(({ subject, results, points, topics }) => {
       const trend = points.length > 1 ? points[points.length - 1].percent - points[0].percent : undefined;
       return <section className="card subject-card" key={subject} aria-labelledby={`subject-${subject}`}>
         <div className="card-head-inline"><h2 id={`subject-${subject}`} className="section-title">{subject}</h2>{trend !== undefined && <span className={`pill trend-pill ${trend >= 0 ? "ok" : "warn down"}`}><Icon name="trend" size={14}/> Latest {points[points.length - 1].percent}% · was {points[0].percent}% on {dateLabel(points[0].at)}</span>}</div>
@@ -2525,7 +2525,7 @@ export default function App() {
     const template = newTemplate ?? data.templates.find((item) => item.id === templateId);
     if (!template) return false;
     const fresh = studentIds.filter((studentId) => !data.assignments.some((item) => item.studentId === studentId && item.templateId === templateId));
-    if (fresh.length === 0) { toast("!Everyone you chose already has this template."); return false; }
+    if (fresh.length === 0) { toast("!Everyone you chose already has this template, so nothing was assigned again. Choose other students."); return false; }
     const now = new Date().toISOString();
     setData((current) => ({ ...current, templates: newTemplate ? [newTemplate, ...current.templates.filter((item) => item.id !== newTemplate.id)] : current.templates, assignments: [...fresh.filter((studentId) => !current.assignments.some((item) => item.studentId === studentId && item.templateId === templateId)).map((studentId, index) => ({ id: `assignment-${Date.now()}-${index}`, studentId, assessmentId: template.assessmentId, templateId, assignedAt: now, dueDate: options.dueDate, help: { ...options.help } })), ...current.assignments] }));
     const skipped = studentIds.length - fresh.length;
@@ -2556,7 +2556,7 @@ export default function App() {
     onSupport: (studentId, action) => updateSupportCase(studentId, (record) => ({ ...record, actions: [...record.actions, { id: `support-${Date.now()}`, ...action }] }), `Support recorded for ${getStudent(data, studentId).name}. Later shared results will show whether it helped.`),
     onPractice: (studentIds, topicKey) => {
       const assessment = data.assessments.find((item) => item.questions.en.some((question) => question.topicKey === topicKey && !question.custom)) ?? data.assessments.find((item) => [...item.questions.en, ...item.questions.de].some((question) => question.topicKey === topicKey));
-      if (!assessment) { toast("!No questions found for this topic."); return; }
+      if (!assessment) { toast("!There are no practice questions for this topic yet, so nothing was assigned."); return; }
       // The language the student last used for this unit (German results get German practice).
       const latest = data.submissions.filter((item) => studentIds.includes(item.studentId) && item.assessmentId === assessment.id && item.status === "published").sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt))[0];
       const label = getTopicLabel(data, topicKey);
