@@ -2181,7 +2181,7 @@ function ParentResults({ data, onOpenFeedback }: { data: AssessmentAppData; onOp
     {progress.length === 0 ? <p className="empty card">No results have been shared yet.</p> : progress.map(({ subject, results, points, topics }) => {
       const trend = points.length > 1 ? points[points.length - 1].percent - points[0].percent : undefined;
       return <section className="card subject-card" key={subject} aria-labelledby={`subject-${subject}`}>
-        <div className="card-head-inline"><h2 id={`subject-${subject}`} className="section-title">{subject}</h2>{trend !== undefined && <span className={`pill ${trend >= 0 ? "ok" : "warn"}`}><Icon name="trend" size={14}/> {trend > 0 ? "+" : ""}{trend} points since {dateLabel(points[0].at)}</span>}</div>
+        <div className="card-head-inline"><h2 id={`subject-${subject}`} className="section-title">{subject}</h2>{trend !== undefined && <span className={`pill trend-pill ${trend >= 0 ? "ok" : "warn down"}`}><Icon name="trend" size={14}/> Latest {points[points.length - 1].percent}% · was {points[0].percent}% on {dateLabel(points[0].at)}</span>}</div>
         {points.length > 1 && <ScoreLine points={points}/>}
         <h3 className="subsection-title">Topics</h3>
         <ul className="topic-status-list">{(Object.keys(parentStatusWords) as ParentTopicStatus[]).filter((status) => topics.some((topic) => topic.status === status)).map((status) => { const word = parentStatusWords[status]; return <li key={status}><span className={`pill ${word.tone}`}>{word.label}</span><span className="row-main"><strong>{topics.filter((topic) => topic.status === status).map((topic) => topic.label).join(", ")}</strong><small>{word.text(firstName)}</small></span></li>; })}</ul>

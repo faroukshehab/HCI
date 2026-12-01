@@ -1326,3 +1326,7 @@ main:focus { outline: none; }
 .sent-next { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--text-2); }
 .student-ui .demo-badge { font-size: var(--fs-xs); } /* children: no caption-size text */
 @media (max-width: 560px) { .growth-bars { gap: 8px; } .growth-col { min-width: 0; } }
+
+/* ---- Chunk 5: parent (T4) ---- */
+/* The arrow points down when the latest score is lower (H2: matches the words next to it). */
+.trend-pill.down svg { transform: scaleY(-1); }
