@@ -19,6 +19,12 @@ Each change on `study/design-b` after the Phase 2 evaluation. Heuristic codes ar
 | B-02 fix | Regression found by the browser suite | H8 | Teacher Home (390px) | "Continue review" ran 9px past a phone screen → Next up cards wrap and the button goes full width under 560px | `src/index.css` | `d91a57d` |
 | B-15 fix | Regression found by the browser suite | H3 | Parent Teacher feedback, student Get help | A note already sent with "We've read this", or a help question the student cancelled, still triggered "Leave without sending?" → only text in an open, unsent form counts | `src/App.tsx` | `29461ed` |
 
+| B-01 | A-H4-01 | H4 (course HE example: "Save" vs "Write file") | Review submissions queue, review header, Summary, publish dialog, messages, demo help | "Ready to publish" / "Approve & publish" / "Review and publish" / "Results published for X" next to "Ready to share" / "Share results" → "share" everywhere: "Ready to share", "Approve & share", "Review and share", "Results shared with X"; the text-edit message shortened | `src/App.tsx` | `62619d2` |
+| B-18 | A-H1 strengths kept; blockers were only behind a tooltip and a collapsed list in A | H1, H5, H6, H9 | Review (question view and Summary) | Disabled "Approve & publish" with a tooltip, and the item list collapsed under "Show each item" → a live "Before you can share" checklist at the top of the sticky question rail (answers verified, changed marks, learning gaps, red flags), each open item going to the question or Summary section where it is decided; Summary list open by default ("Items to do"). Gate unchanged (`getPublishBlockers`) | `src/App.tsx`, `src/index.css` | `d2b4bd6`, fix `64eb704` |
+| B-19 | New, from L3-KLM (fewer P/BB operators per question) and H7 | H7, H1, H6; L3-KLM, L2-SK | Review question view | Verify, then click the next question in the rail → a step bar: Previous · "Question n of N" with J/K/S shown · "Verify and go to next" / "Verify and go to Summary". Same Verify; same stored fields (T2 parity diff). No new shortcut | `src/App.tsx`, `src/index.css` | `d2b4bd6`, fix `64eb704` |
+| B-03 | A-H8-02 | H8 | Review question view | "AI suggests 4 / 4" wrapped over 4 lines at 1280 → the marking panel stacks under the student's work in a narrow area, and the two score cells stack in a narrow column; one line at 1440 and 1280 | `src/index.css` | `d2b4bd6`, fix `64eb704` |
+| B-11 | A-H10-01 | H10 | Review Summary | No explanation of confirming a gap or flag → a short "What this means" note under Learning gaps and Red flags | `src/App.tsx`, `src/index.css` | `d2b4bd6` |
+
 ## Changed tests
 
 Only selectors or expected text changed. No check was weakened or removed.
@@ -27,6 +33,8 @@ Only selectors or expected text changed. No check was weakened or removed.
 |---|---|---|
 | `tests/browser/enh-confidence.part.mjs`, `enh-questions.part.mjs`, `enh-suite-s1.part.mjs`, `enh-suite-s2.part.mjs` (6 places) | `btn('.dialog-actions button', 'sample')` → `btn('.upload-dialog button', 'sample')` | B-17 moved "Use a sample exam (demo)" next to the file chooser |
 | `tests/browser/enh-suite-s1.part.mjs` (1 check), `enh-suite-s2.part.mjs` (2 checks) | `T('.work-list')` → `T('[aria-labelledby="sent-title"] .work-list')`; expected text unchanged ("waiting for your teacher", "Sent ✓", "taking another look") | B-17 split My work into "To send" and "Sent"; a sent card is in the second list (commit `588c959`) |
+| `tests/browser/enh-notify.part.mjs` (1 check) | Expected toast `/Results published for Omar Hassan/` → `/Results shared with Omar Hassan/` (check name updated to match) | B-01 wording |
+| `tests/browser/enh-suite-s2.part.mjs` (1 check, 1 step) | Expected toast `/published for Omar/` → `/shared with Omar/`; the step that opens the Summary item list finds it by "Items to do" instead of "Show each item" (the list is now open by default) | B-01, B-18 (commit `c42e138`) |
 
 ## Compromises
 
