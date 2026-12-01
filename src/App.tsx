@@ -1946,7 +1946,7 @@ function ResultHighlights({ submission, onPractise }: { submission: SubmissionRe
   const h = submission.resultHighlights!;
   return <>
     <section className="card demo-section" aria-labelledby="hl-weakness"><h2 id="hl-weakness" className="section-title">Something to work on: {h.weakness}</h2><p>{h.weakness} is the part where you can grow the most right now. That’s okay: everyone has something to practise!</p></section>
-    <section className="card demo-section" aria-labelledby="hl-error"><h2 id="hl-error" className="section-title">A mistake that came back: {h.recurringError}</h2><p>Sometimes you picked the wrong fraction as the bigger one. A tip: if the bottom numbers are different, draw both fractions first. More pieces means each piece is smaller, so 1/4 is smaller than 1/2.</p></section>
+    <section className="card demo-section" aria-labelledby="hl-error"><h2 id="hl-error" className="section-title">Watch out for: {h.recurringError}</h2><p>Sometimes you picked the wrong fraction as the bigger one. A tip: if the bottom numbers are different, draw both fractions first. More pieces means each piece is smaller, so 1/4 is smaller than 1/2.</p></section>
     <section className="card demo-section" aria-labelledby="hl-support"><h2 id="hl-support" className="section-title">Extra help for you</h2><p><strong>{h.support}.</strong> Your teacher will help you practise a little more. You can start now with hints and examples.</p><Button className="primary-button" onClick={onPractise}><Icon name="sparkles"/> Practise fractions</Button></section>
   </>;
 }
@@ -1977,9 +1977,9 @@ function StudentProgress({ data, openId, onOpen, onPractise }: { data: Assessmen
         <summary><span className="result-question-number">{index+1}</span><span className="result-question-prompt">{question.prompt}</span><span className={`pill ${full ? "ok" : "brand"}`}>{answer?.teacherScore} / {question.maxScore}</span></summary>
         <div className="result-question-body">
           <p className="result-student-answer"><small>Your answer</small>{answer?.extractedText}</p>
-          {answer?.teacherFeedback && <p className={`result-feedback ${full ? "praise" : "next-step"}`}><small>{full ? "Well done" : "Next step"}</small>{answer.teacherFeedback}</p>}
+          {answer?.teacherFeedback && <p className={`result-feedback ${full ? "praise" : "next-step"}`}><small><Icon name={full ? "check" : "arrow"} size={16}/>{full ? "Well done" : "Next step"}</small>{answer.teacherFeedback}</p>}
           {open.uploadedBy !== "teacher" && <p className="result-felt">You felt: {confidenceWords[answer?.confidence ?? "medium"].toLocaleLowerCase()}</p>}
-          {!full && !question.custom && <Button className="text-button" onClick={() => onPractise(open.assessmentId, question.topicKey, question.id)}><Icon name="help" size={15}/> Get help with this question</Button>}
+          {!full && !question.custom && <Button className="secondary-button result-help" onClick={() => onPractise(open.assessmentId, question.topicKey, question.id)}><Icon name="help" size={18}/> Get help with this question</Button>}
         </div>
       </details>;})}</section>
     </div>;

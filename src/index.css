@@ -1303,3 +1303,7 @@ main:focus { outline: none; }
   .step-bar { grid-template-columns: minmax(0, 1fr); }
   .step-bar .primary-button, .step-bar .secondary-button { white-space: normal; width: 100%; }
 }
+
+/* ---- Design B · Chunk 4: student result and Get help (T3) ---- */
+.result-feedback small { display: flex; align-items: center; gap: 6px; }
+.result-question-body .result-help { align-self: flex-start; min-height: 48px; }
