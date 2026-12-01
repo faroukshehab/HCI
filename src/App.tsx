@@ -1,4 +1,4 @@
-import { createElement, useEffect, useRef, useState } from "react";
+import { Fragment, createElement, useEffect, useRef, useState } from "react";
 import {
   DEMO_STUDENT_ID,
   DEMO_PARENT_CHILD_ID,
@@ -95,23 +95,24 @@ function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
 
-function Button({ children, className = "", onClick, title, disabled = false, type = "button", "aria-label": ariaLabel, "aria-expanded": ariaExpanded }: { children: React.ReactNode; className?: string; onClick?: () => void; title?: string; disabled?: boolean; type?: "button" | "submit"; "aria-label"?: string; "aria-expanded"?: boolean }) {
-  return createElement("button", { className, onClick, title, disabled, type, "aria-label": ariaLabel, "aria-expanded": ariaExpanded }, children);
+function Button({ children, className = "", onClick, title, disabled = false, type = "button", "aria-label": ariaLabel, "aria-expanded": ariaExpanded, "aria-pressed": ariaPressed }: { children: React.ReactNode; className?: string; onClick?: () => void; title?: string; disabled?: boolean; type?: "button" | "submit"; "aria-label"?: string; "aria-expanded"?: boolean; "aria-pressed"?: boolean }) {
+  return createElement("button", { className, onClick, title, disabled, type, "aria-label": ariaLabel, "aria-expanded": ariaExpanded, "aria-pressed": ariaPressed }, children);
 }
 
 function Title({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return createElement("h1", { className }, children);
 }
 
-const navByRole: Record<string, { label: string; icon: IconName }[]> = {
+// Design B: the teacher's pages are grouped by job, most frequent first (L2-IA, H6).
+const navByRole: Record<string, { label: string; icon: IconName; group?: string }[]> = {
   Teacher: [
-    { label: "Home", icon: "home" },
-    { label: "Review submissions", icon: "inbox" },
-    { label: "Students", icon: "users" },
-    { label: "Flagged students", icon: "alert" },
-    { label: "Create assessment", icon: "plus" },
-    { label: "Help requests", icon: "help" },
-    { label: "Learning insights", icon: "chart" },
+    { label: "Home", icon: "home", group: "Today" },
+    { label: "Review submissions", icon: "inbox", group: "Today" },
+    { label: "Help requests", icon: "help", group: "Today" },
+    { label: "Students", icon: "users", group: "My class" },
+    { label: "Flagged students", icon: "alert", group: "My class" },
+    { label: "Learning insights", icon: "chart", group: "My class" },
+    { label: "Create assessment", icon: "plus", group: "Plan" },
   ],
   Student: [
     { label: "Home", icon: "home" },
@@ -140,11 +141,15 @@ function Sidebar({ active, setActive, role, setRole, counts, onOpenHelp }: { act
     <aside className="sidebar">
       <Logo/>
       <p className="school-line">Greenwood Academy · Grade 4B</p>
-      <nav aria-label="Main">{navByRole[role].map((item) => <Button className={`nav-item ${active === item.label ? "active" : ""}`} key={item.label} onClick={() => setActive(item.label)}><Icon name={item.icon}/><span>{item.label}</span>{counts[item.label] ? <em aria-label={`${counts[item.label]} waiting`}>{counts[item.label]}</em> : null}</Button>)}</nav>
+      <nav aria-label="Main">{navByRole[role].map((item, index, items) => <Fragment key={item.label}>
+        {item.group && item.group !== items[index - 1]?.group && <p className="nav-group" aria-hidden="true">{item.group}</p>}
+        {/* The current page is shown by a side bar, bold text and aria-current, not by colour alone (H1, L4-NoColour). */}
+        <button type="button" className={`nav-item ${active === item.label ? "active" : ""}`} aria-current={active === item.label ? "page" : undefined} onClick={() => setActive(item.label)}><Icon name={item.icon}/><span>{item.label}</span>{counts[item.label] ? <em aria-label={`${counts[item.label]} waiting`}>{counts[item.label]}</em> : null}</button>
+      </Fragment>)}</nav>
       <div className="sidebar-bottom">
         <Button className="demo-link" onClick={onOpenHelp}><Icon name="help" size={16}/> How the demo works</Button>
         <p className="study-version">{STUDY_VERSION_LABEL}</p>
-        <div className="role-switch" role="group" aria-label="Demo role"><small>View as</small><div>{["Teacher", "Student", "Parent"].map((item) => <Button key={item} className={role === item ? "selected" : ""} onClick={() => setRole(item)}>{item}</Button>)}</div></div>
+        <div className="role-switch" role="group" aria-label="Demo role"><small>Viewing as</small><div>{["Teacher", "Student", "Parent"].map((item) => <Button key={item} className={role === item ? "selected" : ""} aria-pressed={role === item} onClick={() => setRole(item)}>{item}</Button>)}</div></div>
       </div>
     </aside>
   );
@@ -166,7 +171,7 @@ function Topbar({ role, crumbs, notifications, notificationsOpen, onNotification
           {onMarkRead && !item.read && <button type="button" className="mark-one-read" onClick={() => onMarkRead(item)} aria-label={`Mark “${item.title}” as read`}>Mark as read</button>}
         </li>)}</ul> : <p className="notification-empty">{role === "Teacher" ? "Nothing needs your attention." : role === "Student" ? "No messages yet! When your teacher shares your marks or sends you a note, you’ll find it here." : "You’re all caught up."}</p>}</div>}
       </div>
-      <div className="user-mini"><Avatar initials={user.initials}/><span>{user.name}</span></div>
+      <div className="user-mini"><Avatar initials={user.initials}/><span className="user-mini-text"><span>{user.name}</span><small>{role}</small></span></div>
     </div>
   </header>;
 }
@@ -337,17 +342,17 @@ function TeacherHome({ data, onReview, onOpen }: { data: AssessmentAppData; onRe
   const hour = new Date().getHours();
   const shortcuts: { page: string; icon: IconName; status: string }[] = [
     { page: "Review submissions", icon: "inbox", status: toReview.length ? `${toReview.length} to review${ready ? ` · ${ready} ready` : ""}` : ready ? `${ready} ready to share` : "All caught up" },
-    { page: "Students", icon: "users", status: `${data.students.length} in Grade 4B` },
-    { page: "Create assessment", icon: "plus", status: `${data.templates.length} saved template${data.templates.length === 1 ? "" : "s"}` },
     { page: "Help requests", icon: "help", status: openHelp ? `${openHelp} waiting for a reply` : "No open requests" },
+    { page: "Students", icon: "users", status: `${data.students.length} in Grade 4B` },
     { page: "Flagged students", icon: "alert", status: support.needSupport ? [support.high ? `${support.high} high priority` : "", support.attention ? `${support.attention} need${support.attention === 1 ? "s" : ""} attention` : "", support.monitoring ? `${support.monitoring} monitoring` : ""].filter(Boolean).join(" · ") : "No student flagged" },
     { page: "Learning insights", icon: "chart", status: pendingDecisions ? `${pendingDecisions} decisions pending` : `${topics} topics to look at` },
+    { page: "Create assessment", icon: "plus", status: `${data.templates.length} saved template${data.templates.length === 1 ? "" : "s"}` },
   ];
   return <div className="page">
     <PageHead title={`${hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"}, Raghda`}/>
     {next ? <div className="next-up"><span className="next-up-icon"><Icon name={nextState === STATE_READY ? "check" : "inbox"}/></span><div><small>Next up</small><strong>{getStudent(data, next.studentId).name} · {shortTitle(getAssessment(data, next.assessmentId).title)}</strong><span>{nextState}</span></div><Button className="primary-button" onClick={() => onReview(next.id)}>{nextState === STATE_READY ? "Open and share" : "Continue review"}</Button></div>
       : <div className="next-up"><span className="next-up-icon done"><Icon name="check"/></span><div><strong>Nothing is waiting for you</strong><span>New submissions appear here.</span></div></div>}
-    <nav className="shortcut-grid" aria-label="Shortcuts">{shortcuts.map((item) => <Button key={item.page} className="shortcut" onClick={() => onOpen(item.page)}><span className="shortcut-icon"><Icon name={item.icon} size={20}/></span><strong>{item.page}</strong><small>{item.status}</small></Button>)}</nav>
+    <nav className="shortcut-grid shortcut-grid-3" aria-label="Shortcuts">{shortcuts.map((item) => <Button key={item.page} className="shortcut" onClick={() => onOpen(item.page)}><span className="shortcut-icon"><Icon name={item.icon} size={20}/></span><strong>{item.page}</strong><small>{item.status}</small></Button>)}</nav>
     <section className="card card-flush" aria-labelledby="recent-title">
       <div className="card-head"><h2 id="recent-title" className="section-title">Recent activity</h2></div>
       <ul className="list">{recentActivity.map((submission) => <li key={submission.id}><Button className="list-row activity-row" onClick={() => onReview(submission.id)}><span className={"activity-dot " + (submission.status === "published" ? "ok" : "brand")}><Icon name={submission.status === "published" ? "check" : "scan"} size={14}/></span><span className="row-main"><strong>{getStudent(data, submission.studentId).name} · {shortTitle(getAssessment(data, submission.assessmentId).title)}</strong><small>{submission.status === "published" ? (submission.resultUpdated ? "Corrected result shared" : "Result shared") : submission.reopened ? "Reopened for correction" : "Submitted · " + queueState(data, submission).toLocaleLowerCase()}</small></span><small className="muted">{dateLabel(submission.publishedAt ?? submission.uploadedAt)}</small></Button></li>)}{recentActivity.length === 0 && <li className="empty">No assessment activity yet.</li>}</ul>
