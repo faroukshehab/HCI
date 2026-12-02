@@ -781,7 +781,7 @@ function TeacherLearningInsights({ data, onReview, handlers }: { data: Assessmen
 
       {/* 2. Common learning gaps */}
       <section className="card insight-group" aria-labelledby="gaps-title">
-        <header className="group-head"><div><h2 id="gaps-title" className="section-title">Common learning gaps</h2><p className="muted small">Topics where most students are below {LOW_RESULT}% or flagged, most common first.</p></div><Button className="secondary-button btn-sm" onClick={() => setTab("topics")}>All topics</Button></header>
+        <header className="group-head"><div><h2 id="gaps-title" className="section-title">Common learning gaps</h2><p className="muted small">The {gapTopics.length} topics with the most students below {LOW_RESULT}% in that topic or flagged for it, most students first. The class average is shown for each; see All topics for every topic.</p></div><Button className="secondary-button btn-sm" onClick={() => setTab("topics")}>All topics</Button></header>
         <table className="focus-table">
           <thead><tr><th scope="col">Topic</th><th scope="col">Students struggling</th><th scope="col">Class average</th><th scope="col">Trend</th></tr></thead>
           <tbody>{gapTopics.map((topic) => <tr key={topic.topicKey}>
