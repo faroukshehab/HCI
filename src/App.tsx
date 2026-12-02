@@ -350,6 +350,8 @@ function SubmissionRow({ data, submission, onReview }: { data: AssessmentAppData
   const assessment = getAssessment(data, submission.assessmentId);
   const state = queueState(data, submission);
   const percent = getSubmissionProgress(data, submission);
+  // Fix M12 (H6): the work's own name and date tell two submissions for the same unit apart.
+  const template = submission.templateId ? data.templates.find((item) => item.id === submission.templateId) : undefined;
   // The number is always the teacher's current mark. It says whether that mark is still a draft
   // (some marks follow the AI suggestion), fully approved by the teacher, or already shared.
   const allApproved = submission.answers.length > 0 && submission.answers.every((answer) => answer.markSource === "teacher");
@@ -358,7 +360,7 @@ function SubmissionRow({ data, submission, onReview }: { data: AssessmentAppData
   const note = submission.reopened ? "Reopened" : pendingFlags ? "Flag to decide" : "";
   return <Button className="student-row" onClick={() => onReview(submission.id)}>
     <Avatar initials={student.initials} color={student.color}/>
-    <span className="student-info"><strong>{student.name}</strong><small>{assessment.subject} · {shortTitle(assessment.title)}</small></span>
+    <span className="student-info"><strong>{student.name}</strong><small>{template ? `${template.title} · ` : ""}{assessment.subject} · {shortTitle(assessment.title)} · {submission.status === "published" ? `Shared ${dateLabel(submission.publishedAt ?? submission.uploadedAt)}` : `Sent ${dateLabel(submission.uploadedAt)}`}</small></span>
     <span className="row-state"><StatePill state={state}/>{note && <small className={submission.reopened ? "row-note" : "row-note flag"}><Icon name={submission.reopened ? "clock" : "alert"} size={13}/> {note}</small>}</span>
     <span className="row-score" title={submission.status === "published" ? "Teacher-approved and visible to the student" : allApproved ? "All marks approved by you, not shared yet" : "Includes marks that still follow the AI suggestion"}>{scoreLabel}</span>
     <Icon name="chevron" size={18}/>
