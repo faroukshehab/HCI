@@ -1467,6 +1467,8 @@ function StudentPreview({ assessment, questionIds, title, languages = ["en", "de
 }
 
 function AssignPanel({ data, template, summary, initialSelected = [], onAssign, onClose }: { data: AssessmentAppData; template: AssessmentTemplateRecord; summary?: React.ReactNode; initialSelected?: string[]; onAssign: (templateId: string, studentIds: string[], options: { help: HelpSettings; dueDate?: string }) => void; onClose?: () => void }) {
+  // Fix M56 (H5): past dates are not offered in the picker, and one typed in is pointed out.
+  const todayIso = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
   const state = assignmentState(data, template.id);
   const available = state.filter((item) => !item.assigned).map((item) => item.student.id);
   const [selected, setSelected] = useState<string[]>(() => initialSelected.filter((id) => available.includes(id)));
@@ -1485,7 +1487,7 @@ function AssignPanel({ data, template, summary, initialSelected = [], onAssign, 
     </fieldset>
     <div className="assign-options">
       <fieldset className="help-allowed"><legend>Help students can ask for</legend>{(Object.keys(helpSettingWords) as (keyof HelpSettings)[]).map((key) => <label key={key}><input type="checkbox" checked={help[key]} onChange={() => setHelp((current) => ({ ...current, [key]: !current[key] }))}/> {helpSettingWords[key]}</label>)}</fieldset>
-      <label className="field">Due date (optional)<input type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)}/><small className="muted">If you leave it empty, students see the unit’s date: {dueDateLabel(getAssessment(data, template.assessmentId).dueDate)}.</small></label>
+      <label className="field">Due date (optional)<input type="date" min={todayIso} value={dueDate} onChange={(event) => setDueDate(event.target.value)}/>{dueDate && dueDate < todayIso && <small className="field-warning" role="status">This date is in the past. Students will see the work as overdue.</small>}<small className="muted">If you leave it empty, students see the unit’s date: {dueDateLabel(getAssessment(data, template.assessmentId).dueDate)}.</small></label>
     </div>
     {confirming ? <div className="assign-confirm" role="alert">
       <p><strong>Assign “{template.title}” to {selected.length} student{selected.length === 1 ? "" : "s"}?</strong> It appears in their “My work” list, due {dueDate ? dueDateLabel(dueDate) : `${dueDateLabel(getAssessment(data, template.assessmentId).dueDate)} (the unit’s date)`}. {(Object.keys(helpSettingWords) as (keyof HelpSettings)[]).filter((key) => !help[key]).length ? `Turned off: ${(Object.keys(helpSettingWords) as (keyof HelpSettings)[]).filter((key) => !help[key]).map((key) => helpSettingWords[key].toLocaleLowerCase()).join(", ")}.` : "All help is allowed."}</p>

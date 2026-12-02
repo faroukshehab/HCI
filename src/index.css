@@ -1403,3 +1403,4 @@ html:has(.step-bar) { scroll-padding-bottom: 104px; }
 .support-summary { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; padding: 12px 16px; border-radius: var(--r-md); background: var(--surface-sunk); color: var(--text-2); }
 .support-summary strong { font-size: var(--fs-lg); margin-right: 4px; }
 .support-summary .sum-bad { color: var(--bad); } .support-summary .sum-warn { color: var(--warn); } .support-summary .sum-info { color: var(--info); } .support-summary .sum-ok { color: var(--ok); }
+.field-warning { color: var(--warn); font-weight: 600; }
