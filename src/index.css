@@ -1392,3 +1392,9 @@ small { font-size: var(--fs-xs); }
 /* Fix M01 (H5, H1): what "verify" also approves is said next to the button. */
 .verify-note { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0 0; padding: 10px 12px; border-radius: var(--r-sm); background: var(--info-soft); color: var(--text); font-size: var(--fs-sm); }
 .verify-note svg { color: var(--info); flex: 0 0 auto; margin-top: 2px; }
+/* Fix M03 (H8): messages appear at the bottom centre, above the review step bar, so they never cover the
+   right-aligned next action ("Verify and go to next", "Send reply", "See my results"). */
+.toast { right: auto; left: 50%; transform: translateX(-50%); bottom: 24px; }
+body:has(.step-bar) .toast { bottom: 96px; }
+html:has(.step-bar) { scroll-padding-bottom: 104px; }
+@media (max-width: 560px) { .toast { left: 16px; right: 16px; transform: none; max-width: none; } }
