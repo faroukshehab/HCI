@@ -2519,6 +2519,8 @@ export default function App() {
     toast(`${target.reopened ? "Corrected result shared" : "Results shared"} with ${name}. ${name.split(" ")[0]}${target.studentId === DEMO_PARENT_CHILD_ID ? " and their parent have" : " has"} been notified.`);
     setReviewing(false);
     setSelectedSubmissionId(null);
+    // Fix M49 (H4, H1): sharing always returns to Review submissions with no old search, so the list shows everything.
+    setActive("Review submissions"); setSearchTerm("");
   };
   const reopen = (id: string, reason: string) => {
     const target = data.submissions.find((item) => item.id === id);
