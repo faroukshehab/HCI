@@ -227,7 +227,7 @@ function PageHead({ title, sub, children }: { title: string; sub?: React.ReactNo
 }
 
 function SearchBox({ value, onChange, label }: { value: string; onChange: (value: string) => void; label: string }) {
-  return <label className="search-box"><Icon name="search" size={17}/><span className="sr-only">{label}</span><input type="search" value={value} placeholder={label} onChange={(event) => onChange(event.target.value)}/></label>;
+  return <label className="search-box"><Icon name="search" size={17}/><span className="sr-only">{label}</span><input type="search" value={value} placeholder={label.replace(/^Search by /, "Search ")} onChange={(event) => onChange(event.target.value)}/></label>;
 }
 
 const quickReplies: Record<Language, string[]> = {
@@ -355,7 +355,8 @@ function SubmissionRow({ data, submission, onReview }: { data: AssessmentAppData
   // The number is always the teacher's current mark. It says whether that mark is still a draft
   // (some marks follow the AI suggestion), fully approved by the teacher, or already shared.
   const allApproved = submission.answers.length > 0 && submission.answers.every((answer) => answer.markSource === "teacher");
-  const scoreLabel = submission.status === "processing" || submission.answers.length === 0 ? "—" : submission.status === "published" ? `Shared ${percent}%` : allApproved ? `Approved ${percent}%` : `Draft ${percent}%`;
+  // Fix M26 (H2): the number is the mark, so the label says so; "Shared" is already on the status pill.
+  const scoreLabel = submission.status === "processing" || submission.answers.length === 0 ? "—" : submission.status === "published" ? `Mark ${percent}%` : allApproved ? `Approved mark ${percent}%` : `Draft mark ${percent}%`;
   const pendingFlags = submission.flags.filter((flag) => flag.decision === "pending").length;
   const note = submission.reopened ? "Reopened" : pendingFlags ? "Flag to decide" : "";
   return <Button className="student-row" onClick={() => onReview(submission.id)}>

@@ -80,7 +80,7 @@ if (FEATURES.includes("s2")) {
   await js(`await role('Student'); await go('My results');`);
   check(P('student cannot see the unshared result'), (await js(`return document.querySelectorAll('.result-link').length`)) === 5);
   await js(`await role('Teacher'); await go('Review submissions'); const id = JSON.parse(localStorage.getItem('${KEY}')).submissions.find(s => s.fileName === 'plants-scan.png').id; location.hash = '#/teacher/review/' + id; await wait(300);`); await js(helpers);
-  check(P('the queue row now says "Approved" under Ready to share'), await js(`await go('Review submissions'); btn('.tabs button', 'Ready to share').click(); await wait(120); return [...document.querySelectorAll('.student-row')].some(r => /Omar/.test(r.innerText) && /Approved [0-9]+%/.test(r.innerText))`));
+  check(P('the queue row now says "Approved" under Ready to share'), await js(`await go('Review submissions'); btn('.tabs button', 'Ready to share').click(); await wait(120); return [...document.querySelectorAll('.student-row')].some(r => /Omar/.test(r.innerText) && /Approved mark [0-9]+%/.test(r.innerText))`));
   await js(`const id = JSON.parse(localStorage.getItem('${KEY}')).submissions.find(s => s.fileName === 'plants-scan.png').id; location.hash = '#/teacher/review/' + id; await wait(300);`); await js(helpers);
   check(P('state survives leaving the review (still ready)'), await js(`return !${pub}.disabled`));
   await js(`${pub}.click(); await wait(100); const sb = btn('.dialog-actions button', 'Share results'); sb.click(); sb.click(); await wait(250);`);
