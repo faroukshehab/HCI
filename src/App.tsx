@@ -1275,7 +1275,7 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
           <header className="step-head"><span className="step-num">1</span><h2 className="step-title">{blockers.length ? "Before you can share" : "Ready to share"}</h2><span className={`pill ${blockers.length ? "warn" : "ok"}`}>{blockers.length ? `${blockers.length} to do` : "All done"}</span></header>
           <ul className="checklist">
             <li className={verifiedCount === questions.length ? "done" : ""}><Icon name={verifiedCount === questions.length ? "check" : "clock"} size={16}/> Verify every answer <strong>{verifiedCount}/{questions.length}</strong></li>
-            <li className={changedMarks === 0 ? "done" : ""}><Icon name={changedMarks === 0 ? "check" : "alert"} size={16}/> Choose changed marks <strong>{changedMarks} left</strong></li>
+            <li className={changedMarks === 0 ? "done" : ""}><Icon name={changedMarks === 0 ? "check" : "alert"} size={16}/> Marks to re-check after a text fix <strong>{changedMarks} left</strong></li>
             <li className={unresolvedGaps === 0 ? "done" : ""}><Icon name={unresolvedGaps === 0 ? "check" : "clock"} size={16}/> Decide learning gaps <strong>{unresolvedGaps} left</strong></li>
             <li className={unresolvedFlags === 0 ? "done" : ""}><Icon name={unresolvedFlags === 0 ? "check" : "clock"} size={16}/> Decide flags <strong>{unresolvedFlags} left</strong></li>
           </ul>
