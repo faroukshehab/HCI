@@ -269,6 +269,9 @@ function HelpInboxItem({ request, student, question, work, before, onReply }: { 
   </article>;
 }
 
+/** Fix M30 (H4): "1 mark", "2 marks". */
+function plural(count: number, word: string) { return `${count} ${word}${count === 1 ? "" : "s"}`; }
+
 function dateLabel(value: string) {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("en", { month: "short", day: "numeric" });
@@ -385,7 +388,7 @@ function TeacherHome({ data, onReview, onOpen }: { data: AssessmentAppData; onRe
     { page: "Students", icon: "users", status: `${data.students.length} in Grade 4B` },
     { page: "Flagged students", icon: "alert", status: support.needSupport ? [support.high ? `${support.high} high priority` : "", support.attention ? `${support.attention} need${support.attention === 1 ? "s" : ""} attention` : "", support.monitoring ? `${support.monitoring} monitoring` : ""].filter(Boolean).join(" · ") : "No student flagged" },
     { page: "Learning insights", icon: "chart", status: `${topics} topic${topics === 1 ? "" : "s"} to look at` }, // Fix M21 (H4): the card shows what Learning insights itself shows (the gap and flag decisions belong to the reviews)
-    { page: "Create assessment", icon: "plus", status: `${data.templates.length} saved template${data.templates.length === 1 ? "" : "s"}` },
+    { page: "Create assessment", icon: "plus", status: `${plural(data.templates.length, "draft or saved assessment")}` },
   ];
   return <div className="page">
     <PageHead title={`${hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"}, Raghda`}/>
@@ -1186,7 +1189,7 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
       </nav>
 
       {selectedQuestion && answer && breakdown && <section className="answer-review" aria-labelledby="question-title">
-        <div className="question-head"><small>Question {qIndex + 1} of {questions.length} · {selectedQuestion.maxScore} marks · {getTopicLabel(data, selectedQuestion.topicKey)}</small><h2 id="question-title" lang={language}>{selectedQuestion.prompt}</h2></div>
+        <div className="question-head"><small>Question {qIndex + 1} of {questions.length} · {plural(selectedQuestion.maxScore, "mark")} · {getTopicLabel(data, selectedQuestion.topicKey)}</small><h2 id="question-title" lang={language}>{selectedQuestion.prompt}</h2></div>
         {checks.some((check) => !check.resolved && check.kind !== "unverified") && !locked && <ul className="check-list" aria-label="To check in this answer">{checks.filter((check) => check.kind !== "unverified").map((check) => <li key={check.kind} className={`check-${check.kind} ${check.resolved ? "resolved" : ""}`}><Icon name={check.resolved ? "check" : "alert"} size={15}/><span><strong>{check.kind === "uncertain" ? "Uncertain text" : check.kind === "incomplete" ? "Possibly incomplete" : check.kind === "wrong-idea" ? "Needs your judgement" : "Choose a mark"}</strong> {check.text} <em>{check.resolved ? "Checked by you." : check.fix}</em></span></li>)}</ul>}
         <div className="review-columns">
           <section className="review-col answer-col" aria-labelledby="answer-col-title">
@@ -1228,7 +1231,7 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
             <p><strong>Expected answer:</strong> <span lang={language}>{selectedQuestion.modelAnswer}</span></p>
             <ul className="criteria-list">{breakdown.criteria.map((criterion) => <li key={criterion.label}><span>{criterion.label}</span><strong>{criterion.marks} mark{criterion.marks === 1 ? "" : "s"}{criterion.need > 1 ? ` · needs ${criterion.need} ideas${criterion.partial ? ", part marks allowed" : ""}` : ""}</strong></li>)}</ul>
             {breakdown.guideWrongIdeas.length > 0 && <p className="muted small">Known wrong ideas cap the mark: {breakdown.guideWrongIdeas.map((item) => `${item.label} (at most ${item.cap})`).join("; ")}.</p>}
-            <p className="muted small">Topic: {getTopicLabel(data, selectedQuestion.topicKey)} · Maximum {selectedQuestion.maxScore} marks</p>
+            <p className="muted small">Topic: {getTopicLabel(data, selectedQuestion.topicKey)} · Maximum {plural(selectedQuestion.maxScore, "mark")}</p>
           </div></details>
           <details className="more"><summary>Confidence and help used</summary><div className="more-body">
             {(() => {
@@ -1258,7 +1261,7 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
       </section>}
 
       {onSummary && <section className="answer-review summary-view" aria-label="Summary">
-        <div className="summary-student"><Avatar initials={student.initials} color={student.color}/><div><strong>{student.name}</strong><small>{student.grade} · Age {student.age} · {publishedScore} / {maxScore} marks</small></div><ScoreRing score={percent}/></div>
+        <div className="summary-student"><Avatar initials={student.initials} color={student.color}/><div><strong>{student.name}</strong><small>{student.grade} · Age {student.age} · {publishedScore} / {plural(maxScore, "mark")}</small></div><ScoreRing score={percent}/></div>
         {!locked && <section className={`step-card publish-checklist ${blockers.length ? "" : "ready"}`}>
           <header className="step-head"><span className="step-num">1</span><h2 className="step-title">{blockers.length ? "Before you can share" : "Ready to share"}</h2><span className={`pill ${blockers.length ? "warn" : "ok"}`}>{blockers.length ? `${blockers.length} to do` : "All done"}</span></header>
           <ul className="checklist">
@@ -1460,7 +1463,7 @@ function StudentPreview({ assessment, questionIds, title, languages = ["en", "de
     <div className="student-preview-paper student-ui">
       <h3>{assessment.title}</h3>
       <p className="muted">{title.trim() || "Untitled template"} · {shown.length} question{shown.length === 1 ? "" : "s"} · {shown.reduce((sum, question) => sum + question.maxScore, 0)} marks</p>
-      <ol className="preview-questions">{shown.map((question) => <li key={question.id}><p>{question.prompt}</p><span className="preview-marks">{question.maxScore} marks</span><span className="answer-lines" aria-hidden="true"/></li>)}</ol>
+      <ol className="preview-questions">{shown.map((question) => <li key={question.id}><p>{question.prompt}</p><span className="preview-marks">{plural(question.maxScore, "mark")}</span><span className="answer-lines" aria-hidden="true"/></li>)}</ol>
     </div>
     <p className="muted small">Students don’t see difficulty levels, topics or class averages.</p>
   </section>;
@@ -1482,7 +1485,7 @@ function AssignPanel({ data, template, summary, initialSelected = [], onAssign, 
   const toggle = (id: string) => setSelected((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
   return <div className="assign-panel">
     <fieldset className="assign-students"><legend>Students</legend>
-      <div className="assign-students-head"><span className="muted small">{available.length ? `${selected.length} of ${available.length} chosen` : "Everyone already has this template."}</span>{available.length > 0 && <Button className="text-button" onClick={() => setSelected(allChosen ? [] : available)}>{allChosen ? "Clear" : "Select everyone not assigned"}</Button>}</div>
+      <div className="assign-students-head"><span className="muted small">{available.length ? `${selected.length} of ${available.length} chosen` : "Everyone already has this assessment."}</span>{available.length > 0 && <Button className="text-button" onClick={() => setSelected(allChosen ? [] : available)}>{allChosen ? "Clear" : "Select everyone not assigned"}</Button>}</div>
       <div className="assign-student-grid">{state.map(({ student, assigned }) => <label key={student.id} className={`assign-student ${assigned ? "is-assigned" : ""} ${selected.includes(student.id) ? "selected" : ""}`}><input type="checkbox" disabled={assigned} checked={assigned || selected.includes(student.id)} onChange={() => toggle(student.id)}/><span>{student.name}</span>{assigned && <small>Already assigned</small>}</label>)}</div>
     </fieldset>
     <div className="assign-options">
@@ -1566,10 +1569,10 @@ function QuestionEditor({ data, initial, usedInTemplates, presetAssessmentId, pr
       <header className="step-head"><span className="step-num">2</span><h3>Answers</h3></header>
       <label className="field">Expected answer<textarea lang={language} value={modelAnswer} onChange={(event) => setModelAnswer(event.target.value)} placeholder="The full answer you would give full marks to."/></label>
       <label className="field">Sample student answer (optional)<textarea lang={language} value={sampleAnswer} onChange={(event) => setSampleAnswer(event.target.value)} placeholder="Used as the simulated scanned answer in this demo."/></label>
-      {sampleScore !== undefined && <p className="muted small">With your criteria this sample answer would get {sampleScore} of {maxScore} marks.</p>}
+      {sampleScore !== undefined && <p className="muted small">With your criteria this sample answer would get {sampleScore} of {plural(maxScore, "mark")}.</p>}
     </section>
     <section className="step-card">
-      <header className="step-head"><span className="step-num">3</span><h3>Marking criteria</h3><span className={`pill ${total === maxScore ? "ok" : "warn"}`}>{total} of {maxScore} marks</span></header>
+      <header className="step-head"><span className="step-num">3</span><h3>Marking criteria</h3><span className={`pill ${total === maxScore ? "ok" : "warn"}`}>{total} of {plural(maxScore, "mark")}</span></header>
       <p className="muted small">One criterion per mark-earning idea. List accepted words or short phrases, one per line; put alternatives on one line with “ / ” (spaces around the slash), for example “root / roots / Wurzel”. A fraction such as 3/4 is read as written. Words are matched as written, and “not …” in the answer is not credited.</p>
       {criteria.map((criterion, index) => <div className="criterion-row" key={criterion.id}>
         <div className="criterion-top"><label className="field">Criterion {index + 1}<input value={criterion.label} onChange={(event) => changeCriterion(index, { label: event.target.value })} placeholder="Names the tool"/></label><label className="field marks-field">Marks<input type="number" min={1} max={CUSTOM_MAX_MARKS} value={criterion.marks} onChange={(event) => changeCriterion(index, { marks: Math.round(Number(event.target.value)) || 0 })}/></label>{criteria.length > 1 && <Button className="text-button" aria-label={`Remove criterion ${index + 1}`} onClick={() => setCriteria((current) => current.filter((_, position) => position !== index))}>Remove</Button>}</div>
@@ -1588,7 +1591,7 @@ function QuestionEditor({ data, initial, usedInTemplates, presetAssessmentId, pr
     </>}
     <section className={`step-card question-check ${check.valid ? "ready" : ""}`}>
       <header className="step-head"><span className="step-num">4</span><h3>Check and save</h3><span className={`pill ${check.valid ? "ok" : "warn"}`}>{check.valid ? "Ready to use" : `${check.errors.length} to fix`}</span></header>
-      {check.valid ? <p className="balance-status ok"><Icon name="check" size={16}/> The expected answer earns {check.expectedScore} of {maxScore} marks and an empty answer earns 0.</p> : <ul className="blocker-list">{check.errors.map((error) => <li key={error}>{error}</li>)}</ul>}
+      {check.valid ? <p className="balance-status ok"><Icon name="check" size={16}/> The expected answer earns {check.expectedScore} of {plural(maxScore, "mark")} and an empty answer earns 0.</p> : <ul className="blocker-list">{check.errors.map((error) => <li key={error}>{error}</li>)}</ul>}
       <label className="field">Test the marking: type an answer a student might give<textarea lang={language} value={testAnswer} onChange={(event) => setTestAnswer(event.target.value)} placeholder="A partly right answer…"/></label>
       {test && <div className="test-result"><strong>Suggested mark: {test.score} of {maxScore}</strong><p className="muted small">{test.rationale}</p></div>}
       <div className="builder-footer">{confirmDiscard ? <span className="discard-confirm" role="alert">Discard this question? What you typed will be lost. <Button className="secondary-button btn-sm" onClick={() => setConfirmDiscard(false)}>Keep editing</Button><Button className="text-button" onClick={onCancel}>Discard</Button></span> : <Button className="text-button" onClick={() => editorDirty ? setConfirmDiscard(true) : onCancel()}>Cancel</Button>}<Button className="secondary-button" disabled={!prompt.trim() || usedInTemplates > 0} title={usedInTemplates ? "This question is used in a template, so it has to stay ready." : undefined} onClick={() => save("draft")}>Save as draft</Button><Button className="primary-button" disabled={!check.valid} onClick={() => save("ready")}><Icon name="check"/> Save question</Button></div>
@@ -1610,7 +1613,7 @@ function CustomQuestionsPanel({ data, newOpen, onNewOpen, onSave, onDelete, toas
   return <>
     <section className="card my-questions-head"><div><h2 className="section-title">Your own questions</h2><p className="muted">Write a question with its own marking criteria. Ready questions can be added to any template for their assessment.</p></div><Button className="primary-button" onClick={() => setEditing("new")}><Icon name="plus"/> Add a question</Button></section>
     {records.length ? <section className="card card-flush"><ul className="list">{records.map((record) => { const used = usage(record.id); const ready = record.status === "ready" && validateCustomQuestion(record.question, record.language).valid; const level = record.question.difficulty ?? "medium"; return <li className="list-row custom-q-row" key={record.id}>
-      <span className="row-main"><strong>{record.question.prompt}</strong><small>{getAssessment(data, record.assessmentId).title} · {languageWords[record.language]} only · {record.question.topicLabel} · {record.question.maxScore} marks · in {used.templates} template{used.templates === 1 ? "" : "s"}</small></span>
+      <span className="row-main"><strong>{record.question.prompt}</strong><small>{getAssessment(data, record.assessmentId).title} · {languageWords[record.language]} only · {record.question.topicLabel} · {plural(record.question.maxScore, "mark")} · in {plural(used.templates, "saved assessment")}</small></span>
       <span className={`pill ${difficultyTone[level]}`}>{difficultyWords[level]}</span><span className={`pill ${ready ? "ok" : "warn"}`}>{ready ? "Ready" : "Draft"}</span>
       {used.answers ? <Button className="secondary-button btn-sm" title="Students have answered it, so it can’t be changed" onClick={() => duplicate(record)}>Duplicate</Button> : <Button className="secondary-button btn-sm" onClick={() => setEditing(record)}>Edit</Button>}
       {!used.answers && !used.templates && <Button className="text-button" aria-label={`Delete “${record.question.prompt.slice(0, 40)}”`} onClick={() => setDeleting(record)}>Delete</Button>}
@@ -1723,8 +1726,8 @@ function TeacherAssessments({ data, practice, tabRoute, onTabRoute, onSaveTempla
   const addOwnButton = (extra = "") => <Button className={`secondary-button add-own ${extra}`} onClick={() => { setAddingOwn(true); window.scrollTo({ top: 0 }); }}><Icon name="plus" size={16}/> Add your own question</Button>;
   const summary = <div className="assign-summary">
     <p><strong>{title.trim() || "Untitled"}</strong> · {languageWords[language]} · {shortTitle(assessment.title)}</p>
-    <ol>{selected.map((question) => <li key={question.id}>{shortPrompt(question.prompt)} <span className="muted">· {question.maxScore} marks · {difficultyWords[difficultyOf(question.id, overrides, bank)].toLocaleLowerCase()}</span></li>)}</ol>
-    <p className="muted small">{selected.length} question{selected.length === 1 ? "" : "s"} · {totalMarks} marks · {DIFFICULTY_LEVELS.map((level) => `${actual[level]} ${level}`).join(", ")} · Topics: {topicCounts.map(([label, n]) => `${label} (${n})`).join(", ") || "none"}</p>
+    <ol>{selected.map((question) => <li key={question.id}>{shortPrompt(question.prompt)} <span className="muted">· {plural(question.maxScore, "mark")} · {difficultyWords[difficultyOf(question.id, overrides, bank)].toLocaleLowerCase()}</span></li>)}</ol>
+    <p className="muted small">{selected.length} question{selected.length === 1 ? "" : "s"} · {plural(totalMarks, "mark")} · {DIFFICULTY_LEVELS.map((level) => `${actual[level]} ${level}`).join(", ")} · Topics: {topicCounts.map(([label, n]) => `${label} (${n})`).join(", ") || "none"}</p>
   </div>;
   return <div className={tab === "new" && !addingOwn ? "page" : "page page-narrow"}>
     <PageHead title="Create assessment" sub={tab === "new" ? "Build it, check the balance if you like, then save a draft or assign it." : undefined}/>
@@ -1755,7 +1758,7 @@ function TeacherAssessments({ data, practice, tabRoute, onTabRoute, onSaveTempla
           </div>
           <ul className="bank-list" aria-label="Question bank">{visible.map((question) => { const level = difficultyOf(question.id, overrides, bank); const changed = overrides[question.id] !== undefined; const average = classAverage(data, question.id); const added = questionIds.includes(question.id); return <li key={question.id} className={`bank-row ${added ? "added" : ""}`}>
             <div className="bank-main"><span className="bank-prompt" lang={language}>{question.prompt}</span>
-              <span className="bank-meta"><span className={`source-badge ${question.custom ? "yours" : "builtin"}`}>{question.custom ? "Yours" : "Built-in"}</span><span>{question.topicLabel}</span><span>{question.maxScore} marks</span><span>{average ? `Class average ${average.percent}%` : "No shared results yet"}</span></span></div>
+              <span className="bank-meta"><span className={`source-badge ${question.custom ? "yours" : "builtin"}`}>{question.custom ? "Yours" : "Built-in"}</span><span>{question.topicLabel}</span><span>{plural(question.maxScore, "mark")}</span><span>{average ? `Class average ${average.percent}%` : "No shared results yet"}</span></span></div>
             <span className="tq-difficulty"><select aria-label={`Difficulty of “${shortPrompt(question.prompt)}”`} className={`difficulty-select ${difficultyTone[level]}`} value={level} onChange={(event) => setDifficulty(question.id, event.target.value as DifficultyLevel)}>{DIFFICULTY_LEVELS.map((item) => <option key={item} value={item}>{difficultyWords[item]}</option>)}</select>{changed && <small>Changed by you</small>}</span>
             {added ? <Button className="secondary-button btn-sm added-button" aria-label={`Remove “${shortPrompt(question.prompt)}”`} onClick={() => removeQuestion(question.id)}><Icon name="check" size={14}/> Added</Button> : <Button className="secondary-button btn-sm" aria-label={`Add “${shortPrompt(question.prompt)}”`} onClick={() => addQuestion(question.id)}><Icon name="plus" size={14}/> Add</Button>}
           </li>; })}</ul>
@@ -1784,7 +1787,7 @@ function TeacherAssessments({ data, practice, tabRoute, onTabRoute, onSaveTempla
             <dl className="review-summary">
               <div><dt>Title</dt><dd>{title.trim()}{description.trim() && <small>{description.trim()}</small>}</dd></div>
               <div><dt>Language</dt><dd>{languageWords[language]} · {shortTitle(assessment.title)}</dd></div>
-              <div><dt>Questions</dt><dd><ol>{selected.map((question) => <li key={question.id}>{shortPrompt(question.prompt)} <span className="muted">· {question.maxScore} marks · {difficultyWords[difficultyOf(question.id, overrides, bank)].toLocaleLowerCase()}{question.custom ? " · yours" : ""}</span></li>)}</ol></dd></div>
+              <div><dt>Questions</dt><dd><ol>{selected.map((question) => <li key={question.id}>{shortPrompt(question.prompt)} <span className="muted">· {plural(question.maxScore, "mark")} · {difficultyWords[difficultyOf(question.id, overrides, bank)].toLocaleLowerCase()}{question.custom ? " · yours" : ""}</span></li>)}</ol></dd></div>
               <div><dt>Total marks</dt><dd><strong>{totalMarks}</strong></dd></div>
               <div><dt>Topics</dt><dd>{topicCounts.map(([label, n]) => `${label} (${n})`).join(", ")}</dd></div>
               <div><dt>Difficulty</dt><dd>{DIFFICULTY_LEVELS.map((level) => <span key={level} className={`pill ${difficultyTone[level]}`}>{actual[level]} {level}</span>)} {balanced ? <span className="muted small">matches the target</span> : <span className="muted small">target {DIFFICULTY_LEVELS.map((level) => target[level]).join(" / ")}</span>}</dd></div>
@@ -1798,9 +1801,9 @@ function TeacherAssessments({ data, practice, tabRoute, onTabRoute, onSaveTempla
       </div>
       <aside className="card selected-panel" aria-label="Your assessment">
         <h2 className="section-title">Your assessment</h2>
-        <p className="muted small">{selected.length} question{selected.length === 1 ? "" : "s"} · {totalMarks} marks · {languageWords[language]}</p>
+        <p className="muted small">{selected.length} question{selected.length === 1 ? "" : "s"} · {plural(totalMarks, "mark")} · {languageWords[language]}</p>
         {selected.length === 0 ? <p className="empty-panel">No questions yet. Add them from the bank, or write your own.</p> : <ol className="selected-list">{selected.map((question, index) => <li key={question.id}>
-          <span className="sel-num">{index + 1}</span><span className="sel-text"><span>{shortPrompt(question.prompt)}</span><small>{question.maxScore} marks · {difficultyWords[difficultyOf(question.id, overrides, bank)].toLocaleLowerCase()}{question.custom ? " · yours" : ""}</small></span>
+          <span className="sel-num">{index + 1}</span><span className="sel-text"><span>{shortPrompt(question.prompt)}</span><small>{plural(question.maxScore, "mark")} · {difficultyWords[difficultyOf(question.id, overrides, bank)].toLocaleLowerCase()}{question.custom ? " · yours" : ""}</small></span>
           <span className="sel-actions"><button type="button" className="icon-mini" aria-label={`Move question ${index + 1} up`} disabled={index === 0} onClick={() => moveQuestion(question.id, -1)}>↑</button><button type="button" className="icon-mini" aria-label={`Move question ${index + 1} down`} disabled={index === selected.length - 1} onClick={() => moveQuestion(question.id, 1)}>↓</button><button type="button" className="icon-mini remove" aria-label={`Remove question ${index + 1}`} onClick={() => removeQuestion(question.id)}>✕</button></span>
         </li>)}</ol>}
         {selected.length > 0 && <div className="panel-mix" aria-label="Difficulty mix">{DIFFICULTY_LEVELS.map((level) => <span key={level} className={`pill ${difficultyTone[level]}`}>{actual[level]} {level}</span>)}</div>}
@@ -1811,7 +1814,7 @@ function TeacherAssessments({ data, practice, tabRoute, onTabRoute, onSaveTempla
       <p>This draft isn’t assigned to anyone, so no student work is affected. Its questions stay in the question bank. This can’t be undone.</p>
     </ConfirmDialog>}
     {tab === "saved" && (data.templates.length===0 ? <p className="empty card">Drafts and assessments you save appear here.</p> : <section className="card card-flush"><ul className="list">{data.templates.map((template)=>{const templateAssessment=getAssessment(data,template.assessmentId);const bank=questionBank(templateAssessment);const templateQuestions=bank.filter((question)=>template.questionIds.includes(question.id));const counts=difficultyCounts(template.questionIds, template.difficultyOverrides, bank);const assignedCount=data.assignments.filter((assignment)=>assignment.templateId===template.id).length;return <li className="saved-template" key={template.id}>
-      <div className="saved-template-top"><div className="row-main"><strong>{template.title}</strong><small>{templateAssessment.title} · {templateQuestions.length} questions · {templateQuestions.reduce((sum, question) => sum + question.maxScore, 0)} marks · assigned to {assignedCount} student{assignedCount === 1 ? "" : "s"}</small></div><span className="mix-chips" aria-label={`${counts.easy} easy, ${counts.medium} medium, ${counts.difficult} difficult`}>{DIFFICULTY_LEVELS.map((level) => <span key={level} className={`pill ${difficultyTone[level]}`}>{counts[level]} {level}</span>)}</span></div>
+      <div className="saved-template-top"><div className="row-main"><strong>{template.title}</strong><small>{templateAssessment.title} · {plural(templateQuestions.length, "question")} · {plural(templateQuestions.reduce((sum, question) => sum + question.maxScore, 0), "mark")} · assigned to {assignedCount} student{assignedCount === 1 ? "" : "s"}</small></div><span className="mix-chips" aria-label={`${counts.easy} easy, ${counts.medium} medium, ${counts.difficult} difficult`}>{DIFFICULTY_LEVELS.map((level) => <span key={level} className={`pill ${difficultyTone[level]}`}>{counts[level]} {level}</span>)}</span></div>
       <div className="saved-template-actions"><Button className="text-button" onClick={()=>{ setPreviewId(previewId===template.id?null:template.id); setAssigningId(null); }} aria-expanded={previewId===template.id}><Icon name="eye" size={16}/> {previewId===template.id?"Hide preview":"Preview as student"}</Button><Button className="secondary-button btn-sm" onClick={()=>reuse(template)}>Reuse</Button>{assignedCount===0&&<Button className="secondary-button btn-sm" onClick={()=>reuse(template,false)}>Edit</Button>}{assignedCount===0&&<Button className="text-button" aria-label={`Delete “${template.title}”`} onClick={()=>setDeletingTemplate(template)}>Delete</Button>}<Button className="primary-button btn-sm" aria-expanded={assigningId===template.id} onClick={()=>{ setAssigningId(assigningId===template.id?null:template.id); setPreviewId(null); }}>Assign</Button></div>
       {previewId===template.id&&<StudentPreview assessment={templateAssessment} questionIds={template.questionIds} title={template.title} languages={languagesFor(templateAssessment, template.questionIds)}/>}
       {assigningId===template.id&&<AssignPanel data={data} template={template} onAssign={assignSaved} onClose={()=>setAssigningId(null)}/>}
@@ -2572,7 +2575,7 @@ export default function App() {
     const template = newTemplate ?? data.templates.find((item) => item.id === templateId);
     if (!template) return false;
     const fresh = studentIds.filter((studentId) => !data.assignments.some((item) => item.studentId === studentId && item.templateId === templateId));
-    if (fresh.length === 0) { toast("!Everyone you chose already has this template, so nothing was assigned again. Choose other students."); return false; }
+    if (fresh.length === 0) { toast("!Everyone you chose already has this assessment, so nothing was assigned again. Choose other students."); return false; }
     const now = new Date().toISOString();
     setData((current) => ({ ...current, templates: newTemplate ? [newTemplate, ...current.templates.filter((item) => item.id !== newTemplate.id)] : current.templates, assignments: [...fresh.filter((studentId) => !current.assignments.some((item) => item.studentId === studentId && item.templateId === templateId)).map((studentId, index) => ({ id: `assignment-${Date.now()}-${index}`, studentId, assessmentId: template.assessmentId, templateId, assignedAt: now, dueDate: options.dueDate, help: { ...options.help } })), ...current.assignments] }));
     const skipped = studentIds.length - fresh.length;
