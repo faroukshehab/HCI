@@ -1399,3 +1399,7 @@ body:has(.step-bar) .toast { bottom: 96px; }
 html:has(.step-bar) { scroll-padding-bottom: 104px; }
 @media (max-width: 560px) { .toast { left: 16px; right: 16px; transform: none; max-width: none; } }
 .notification-more { margin: 8px 4px 2px; color: var(--text-2); font-size: var(--fs-sm); }
+/* Fix M19 (H4): flag counts as a plain summary line (not clickable-looking cards). */
+.support-summary { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; padding: 12px 16px; border-radius: var(--r-md); background: var(--surface-sunk); color: var(--text-2); }
+.support-summary strong { font-size: var(--fs-lg); margin-right: 4px; }
+.support-summary .sum-bad { color: var(--bad); } .support-summary .sum-warn { color: var(--warn); } .support-summary .sum-info { color: var(--info); } .support-summary .sum-ok { color: var(--ok); }

@@ -16,9 +16,9 @@ if (FEATURES.includes("flags")) {
     check(`Home shows a Flagged students card with priorities; the sidebar has the page (${w})`, home.nav && /2 high priority/.test(home.card), home.card);
     // List
     await js(`await go('Flagged students')`);
-    const list = await js(`return { tiles: [...document.querySelectorAll('.support-tiles > div')].map(d => d.innerText.replace(/\\n/g, ' ')), rows: [...document.querySelectorAll('.flag-row')].map(r => r.innerText.replace(/\\n/g, ' ')), waiting: [...document.querySelectorAll('#waiting-title ~ ul .list-row')].map(r => r.innerText.replace(/\\n/g, ' ')), isolated: btn('details', 'One low result').innerText }`);
+    const list = await js(`return { tiles: [...document.querySelectorAll('.support-summary > span')].map(d => d.innerText.replace(/\\n/g, ' ')), rows: [...document.querySelectorAll('.flag-row')].map(r => r.innerText.replace(/\\n/g, ' ')), waiting: [...document.querySelectorAll('#waiting-title ~ ul .list-row')].map(r => r.innerText.replace(/\\n/g, ' ')), isolated: btn('details', 'One low result').innerText }`);
     report.flagList = list;
-    check(`Tiles: 2 high priority (Tarek, and Omar after the 72% fractions result) (${w})`, /^2 High priority/.test(list.tiles[0]) && /^0 Needs attention/.test(list.tiles[1]), list.tiles.join(' | '));
+    check(`Tiles: 2 high priority (Tarek, and Omar after the 72% fractions result) (${w})`, /^2 high priority/.test(list.tiles[0]) && /^0 need attention/.test(list.tiles[1]), list.tiles.join(' | '));
     check(`Ordered by priority and strength of evidence: both High priority, each with reason, average and status (${w})`, list.rows.length === 2 && list.rows.every(r => /High priority/.test(r) && /Support given/.test(r)) && list.rows.some(r => /Tarek/.test(r) && /38%/.test(r)) && list.rows.some(r => /Omar/.test(r) && /84%/.test(r) && /comparing fractions/i.test(r)), list.rows.join(' || '));
     check(`Work waiting for review is shown separately and not counted (Youssef could become High priority) (${w})`, list.waiting.some(r => /Youssef/.test(r) && /not shared/.test(r) && /High priority/.test(r)) && !list.rows.some(r => /Youssef/.test(r)));
     check(`One low result is listed as "not flagged", never as a flag (${w})`, /One low result, not flagged/.test(list.isolated) && !list.rows.some(r => /Yassin|Hana/.test(r)));

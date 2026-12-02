@@ -541,12 +541,13 @@ function EvidenceList({ data, evidence, onReviewAnswer, limit = 6 }: { data: Ass
 }
 
 function SupportTiles({ overview }: { overview: ReturnType<typeof classOverview> }) {
-  return <div className="profile-facts support-tiles">
-    <div><strong>{overview.high}</strong><span>High priority</span></div>
-    <div><strong>{overview.attention}</strong><span>Needs attention</span></div>
-    <div><strong>{overview.monitoring}</strong><span>Monitoring</span></div>
-    <div><strong>{overview.improving}</strong><span>Improving</span></div>
-  </div>;
+  // Fix M19 (H4): a plain summary line, not card-like tiles that look clickable; "getting better" is not the "Improving" filter.
+  return <p className="support-summary" aria-label="Summary of open flags">
+    <span><strong className="sum-bad">{overview.high}</strong> high priority</span>
+    <span><strong className="sum-warn">{overview.attention}</strong> need attention</span>
+    <span><strong className="sum-info">{overview.monitoring}</strong> monitoring</span>
+    <span><strong className="sum-ok">{overview.improving}</strong> getting better</span>
+  </p>;
 }
 
 type FlagFilter = "open" | SupportStatus | "all";
