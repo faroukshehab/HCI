@@ -1398,3 +1398,4 @@ small { font-size: var(--fs-xs); }
 body:has(.step-bar) .toast { bottom: 96px; }
 html:has(.step-bar) { scroll-padding-bottom: 104px; }
 @media (max-width: 560px) { .toast { left: 16px; right: 16px; transform: none; max-width: none; } }
+.notification-more { margin: 8px 4px 2px; color: var(--text-2); font-size: var(--fs-sm); }
