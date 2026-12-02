@@ -92,7 +92,7 @@ submission works; timing fits. Fix task wording only, never the apps, and record
 - Checked on fresh data in both versions: the full T1–T4 path leaves identical stored data (timestamps and generated IDs masked, same clock for the T1 upload).
 
 ## Expected answers (T4, both versions)
-- (a) 72% (18 of 25 marks), Math: Fractions in Everyday Life, shared Nov 10.
+- (a) 72% (18 of 25 marks), Math: Fractions in Everyday Life, shared Nov 10. (Version M also shows the work's title, "Fractions check", beside the unit.)
 - (b) Comparing fractions, Adding fractions (the topics for that result). Practise at home also lists Plant vocabulary and Weather observations from older results.
 - (c) "Well done on fractions of a whole and of a group, Omar! Next, let’s practise comparing fractions together. I’ll help you. Practice comparing fractions with different denominators."
 

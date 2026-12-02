@@ -41,6 +41,66 @@ Each change on `study/design-b` after the Phase 2 evaluation. Heuristic codes ar
 | (no change) Dialogs | Proposal: "one layout everywhere; Esc closes" | H3, H4 | All 9 dialogs | Checked, not changed: every dialog already has Cancel before the action, closes on Esc and on a backdrop click, and ConfirmDialog keeps focus inside. Nothing to fix, so no change is claimed | – | – |
 | (no change) Learning insights | Proposal: "section headings and spacing; table text at 14px" | H8 | Learning insights (5 tabs) | Only the Chunk 1 type scale applies (63–75% → 0–2% under 14px). No layout change was made in Chunk 5 | – | – |
 
+
+## Independent heuristic audit fixes (Phase 4, before the pilot)
+
+Three independent evaluators audited B blind (see `heuristic-audit-design-b-independent.md`). Their 150 findings merge into the issues M01–M74. Every fix below changes design only (layout, visuals, interaction flow, wording); none changes stored data, which the full T1→T4 parity run confirmed afterwards.
+
+| ID | Found by (severity) | Heuristic | Problem → change | Commit |
+|---|---|---|---|---|
+| M01 | E1-01(3) E2-03(3) E3-01(3) | H5 (max sev 3) | Verify also approves the AI mark and feedback; one click verifies text the scan is unsure about → say that verifying also approves the mark and feedback; "Verify anyway" while the scan is unsure | `1739c35` |
+| M02 | E1-02(2) E2-04(2) E3-02(2) | H4 (max sev 2) | Save correction & verify may not verify; toast hides re-grade side effects → after a text correction the message says how the AI suggestion changed and if a mark choice is needed | `6a9015d` |
+| M03 | E1-04(1) E2-06(2) E3-09(2) | H8 (max sev 2) | Toasts and the sticky step bar cover the next buttons → toasts move to the bottom centre, above the review step bar | `680195d` |
+| M04 | E1-05(2) E3-46(2) | H8 (max sev 2) | At 1280 the mark panel sits below the answer (below the fold) → at 1280 the student's answer and "Mark and feedback" sit side by side again | `e1eabe9` |
+| M06 | E1-07(2) E2-09(2) E3-03(2) | H5 (max sev 2) | Unsaved personal message is ignored at sharing / lost on leaving → unsaved personal message is flagged in the share dialog and guarded when leaving | `2e77c4c` |
+| M07 | E1-08(1) E2-11(1) | H4 (max sev 1) | Share action has several names; "you'll see exactly what X will see" is a text summary → one name, "Review and share", for the button that opens the share dialog | `927e502` |
+| M08 | E1-09(3) | H4 (max sev 3) | Confirming a red flag in the review vs confirming a flag case: same words, different visibility → the Summary explains how a result's red flag differs from the private flag case | `bd32fa9` |
+| M10 | E1-11(2) E2-01(2) E3-06(2) | H3 (max sev 2) | Notifications panel does not close with Escape or a click outside → notifications panel closes with Escape or a click outside | `0de5623` |
+| M11 | E1-12(2) E2-02(2) E3-07(2) | H1 (max sev 2) | Teacher bell "6 new" is neither new items nor all waiting items → the teacher's bell counts all waiting work and says when the list is shortened | `00336c6` |
+| M12 | E1-13(2) E2-17(2) E3-38(2) | H6 (max sev 2) | Review list rows have no date or title; duplicates look identical → review list rows show the work's name and when it was sent or shared | `e9dd17f` |
+| M13 | E1-14(3) E2-18(3) E3-14(2) | H5 (max sev 3) | Teacher upload: duplicate upload without warning; student preselected → teacher upload: choose the student deliberately (A–Z), see why some are missing, and get told about work already waiting | `097ce41` |
+| M14 | E1-15(2) E2-19(2) E3-14(2) | H1 (max sev 2) | Upload student list: unsorted, two students missing without explanation → teacher upload: choose the student deliberately (A–Z), see why some are missing, and get told about work already waiting | `097ce41` |
+| M15 | E1-16(2) E2-14(2) E3-13(2) | H4 (max sev 2) | Cancel button inside "Cancel this correction?" → "Keep correcting" instead of "Cancel" in the "Cancel this correction?" dialog | `c91da39` |
+| M16 | E1-17(1) E2-22(2) E3-08(2) | H4 (max sev 2) | Mixed date formats (11/10/2026 vs Nov 10) → one date style everywhere ("Nov 10"; due dates "Sat, Dec 5, 2026") | `a0474f9` |
+| M17 | E2-23(2) | H4 (max sev 2) | Flag case and profile show different, unlabelled dates for the same results → flag case result dates say "Sent", matching the profile's "Shared" dates | `03d1211` |
+| M18 | E1-18(2) E2-29(3) E3-16(2) E3-18(2) | H2 (max sev 3) | No concern next to 17% and 25% averages → "Not flagged" instead of a green "No concern" beside low averages | `714e18f` |
+| M19 | E1-19(2) E2-26(2) E3-17(2) | H4 (max sev 2) | Flagged summary cards look clickable; "Improving" means two things → flag counts become a plain summary line, not clickable-looking cards | `d5029c3` |
+| M21 | E1-21(2) E2-31(2) E3-07(2) | H4 (max sev 2) | Home "23 decisions pending" has no match on Learning insights → the Learning insights card on Home shows the number of topics, as the page does | `1a2ca59` |
+| M22 | E1-22(1) E2-30(2) E3-21(2) | H2 (max sev 2) | Common learning gaps heading does not describe the list → "Common learning gaps" says how its list is chosen | `63dfdbf` |
+| M23 | E1-23(1) E3-22(1) | H9 (max sev 1) | Assign to students disabled with no reason → "Choose at least one student to assign it." next to the disabled Assign button | `6ed6aac` |
+| M24 | E1-24(1) | H4 (max sev 1) | Difficulty chips are dropdowns that look like badges → difficulty menus in the question bank look like menus | `262635f` |
+| M26 | E1-26(1) E2-20(2) E2-21(1) E3-11(2) E3-27(1) | H2 (max sev 2) | Draft 50% unclear; "Shared" repeated; truncated placeholder/select → queue scores say "Draft mark 50%" / "Approved mark 75%" / "Mark 100%"; shorter search placeholder | `f7095ef` |
+| M28 | E1-28(3) E2-32(3) E3-05(3) E3-32(2) | H5 (max sev 3) | Half-built assessment / new question lost without warning → leaving an unsaved assessment or question asks first; Cancel in the question editor asks before discarding | `6d180b4`, `af4737b` |
+| M29 | E1-29(2) | H1 (max sev 2) | Empty due date silently becomes a default date → an empty due date says which date students will see | `eaf913e` |
+| M30 | E1-31(1) E2-35(2) E3-23(1) E3-26(1) | H4 (max sev 2) | assessment/draft/template naming; "1 questions" → one name, "assessment", in Create assessment; correct plurals ("1 question · 1 mark") | `67b6b6a` |
+| M31 | E1-32(1) E2-37(2) E3-33(1) | H2 (max sev 2) | Criterion placeholders from another subject; slash syntax → neutral examples and plain instructions in the question editor's marking criteria | `2c93d6f` |
+| M33 | E1-34(3) E2-44(3) E3-37(3) | H2 (max sev 3) | Clinical support wording on the child's screens → warmer headings around the support wording on the child's screens | `4eabc48` |
+| M34 | E1-35(2) E2-48(2) E3-36(2) | H1 (max sev 2) | Student/parent bell does not reflect events; parent "all caught up" with unread feedback → the parent bell no longer says "all caught up" while feedback is unread | `5835280` |
+| M36 | E1-37(2) E3-38(2) | H6 (max sev 2) | Results named by unit only → results carry their work's title ("Fractions check · Math: Fractions in Everyday Life") | `bc4cf6f` |
+| M37 | E1-38(2) E2-49(1) E3-48(1) | H9 (max sev 2) | Send to my teacher disabled with no reason → "Ask my teacher" says what is missing while Send is off | `10996a6` |
+| M38 | E1-39(1) E2-50(1) E3-40(1) | H4 (max sev 1) | Teacher reply styled like a hint; pizza placeholder on any question → the teacher's reply is labelled "Ms. Raghda replied · date"; hints say "Opened"; neutral placeholder | `216ecf5` |
+| M41 | E1-42(2) E2-51(2) E3-42(2) | H4 (max sev 2) | Parent: "Working on" vs "Topics to practise" disagree → parent Home says which topics belong to the latest result and which to all results | `0e5bb98` |
+| M42 | E1-44(1) E2-57(1) E3-47(1) | H2 (max sev 1) | Technical text in the child's send dialog → plain words for children in the send-work dialog | `c5a69f4` |
+| M44 | E2-07(1) E2-40(1) E3-10(1) | H8 (max sev 1) | Mark panel: "context only", repeated "AI draft", "verify again" → the confidence line says what each part is | `d5fa539` |
+| M45 | E2-08(2) | H9 (max sev 2) | Wrong explanation after a typo fix → the changed-mark notice no longer says "you approved" when the teacher set the mark | `1ecbda6` |
+| M46 | E2-10(2) E3-04(2) | H4 (max sev 2) | Share dialog: "all as suggested by the AI" vs "AI suggestions are never shown" → the share dialog no longer contradicts itself about AI content | `8293a67` |
+| M47 | E2-12(1) | H1 (max sev 1) | Chosen gap decision not clearly shown → the chosen gap or flag decision is filled and ticked | `1694187` |
+| M48 | E2-13(2) | H1 (max sev 2) | Changing a mark silently resets a gap decision → the Summary warns that changing a mark can reset a gap decision | `2177030` |
+| M49 | E2-15(1) E3-12(2) | H4 (max sev 2) | Sharing lands on different pages; stale search hides work → sharing always returns to Review submissions with the search cleared | `a1f5215` |
+| M50 | E2-16(2) E3-35(2) | H1 (max sev 2) | New pages open at the old scroll position → new pages, records and roles open at the top | `cd76868` |
+| M52 | E2-24(1) | H4 (max sev 1) | Teacher's own message labelled "Message from your teacher" → the teacher's sent messages read "You sent: Feedback or comment" | `53dc3d2` |
+| M53 | E2-25(1) | H8 (max sev 1) | Weakest topics not in order → a profile's weakest topics are listed lowest first | `35c2fda` |
+| M54 | E2-27(2) | H1 (max sev 2) | Confirming a flag shows no new state → a confirmed flag says so on the flag case | `34b08cc` |
+| M56 | E2-34(2) | H5 (max sev 2) | Past due date accepted → the due-date picker starts at today and warns about a past date | `6678cb2` |
+| M57 | E2-36(2) E3-24(2) | H6 (max sev 2) | Drafts and saved: no status or dates → each item in Drafts and saved shows "Draft" or "Assigned" | `ce75fa5` |
+| M60 | E2-42(1) | H3 (max sev 1) | Chosen file cannot be removed (teacher upload) → the teacher upload dialog can remove a chosen file | `22d6cb7` |
+| M61 | E2-43(2) | H8 (max sev 2) | Flag case suggested actions squeezed at 1280 → flag case suggestions keep a readable width at 1280 | `86bb1ba` |
+| M65 | E2-53(1) | H4 (max sev 1) | We've read this vs "Mark as read"; 18/25 vs 72% → parent feedback uses one name, "Mark as read", and shows "18 / 25 · 72%" | `4045be1` |
+| M68 | E3-39(2) | H1 (max sev 2) | Changing the language silently removes the chosen scan → the send dialog says when changing the language took the sample scan away | `a049044` |
+| M69 | E3-41(1) | H5 (max sev 1) | Leave anyway is the primary button → "Keep writing" is the main, focused button in "Leave without sending?" | `f18a943` |
+| M70 | E3-20(1) | H5 (max sev 1) | Dismiss with reason is the first decision button → "Dismiss with reason" moves after "Record support" and "Resolve" on the flag case | `f2661ed` |
+| M71 | E3-28(1) | H2 (max sev 1) | Choose changed marks · 0 left unclear → "Marks to re-check after a text fix" instead of "Choose changed marks" | `a841f73` |
+
 ## Changed tests
 
 Only selectors or expected text changed. No check was weakened or removed.
@@ -54,6 +114,11 @@ Only selectors or expected text changed. No check was weakened or removed.
 | `tests/browser/enh-demonotes.part.mjs` (1 check) | Expected heading `/A mistake that came back: Incorrect comparison of fractions/` → `/Watch out for: Incorrect comparison of fractions/`; every other part of the check unchanged | B-22 (commit `29d8e11`) |
 | `tests/browser/enh-suite-s2.part.mjs` (1 check, 1 step) | Expected toast `/published for Omar/` → `/shared with Omar/`; the step that opens the Summary item list finds it by "Items to do" instead of "Show each item" (the list is now open by default) | B-01, B-18 (commit `c42e138`) |
 | `tests/browser/enh-parent.part.mjs` (1 check, both widths) | Selector `.next-up` → `.parent-latest .latest-kicker`; expected text "Since your last visit · 1 new" unchanged | B-23 replaced the parent "Next up" strip with the Latest result panel (commit `502309d`) |
+| `tests/browser/enh-audit.part.mjs` (R2 teacher upload, 1 step) | Chooses the first student before uploading (one added step; every check kept) | M13: nothing is preselected in the upload dialog |
+| `tests/browser/enh-flags.part.mjs` (1 check) | Reads `.support-summary > span` instead of `.support-tiles > div`; expects "2 high priority" / "0 need attention" (was "2 High priority" / "0 Needs attention"); same numbers | M19 |
+| `tests/browser/enh-suite-s2.part.mjs` (2 checks) | Expects `/Approved mark [0-9]+%/` (was `/Approved [0-9]+%/`) and "Marks to re-check after a text fix \| 1 left" (was "Choose changed marks \| 1 left") | M26, M71 |
+| `tests/browser/enh-audit.part.mjs` (Student Home check), `enh-demonotes.part.mjs` (demo result headings) | Heading words "Watch out for", "Your teacher will help with", "Help from your teacher" (were "A mistake to watch", "Extra help", "Extra help for you"); the content phrases checked are unchanged | M33 |
+| `tests/browser/enh-parent.part.mjs` (1 step) | Finds the note button by "with a note" (was "short note") | M65 |
 
 ## Compromises
 
@@ -67,3 +132,28 @@ Only selectors or expected text changed. No check was weakened or removed.
 | T1 upload content varies (both designs) | Each upload gets a simulated answer seeded from its ID, `upload-<Date.now()>`, so two participants' uploads differ in answer text and AI marks, in A as in B. With the same clock, A and B store identical data, so it isn't a design difference. No code change in either branch. Protocol: T1 = upload for the Plants assessment; T2 = review the pre-seeded `demo-lina-fractions` (Lina Adel · Math: Fractions in Everyday Life, English, 4 questions, 1 OCR slip, 1 learning gap, 1 red flag). Its record does not depend on the clock and is byte-identical in A and B. After a T1 upload, Teacher Home's "Next up" and the top queue row point to the participant's own upload ("Omar Hassan · Science · Plants & Life Cycles"), so T2 must name Lina Adel | Changing the seed would change system behaviour in both branches (owner decision, Phase 3 approval) |
 | Design B audit is a self-review | `heuristic-audit-design-b.md` was written by the same evaluator who designed B (an AI assistant), so its severities are likely too lenient | Independent evaluators and the usability study are the real test |
 | "Get help with this question" on Question 2 of the 72% result (both designs) | It opens Get help on the other Fractions assignment ("Math: Fractions in Everyday Life", still to send), where Question 2 already has a seeded, answered teacher request, so "Ask my teacher" is not offered there. Same in A and B; existing system behaviour, unchanged. The study uses Question 6 for T3 | No app changes in Phase 4 |
+| M05 (audit, H2, sev 2): Suggest wording message is English for a German student and praises a 33% result | Not changed | "Suggest wording" text is generated by the app (content); identical in A |
+| M09 (audit, H1, sev 2): Share dialog/toast does not mention the parent | Not changed | No change needed: only Omar has a parent account in the demo; the dialog and toast name the parent when there is one |
+| M20 (audit, H3, sev 2): No edit/delete/undo for support records, notes, messages, replies, assignments, read marks, practice clicks | Not changed | Edit/delete/undo for support records, notes, messages, replies, assignments, read marks and practice clicks would be new features (system rules on stored data) |
+| M25 (audit, H8, sev 1): Several overlapping progress counters in review | Not changed | Several progress counters in review: merging them would redesign B-18; sev 1 |
+| M27 (audit, H1, sev 1): Tab counts ignore the search | Not changed | Tab counts during a search: sev 1, left as is |
+| M32 (audit, H10, sev 2): Only help is "How the demo works"; no task help | Not changed | Task help per role would be new content and would help B participants directly on the study tasks |
+| M35 (audit, H4, sev 2): Notification panels differ by role; "published" in a notification | Not changed | Notification panels differ by role because the roles have different features; the "published" wording is stored notification text (system file) |
+| M40 (audit, H4, sev 1): Practise at home German only partly translated | Not changed | Practise at home German: the activity texts are content; translating the interface into German would be a new feature |
+| M43 (audit, H5, sev 2): Text correction can add content and raise the mark | Not changed | A text correction re-grades the answer: system rule (grading) |
+| M55 (audit, H1, sev 1): Difficulty balance says target met with 1 question | Not changed | Difficulty balance message: rule in the balancer |
+| M58 (audit, H2, sev 1): German help questions; parent notes inside Help requests | Not changed | German help questions and parent notes in Help requests: content and information architecture shared with A |
+| M59 (audit, H8, sev 1): Left column jumps while working | Not changed | Rail jumps as checklist items change: sev 1, left as is |
+| M62 (audit, H4, sev 2): Mixed maths vocabulary (denominator / bottom number, practise/practice) | Not changed | Maths vocabulary (denominator / bottom number, practise / practice) is in content texts |
+| M63 (audit, H2, sev 2): Generated feedback reads like the wrong advice | Not changed | Generated feedback wording comes from the grader (content, stored data) |
+| M64 (audit, H6, sev 2): Parent sees comments without the child's answers | Not changed | Showing the child's answers to parents would change what parents can see (visibility rule) |
+| M66 (audit, H4, sev 1): Encouragement contradicts the child's ratings | Not changed | Encouragement text is computed content |
+| M72 (audit, H5, sev 1): Unchanged corrected result can be re-shared | Not changed | Re-sharing an unchanged corrected result: rule |
+| M73 (audit, H8, sev 1): Version M label | Not changed | "Version M" is the study label (required) |
+| M74 (audit, H7, sev 1): Students columns not sortable | Not changed | Sortable Students columns would be a new feature |
+| M08 (audit, H4, sev 3): Confirming a red flag in the review vs confirming a flag case: same words, different visibility | Wording changed only | The behaviour behind it is a system rule or content and stays identical to A |
+| M33 (audit, H2, sev 3): Clinical support wording on the child's screens | Wording changed only | The behaviour behind it is a system rule or content and stays identical to A |
+| M34 (audit, H1, sev 2): Student/parent bell does not reflect events; parent "all caught up" with unread feedback | Wording changed only | The behaviour behind it is a system rule or content and stays identical to A |
+| M44 (audit, H8, sev 1): Mark panel: "context only", repeated "AI draft", "verify again" | Wording changed only | The behaviour behind it is a system rule or content and stays identical to A |
+| M45 (audit, H9, sev 2): Wrong explanation after a typo fix | Wording changed only | The behaviour behind it is a system rule or content and stays identical to A |
+| M48 (audit, H1, sev 2): Changing a mark silently resets a gap decision | Wording changed only | The behaviour behind it is a system rule or content and stays identical to A |
