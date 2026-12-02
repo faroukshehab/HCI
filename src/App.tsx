@@ -1852,8 +1852,8 @@ function StudentHome({ data, onOpen, onOpenResult, onMarkSeen, onSendWork }: { d
         <dl className="doing-grid">
           <div><dt>Latest grade</dt><dd><strong>{getSubmissionProgress(data, latest)}%</strong><small>{shortTitle(getAssessment(data, latest.assessmentId).title)} · average {average}%</small></dd></div>
           <div><dt>Something to work on</dt><dd>{withSummary?.resultHighlights?.weakness ?? (practise[0] ?? "Nothing right now. Great!")}{!withSummary && practise.length > 1 ? `, ${practise.slice(1).join(", ")}` : ""}</dd></div>
-          {withSummary && <div><dt>A mistake to watch</dt><dd>{withSummary.resultHighlights!.recurringError}</dd></div>}
-          {withSummary && <div><dt>Extra help</dt><dd>{withSummary.resultHighlights!.support}</dd></div>}
+          {withSummary && <div><dt>Watch out for</dt><dd>{withSummary.resultHighlights!.recurringError}</dd></div>}
+          {withSummary && <div><dt>Your teacher will help with</dt><dd>{withSummary.resultHighlights!.support}</dd></div>}
         </dl>
         <div className="doing-actions"><Button className="secondary-button btn-sm" onClick={() => onOpenResult((withSummary ?? latest).id)}>See my result</Button><Button className="text-button" onClick={() => onOpen("Get help")}>Practise with hints</Button></div>
       </section>;
@@ -2015,7 +2015,7 @@ function ResultHighlights({ submission, onPractise }: { submission: SubmissionRe
   return <>
     <section className="card demo-section" aria-labelledby="hl-weakness"><h2 id="hl-weakness" className="section-title">Something to work on: {h.weakness}</h2><p>{h.weakness} is the part where you can grow the most right now. That’s okay: everyone has something to practise!</p></section>
     <section className="card demo-section" aria-labelledby="hl-error"><h2 id="hl-error" className="section-title">Watch out for: {h.recurringError}</h2><p>Sometimes you picked the wrong fraction as the bigger one. A tip: if the bottom numbers are different, draw both fractions first. More pieces means each piece is smaller, so 1/4 is smaller than 1/2.</p></section>
-    <section className="card demo-section" aria-labelledby="hl-support"><h2 id="hl-support" className="section-title">Extra help for you</h2><p><strong>{h.support}.</strong> Your teacher will help you practise a little more. You can start now with hints and examples.</p><Button className="primary-button" onClick={onPractise}><Icon name="sparkles"/> Practise fractions</Button></section>
+    <section className="card demo-section" aria-labelledby="hl-support"><h2 id="hl-support" className="section-title">Help from your teacher</h2><p><strong>{h.support}.</strong> Your teacher will help you practise a little more. You can start now with hints and examples.</p><Button className="primary-button" onClick={onPractise}><Icon name="sparkles"/> Practise fractions</Button></section>
   </>;
 }
 

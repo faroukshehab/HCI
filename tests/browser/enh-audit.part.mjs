@@ -30,7 +30,7 @@ if (FEATURES.includes("audit")) {
   // Student Home overview and help from a result question
   await js(`await role('Student');`);
   const home = await js(`return document.querySelector('.doing-card')?.innerText.replace(/\\n/g, ' ') ?? ''`);
-  check(`Student Home shows grade, something to work on, a mistake to watch and extra help, in child-friendly words`, /Latest grade/.test(home) && /Something to work on Fractions/.test(home) && /A mistake to watch Incorrect comparison of fractions/.test(home) && /Extra help Requires additional support in fractions/.test(home), home);
+  check(`Student Home shows grade, something to work on, a mistake to watch and extra help, in child-friendly words`, /Latest grade/.test(home) && /Something to work on Fractions/.test(home) && /Watch out for Incorrect comparison of fractions/.test(home) && /Your teacher will help with Requires additional support in fractions/.test(home), home);
   await js(`btn('.doing-card button', 'See my result').click(); await wait(250);`);
   check(`"See my result" opens the 72% result`, await js(`return location.hash === '#/student/results/demo-result-fractions'`));
   await js(`openAll(); await wait(80); btn('.result-question-body button', 'Get help with this question').click(); await wait(300);`);
