@@ -272,6 +272,12 @@ function HelpInboxItem({ request, student, question, work, before, onReply }: { 
 /** Fix M30 (H4): "1 mark", "2 marks". */
 function plural(count: number, word: string) { return `${count} ${word}${count === 1 ? "" : "s"}`; }
 
+/** Fix M36 (H6): a result is named like its work in My work: the saved assessment's title when there is one. */
+function workTitle(data: AssessmentAppData, submission: SubmissionRecord | undefined) {
+  const template = submission?.templateId ? data.templates.find((item) => item.id === submission.templateId) : undefined;
+  return template?.title;
+}
+
 function dateLabel(value: string) {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("en", { month: "short", day: "numeric" });
@@ -671,7 +677,7 @@ function FlagCase({ data, studentId, handlers }: { data: AssessmentAppData; stud
       </section>
       <section className="card" aria-labelledby="results-title">
         <h2 id="results-title" className="section-title">Results over time</h2>
-        {support.results.length ? <ul className="list compact-list">{support.results.map((result) => <li className="parent-result-row" key={result.id}><span className="row-main"><strong>{shortTitle(getAssessment(data, result.assessmentId).title)}</strong><small>Sent {dateLabel(result.at)}{result.language === "de" ? " · German" : ""}</small></span><span className="meter wide" aria-hidden="true"><span style={{ width: `${Math.max(2, result.percent)}%` }}/></span><strong className="parent-score">{result.percent}%</strong><Button className="text-button" onClick={() => handlers.onReviewAnswer(result.id)}>Open</Button></li>)}</ul> : <p className="muted">No shared results yet.</p>}
+        {support.results.length ? <ul className="list compact-list">{support.results.map((result) => <li className="parent-result-row" key={result.id}><span className="row-main"><strong>{workTitle(data, data.submissions.find((item) => item.id === result.id)) ?? shortTitle(getAssessment(data, result.assessmentId).title)}</strong><small>Sent {dateLabel(result.at)}{result.language === "de" ? " · German" : ""}</small></span><span className="meter wide" aria-hidden="true"><span style={{ width: `${Math.max(2, result.percent)}%` }}/></span><strong className="parent-score">{result.percent}%</strong><Button className="text-button" onClick={() => handlers.onReviewAnswer(result.id)}>Open</Button></li>)}</ul> : <p className="muted">No shared results yet.</p>}
         {support.waiting.length > 0 && <p className="muted small">{support.waiting.length} result{support.waiting.length === 1 ? "" : "s"} waiting for your review (not counted).</p>}
       </section>
     </div>
@@ -931,7 +937,7 @@ function TeacherStudentProfile({ data, studentId, onReview, onBack, onOpenCase, 
       <div className="card-head-inline"><h2 id={`profile-${group.subject}`} className="section-title">{group.subject}</h2><span className="muted small">{group.points.length} shared result{group.points.length === 1 ? "" : "s"}</span></div>
       {group.points.length > 1 && <ScoreLine points={group.points}/>}
       <ul className="topic-status-list">{(Object.keys(teacherTopicWords) as ParentTopicStatus[]).filter((status) => group.topics.some((topic) => topic.status === status)).map((status) => <li key={status}><span className={`pill ${teacherTopicWords[status].tone}`}>{teacherTopicWords[status].label}</span><span className="row-main"><strong>{group.topics.filter((topic) => topic.status === status).map((topic) => `${topic.label} (${topic.latestPercent}%)`).join(", ")}</strong></span></li>)}</ul>
-      <ul className="list">{group.results.map((result) => <li className="parent-result-row" key={result.id}><span className="row-main"><strong>{shortTitle(getAssessment(data, result.assessmentId).title)}</strong><small>Shared {dateLabel(result.at)}{result.corrected ? " · corrected" : ""}</small></span><span className="meter wide" aria-hidden="true"><span style={{ width: `${result.percent}%` }}/></span><strong className="parent-score">{result.percent}%</strong><Button className="text-button" onClick={() => onReview(result.id)}>Open</Button></li>)}</ul>
+      <ul className="list">{group.results.map((result) => <li className="parent-result-row" key={result.id}><span className="row-main"><strong>{workTitle(data, data.submissions.find((item) => item.id === result.id)) ?? shortTitle(getAssessment(data, result.assessmentId).title)}</strong><small>Shared {dateLabel(result.at)}{result.corrected ? " · corrected" : ""}</small></span><span className="meter wide" aria-hidden="true"><span style={{ width: `${result.percent}%` }}/></span><strong className="parent-score">{result.percent}%</strong><Button className="text-button" onClick={() => onReview(result.id)}>Open</Button></li>)}</ul>
     </section>)}
     {pendingTopics.length > 0 && <p className="pattern-note"><Icon name="clock" size={16}/><span><strong>Waiting for your decision:</strong> {pendingTopics.map((topic) => getTopicLabel(data, topic)).join(", ")} (from unshared work).</span></p>}
     <details className="more card"><summary>Confidence vs. answer{patterns.length ? ` · ${patterns.length} repeated pattern${patterns.length === 1 ? "" : "s"}` : ""}</summary><div className="more-body">
@@ -2034,7 +2040,7 @@ function StudentProgress({ data, openId, onOpen, onPractise }: { data: Assessmen
       felt.toLookAgain ? `Your teacher’s comments show the next step for ${felt.toLookAgain === 1 ? "1 question" : `${felt.toLookAgain} questions`}.` : "",
     ].filter(Boolean);
     return <div className="page page-narrow">
-      <PageHead title={assessment.title} sub={`Shared ${dateLabel(open.publishedAt ?? open.uploadedAt)}${open.revisions?.length ? " · updated by your teacher" : ""}`}><Button className="secondary-button" onClick={() => onOpen(null)}>Back to my results</Button></PageHead>
+      <PageHead title={workTitle(data, open) ?? assessment.title} sub={`${workTitle(data, open) ? `${assessment.title} · ` : ""}Shared ${dateLabel(open.publishedAt ?? open.uploadedAt)}${open.revisions?.length ? " · updated by your teacher" : ""}`}><Button className="secondary-button" onClick={() => onOpen(null)}>Back to my results</Button></PageHead>
       <section className="card result-summary" aria-label="Your grade"><ScoreRing score={percent} size="large"/><div><strong>Your grade: {percent}%</strong><span>{getSubmissionScore(data,open)} / {getSubmissionMaxScore(data,open)} marks · Checked by your teacher</span></div></section>
       {open.demo && <p className="demo-note" role="note"><span className="demo-badge">Demo example</span> This result comes with the demo so you can see what a result looks like. It wasn’t made from a paper you uploaded.</p>}
       {open.resultHighlights && <ResultHighlights submission={open} onPractise={() => onPractise(open.assessmentId, open.flags.find((flag) => flag.decision === "confirmed")?.topicKey ?? open.learningGaps[0] ?? "")}/>}
@@ -2057,7 +2063,7 @@ function StudentProgress({ data, openId, onOpen, onPractise }: { data: Assessmen
     <PageHead title="My results" sub="Only results your teacher has checked and shared."/>
     {results.length===0 ? <section className="card empty"><strong>Your first result is on its way</strong><p>When your teacher shares your marks, they appear here.</p></section> : <>
       {chartRows.length > 1 && <section className="card"><h2 className="section-title">How you’re doing</h2><div className="growth-bars" role="img" aria-label={chartRows.map((row) => `${dateLabel(row.publishedAt ?? row.uploadedAt)}: ${getSubmissionProgress(data,row)}%`).join(", ")}>{chartRows.map((row,index)=>{const score=getSubmissionProgress(data,row);return <div className="growth-col" key={row.id} aria-hidden="true"><div className="growth-track"><span className={index===chartRows.length-1?"latest":""} style={{height:`${Math.max(4,score)}%`}}><em>{score}%</em></span></div><small>{getAssessment(data,row.assessmentId).subject}<br/>{dateLabel(row.publishedAt ?? row.uploadedAt)}</small></div>;})}</div></section>}
-      <ul className="work-list">{results.map((submission)=>{const assessment=getAssessment(data,submission.assessmentId);const unseen=!(submission.seenBy?.student ?? submission.notificationSeen);return <li key={submission.id}><Button className="work-card result-link" onClick={()=>onOpen(submission.id)}><ScoreRing score={getSubmissionProgress(data,submission)}/><span className="row-main"><strong>{assessment.title}</strong><small>Shared {dateLabel(submission.publishedAt ?? submission.uploadedAt)}{submission.revisions?.length ? " · updated" : ""}</small></span>{unseen && <span className="pill brand">New</span>}<Icon name="chevron" size={20}/></Button></li>;})}</ul>
+      <ul className="work-list">{results.map((submission)=>{const assessment=getAssessment(data,submission.assessmentId);const unseen=!(submission.seenBy?.student ?? submission.notificationSeen);return <li key={submission.id}><Button className="work-card result-link" onClick={()=>onOpen(submission.id)}><ScoreRing score={getSubmissionProgress(data,submission)}/><span className="row-main"><strong>{workTitle(data, submission) ?? assessment.title}</strong><small>{workTitle(data, submission) ? `${assessment.title} · ` : ""}Shared {dateLabel(submission.publishedAt ?? submission.uploadedAt)}{submission.revisions?.length ? " · updated" : ""}</small></span>{unseen && <span className="pill brand">New</span>}<Icon name="chevron" size={20}/></Button></li>;})}</ul>
     </>}
   </div>;
 }
@@ -2216,7 +2222,7 @@ function LatestResultPanel({ data, submission, unseenCount, onOpenFeedback, onPr
     <div className="latest-head">
       <div className="latest-title-block">
         <p className="latest-kicker"><Icon name={unseenCount ? "bell" : "check"} size={16}/>{unseenCount ? `Since your last visit · ${unseenCount} new` : "Latest result"}</p>
-        <h2 id="latest-title">{assessment.title}</h2>
+        <h2 id="latest-title">{workTitle(data, submission) ?? assessment.title}</h2>{workTitle(data, submission) && <span className="muted">{assessment.title}</span>}
         <span className="muted">Shared {dateLabel(submission.publishedAt ?? submission.uploadedAt)}{submission.revisions?.length ? " · corrected by the teacher" : ""}</span>
       </div>
       <div className="latest-score"><strong>{getSubmissionProgress(data, submission)}%</strong><span>{getSubmissionScore(data, submission)} of {getSubmissionMaxScore(data, submission)} marks</span></div>
@@ -2286,7 +2292,7 @@ function ParentResults({ data, onOpenFeedback }: { data: AssessmentAppData; onOp
         <h3 className="subsection-title">Topics</h3>
         <ul className="topic-status-list">{(Object.keys(parentStatusWords) as ParentTopicStatus[]).filter((status) => topics.some((topic) => topic.status === status)).map((status) => { const word = parentStatusWords[status]; return <li key={status}><span className={`pill ${word.tone}`}>{word.label}</span><span className="row-main"><strong>{topics.filter((topic) => topic.status === status).map((topic) => topic.label).join(", ")}</strong><small>{word.text(firstName)}</small></span></li>; })}</ul>
         <h3 className="subsection-title">Results</h3>
-        <ul className="list">{results.map((result) => <li className="parent-result-row" key={result.id}><span className="row-main"><strong>{shortTitle(getAssessment(data, result.assessmentId).title)}</strong><small>Shared {dateLabel(result.at)}{result.corrected ? " · corrected by the teacher" : ""}</small></span><span className="meter wide" aria-hidden="true"><span style={{ width: `${result.percent}%` }}/></span><strong className="parent-score">{result.percent}%</strong><Button className="text-button" onClick={() => onOpenFeedback(result.id)}>Feedback</Button></li>)}</ul>
+        <ul className="list">{results.map((result) => <li className="parent-result-row" key={result.id}><span className="row-main"><strong>{workTitle(data, data.submissions.find((item) => item.id === result.id)) ?? shortTitle(getAssessment(data, result.assessmentId).title)}</strong><small>Shared {dateLabel(result.at)}{result.corrected ? " · corrected by the teacher" : ""}</small></span><span className="meter wide" aria-hidden="true"><span style={{ width: `${result.percent}%` }}/></span><strong className="parent-score">{result.percent}%</strong><Button className="text-button" onClick={() => onOpenFeedback(result.id)}>Feedback</Button></li>)}</ul>
       </section>;
     })}
   </div>;
@@ -2316,7 +2322,7 @@ function ParentFeedback({ data, openId, onRead }: { data: AssessmentAppData; ope
       const fullMarks = questions.filter((question) => submission.answers.find((answer) => answer.questionId === question.id)?.teacherScore === question.maxScore).length;
       const practise = practiseTopics(submission);
       return <details className="result-question" key={submission.id} open={openId ? openId === submission.id : index === 0}>
-        <summary><span className="result-question-prompt">{assessment.title}<small className="summary-meta">{submission.language === "de" ? "German" : "English"} · Shared {dateLabel(submission.publishedAt ?? submission.uploadedAt)}{submission.revisions?.length ? " · corrected" : ""}{currentParentRead(submission) ? " · read" : ""}</small></span><span className="pill brand">{getSubmissionScore(data, submission)} / {getSubmissionMaxScore(data, submission)}</span></summary>
+        <summary><span className="result-question-prompt">{workTitle(data, submission) ? `${workTitle(data, submission)} · ${assessment.title}` : assessment.title}<small className="summary-meta">{submission.language === "de" ? "German" : "English"} · Shared {dateLabel(submission.publishedAt ?? submission.uploadedAt)}{submission.revisions?.length ? " · corrected" : ""}{currentParentRead(submission) ? " · read" : ""}</small></span><span className="pill brand">{getSubmissionScore(data, submission)} / {getSubmissionMaxScore(data, submission)}</span></summary>
         <div className="in-short"><span><Icon name="check" size={16}/> Full marks on {fullMarks} of {questions.length} question{questions.length === 1 ? "" : "s"}</span>{practise.length > 0 && <span><Icon name="sparkles" size={16}/> To practise: {practise.map((topic) => getTopicLabel(data, topic)).join(", ")}</span>}</div>
         {submission.overallFeedback?.trim() && <p className="teacher-message-line"><strong>Message from Ms. Raghda:</strong> <span lang={submission.language}>{submission.overallFeedback}</span></p>}
         <ol className="parent-feedback-list">{questions.map((question) => { const answer = submission.answers.find((item) => item.questionId === question.id); return <li key={question.id}><div className="parent-feedback-q"><strong>{question.prompt}</strong><span className="muted small">{answer?.teacherScore} / {question.maxScore}</span></div><p>{answer?.teacherFeedback || "No written comment was shared for this answer."}</p></li>; })}</ol>
