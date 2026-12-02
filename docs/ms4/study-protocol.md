@@ -1,0 +1,104 @@
+# Study protocol
+
+## Design
+- Within-subjects (paired). IV: interface design (A = Version K, B = Version M).
+  DV: SUS score (0–100) per participant per version.
+- H0: mean SUS(A) = mean SUS(B). H1: mean SUS(A) ≠ mean SUS(B). Two-tailed paired t-test,
+  α = 0.05, in Jamovi; Shapiro-Wilk on the differences; Wilcoxon signed-rank if normality fails.
+- Secondary, descriptive only: task completion and time per task.
+- Participants: 10 simulated AI-agent participants (TA approval to be documented), counterbalanced.
+- Controls: identical data/content/features/rules (Phase 3 parity checks), same tasks, same
+  machine, fresh browser context per version, both versions on the same day, neutral labels.
+
+## Order (counterbalancing)
+
+| Participant | Persona | First | Second |
+|---|---|---|---|
+| P01 | Mona    | K (A) | M (B) |
+| P02 | Ahmed   | M (B) | K (A) |
+| P03 | Sara    | K | M |
+| P04 | Youssef | M | K |
+| P05 | Nour    | K | M |
+| P06 | Karim   | M | K |
+| P07 | Heba    | K | M |
+| P08 | Omar    | M | K |
+| P09 | Layla   | K | M |
+| P10 | Tamer   | M | K |
+
+P00 = pilot (not counted).
+
+## Personas (each agent plays all three roles in the tasks)
+- P01 Mona, 42, Grade 3 teacher, uses the school LMS weekly, moderate tech comfort.
+- P02 Ahmed, 38, father of a Grade 4 pupil, uses his phone for everything, low patience for forms.
+- P03 Sara, 24, student teacher, very tech-comfortable, works fast and skims.
+- P04 Youssef, 55, school coordinator, low tech comfort, reads everything carefully.
+- P05 Nour, 31, mother of two, works full time, wants answers quickly.
+- P06 Karim, 46, maths teacher, experienced with grading, sceptical of AI grading.
+- P07 Heba, 29, special-needs assistant, careful about wording for children.
+- P08 Omar, 35, IT-literate parent, notices inconsistencies.
+- P09 Layla, 50, grandmother who helps with homework, first time using such a system.
+- P10 Tamer, 27, private tutor, uses many edtech tools, compares to them.
+
+## Tasks (same wording for both versions; goal-based, no button names)
+Start: open the version's URL in a fresh browser context.
+Switch roles with the role control in the sidebar when a task says so.
+
+**T1 (student):** Switch to the student Omar Hassan. Send your work for "Science: Plants & Life Cycles". Use the sample exam file the
+app offers, choose English, and say how sure you felt for each question (any answer). Make sure
+it is actually sent.
+
+**T2 (teacher):** Switch to the teacher. Open the submissions waiting for review and open
+Lina Adel's work for "Fractions in Everyday Life". Do NOT review any other student.
+- Check the scanned text of every question and fix the typing mistake in Question 2
+  ("biggcr" should be "bigger").
+- Check the mark of every question (change nothing).
+- Replace the feedback of Question 2 with:
+  "Correct answer. Next time, explain how you compared the two fractions."
+- Confirm the learning gap. Dismiss the red flag (you decide no follow-up is needed).
+- Make the results visible to Lina.
+
+**T3 (student):** Switch to the student. Open your newest result for "Fractions in Everyday Life"
+and read your teacher's feedback. Then ask your teacher for help with Question 6
+(Mia and Ben's cake). What you tried: "I added 1 and 2 and got 3."
+Your question: "Is it 3/10 or 3/5?"
+You may use any hints first. Make sure your question is sent.
+
+**T4 (parent):** Switch to the parent. Find (a) Omar's latest score, (b) the topics he should
+practise at home, (c) the teacher's message. Then mark the teacher's feedback as read.
+Write (a)–(c) in your log.
+
+## Agent rules
+- Use only the web interface. No access to code, repo, docs, dev tools, localStorage, or URLs
+  other than the start URL and links inside the app.
+- Not told which version is "new" or "improved"; never shown other agents' logs.
+- Stay in the persona and act as a real first-time user: read the screen, don't guess hidden routes.
+- Limit: 10 minutes per task; if stuck, record "gave up" and move on.
+- Log per task: start/end time, completed / partly / gave up, steps taken, any confusion, and a
+  screenshot at the end of each task.
+- After each version, fill in the Google Form honestly from the persona's experience of THAT
+  version only, then close the context. The second version gets a new fresh context and the same
+  tasks.
+- Both versions on the same day.
+
+## Pilot (P00, not counted)
+One agent runs both versions in K→M order. Check: every task is completable in both; T2 lands on
+Lina (not the top "Omar Hassan · Plants" upload); T4 answers match the seeded data; form
+submission works; timing fits. Fix task wording only, never the apps, and record any change here.
+
+## Changes after the task checks (before the pilot)
+- Start: fresh contexts open as the teacher in both versions, so T1 now begins with "Switch to the student Omar Hassan".
+- T2: no mark changes. Raising Question 2 to 3/4 removes Lina's learning gap and red flag (gaps follow the current marks), so the gap and flag decisions would disappear. With the edit set above, the gap ("Comparing fractions") and the flag are still there to decide in both versions.
+- T3: Question 6 instead of Question 2. "Get help with this question" on Question 2 opens the other Fractions assignment, where Question 2 already has an answered teacher request, so a new question can't be sent there (same in both versions; see the changelog limitations).
+- Checked on fresh data in both versions: the full T1–T4 path leaves identical stored data (timestamps and generated IDs masked, same clock for the T1 upload).
+
+## Expected answers (T4, both versions)
+- (a) 72% (18 of 25 marks), Math: Fractions in Everyday Life, shared Nov 10.
+- (b) Comparing fractions, Adding fractions (the topics for that result). Practise at home also lists Plant vocabulary and Weather observations from older results.
+- (c) "Well done on fractions of a whole and of a group, Omar! Next, let’s practise comparing fractions together. I’ll help you. Practice comparing fractions with different denominators."
+
+## Analysis
+Score each response: odd items (score − 1), even items (5 − score), sum × 2.5.
+Export CSV: Participant, Order, SUS_A, SUS_B, Diff (B − A). Run the paired t-test in Jamovi.
+
+## Form link
+(filled in at Step 4)
