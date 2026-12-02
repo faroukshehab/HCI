@@ -161,6 +161,17 @@ type Crumb = { label: string; onClick?: () => void };
 function Topbar({ role, crumbs, notifications, notificationsOpen, onNotificationsToggle, onSelectNotification, onMarkAllRead, onMarkRead }: { role: string; crumbs: Crumb[]; notifications: TopbarNotification[]; notificationsOpen: boolean; onNotificationsToggle: () => void; onSelectNotification: (item: TopbarNotification) => void; onMarkAllRead?: () => void; onMarkRead?: (item: TopbarNotification) => void }) {
   // Students keep read notifications in the list (marked as read); the badge counts only unread ones.
   const unread = notifications.filter((item) => !item.read).length;
+  // Fix M10 (H3): the panel closes with Escape or a click anywhere outside it, like other popovers.
+  const toggleRef = useRef(onNotificationsToggle);
+  toggleRef.current = onNotificationsToggle;
+  useEffect(() => {
+    if (!notificationsOpen) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") toggleRef.current(); };
+    const onDown = (event: MouseEvent) => { if (!(event.target as HTMLElement).closest(".notification-wrap")) toggleRef.current(); };
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onDown);
+    return () => { window.removeEventListener("keydown", onKey); document.removeEventListener("mousedown", onDown); };
+  }, [notificationsOpen]);
   const user = role === "Teacher" ? { initials: "RA", name: "Ms. Raghda" } : role === "Student" ? { initials: "OH", name: "Omar" } : { initials: "NA", name: "Nadia" };
   return <header className="topbar">
     <nav className="crumbs" aria-label="Breadcrumb"><ol>{crumbs.map((crumb, index) => <li key={index}>{crumb.onClick && index < crumbs.length - 1 ? <button type="button" onClick={crumb.onClick}>{crumb.label}</button> : <span aria-current={index === crumbs.length - 1 ? "page" : undefined}>{crumb.label}</span>}</li>)}</ol></nav>
