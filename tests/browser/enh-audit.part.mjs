@@ -5,6 +5,7 @@ if (FEATURES.includes("audit")) {
   // R2: teacher uploads a student's work (validation, multiple pages, status)
   await js(`await go('Review submissions'); btn('.page-head-actions button', 'Upload student work').click(); await wait(150);`);
   check(`R2: "Upload student work" opens a dialog with student, assessment, language and file choice`, await js(`const d = document.querySelector('.teacher-upload'); return !!d && !!field('Student', d) && !!field('Assessment', d) && !!document.getElementById('teacher-exam-file').multiple`));
+  await js(`const sel = field('Student', document.querySelector('.teacher-upload')); sel.value = [...sel.options].find(o => !o.disabled).value; sel.dispatchEvent(new Event('change', { bubbles: true })); await wait(80);`);
   await setFiles('#teacher-exam-file', [FILES + 'homework.txt']); await js(`await wait(80)`);
   check(`R2: a wrong file type is refused with an understandable message`, await js(`return /can’t be sent/.test(document.querySelector('.teacher-upload .file-error')?.innerText ?? '')`));
   await setFiles('#teacher-exam-file', [FILES + 'plants-scan.png', FILES + 'plants-scan.png']); await js(`await wait(80)`);

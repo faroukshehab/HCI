@@ -403,8 +403,9 @@ function TeacherHome({ data, onReview, onOpen }: { data: AssessmentAppData; onRe
  *  The file isn't read: as for student uploads, the simulated scan uses a sample answer. */
 function TeacherUploadDialog({ data, onUpload, onClose }: { data: AssessmentAppData; onUpload: (fileName: string, language: Language, assignmentId: string) => void; onClose: () => void }) {
   const open = data.assignments.filter((assignment) => !getAssignmentSubmission(data, assignment));
-  const studentIds = [...new Set(open.map((assignment) => assignment.studentId))];
-  const [studentId, setStudentId] = useState(studentIds[0] ?? "");
+  // Fix M13/M14 (H5, H1): students in A–Z order, none chosen in advance; a second copy of work already waiting is pointed out.
+  const studentIds = [...new Set(open.map((assignment) => assignment.studentId))].sort((x, y) => getStudent(data, x).name.localeCompare(getStudent(data, y).name));
+  const [studentId, setStudentId] = useState("");
   const forStudent = open.filter((assignment) => assignment.studentId === studentId);
   const [assignmentId, setAssignmentId] = useState(forStudent[0]?.id ?? "");
   const [language, setLanguage] = useState<Language>("en");
@@ -412,6 +413,8 @@ function TeacherUploadDialog({ data, onUpload, onClose }: { data: AssessmentAppD
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const fired = useRef(false);
+  const chosen = open.find((assignment) => assignment.id === assignmentId);
+  const waiting = chosen ? data.submissions.find((item) => item.studentId === studentId && item.assessmentId === chosen.assessmentId && item.status !== "published") : undefined;
   const chooseStudent = (id: string) => { setStudentId(id); setAssignmentId(open.find((assignment) => assignment.studentId === id)?.id ?? ""); };
   const pick = (event: React.ChangeEvent<HTMLInputElement>) => { const list = [...(event.target.files ?? [])]; event.target.value = ""; if (!list.length) return; const problem = validateExamFiles(list); if (problem) { setFiles([]); setError(problem); return; } setError(""); setFiles(list.map((file) => ({ name: file.name, size: file.size }))); };
   const send = () => {
@@ -427,8 +430,10 @@ function TeacherUploadDialog({ data, onUpload, onClose }: { data: AssessmentAppD
     <section className="confirm-dialog teacher-upload" role="dialog" aria-modal="true" aria-labelledby="teacher-upload-title">
       <h2 id="teacher-upload-title">Upload a student’s work</h2>
       {open.length === 0 ? <p className="muted">Every assignment already has work. Assign an assessment first.</p> : <>
-        <div className="field-row"><label className="field">Student<select value={studentId} onChange={(event) => chooseStudent(event.target.value)}>{studentIds.map((id) => <option key={id} value={id}>{getStudent(data, id).name}</option>)}</select></label>
+        <div className="field-row"><label className="field">Student<select value={studentId} onChange={(event) => chooseStudent(event.target.value)}><option value="" disabled>Choose a student</option>{studentIds.map((id) => <option key={id} value={id}>{getStudent(data, id).name}</option>)}</select></label>
           <label className="field">Assessment<select value={assignmentId} onChange={(event) => setAssignmentId(event.target.value)}>{forStudent.map((assignment) => { const template = assignment.templateId ? data.templates.find((item) => item.id === assignment.templateId) : undefined; return <option key={assignment.id} value={assignment.id}>{getAssessment(data, assignment.assessmentId).title}{template ? ` · ${template.title}` : ""}</option>; })}</select></label></div>
+        <p className="muted small">Only students with an assessment they haven’t sent yet are listed.</p>
+        {waiting && <p className="confirm-warning" role="status"><Icon name="alert" size={16}/><span>{getStudent(data, studentId).name.split(" ")[0]} already has {getAssessment(data, waiting.assessmentId).title} work waiting for review (sent {dateLabel(waiting.uploadedAt)}). Uploading adds a second one.</span></p>}
         <label className="field">Language of the answers<select value={language} onChange={(event) => setLanguage(event.target.value as Language)}><option value="en">English</option><option value="de">German (Deutsch)</option></select></label>
         <label className={`upload-dropzone ${files.length ? "has-file" : ""}`} htmlFor="teacher-exam-file"><Icon name={files.length ? "check" : "upload"} size={24}/><strong>{files.length ? filesLabel(files) : "Choose scans or photos"}</strong><span>{files.length ? `${files.length} file${files.length === 1 ? "" : "s"} · ${fileSizeLabel(files.reduce((sum, file) => sum + file.size, 0))}` : `PDF, JPG or PNG · up to 20 MB each · up to ${MAX_FILES} pages`}</span><input id="teacher-exam-file" type="file" multiple accept={ACCEPTED_FILE_TYPES.join(",")} onChange={pick}/></label>
         {error && <p className="file-error" role="alert"><Icon name="alert" size={16}/>{error}</p>}
