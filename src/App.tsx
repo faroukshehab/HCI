@@ -1335,7 +1335,7 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
       <p>{audience} won’t see this result while you correct it. They are told when you share it again. “Cancel correction” puts back exactly what they saw.</p>
       <label className="field" htmlFor="reopen-reason">What needs correcting? (optional)<textarea id="reopen-reason" className="dialog-textarea" value={reopenReason} onChange={(event) => setReopenReason(event.target.value)} placeholder="Question 2 deserves a higher mark"/></label>
     </ConfirmDialog>}
-    {dialog === "cancel" && <ConfirmDialog title="Cancel this correction?" confirmLabel="Put back the shared version" onCancel={() => setDialog(null)} onConfirm={() => { setDialog(null); onCancelReopen(submission.id); }}>
+    {dialog === "cancel" && <ConfirmDialog title="Cancel this correction?" cancelLabel="Keep correcting" confirmLabel="Put back the shared version" onCancel={() => setDialog(null)} onConfirm={() => { setDialog(null); onCancelReopen(submission.id); }}>
       <p>Your changes since reopening are discarded, and {audience} will see the result exactly as it was shared on {submission.reopened?.previous.publishedAt ? new Date(submission.reopened.previous.publishedAt).toLocaleDateString() : "the earlier date"}.</p>
     </ConfirmDialog>}
   </div>;
@@ -1381,7 +1381,7 @@ function SendToStudent({ data, studentId, topics, defaultTopic, defaultKind = "f
 }
 
 /** Small modal used for every irreversible or visible-to-others action. */
-function ConfirmDialog({ title, confirmLabel, onConfirm, onCancel, children }: { title: string; confirmLabel: string; onConfirm: () => void; onCancel: () => void; children: React.ReactNode }) {
+function ConfirmDialog({ title, confirmLabel, onConfirm, onCancel, children, cancelLabel = "Cancel" }: { title: string; confirmLabel: string; onConfirm: () => void; onCancel: () => void; children: React.ReactNode; cancelLabel?: string }) {
   const confirmRef = useRef<HTMLButtonElement | null>(null);
   // A double-click (or a second Enter) must not confirm twice.
   const [busy, setBusy] = useState(false);
@@ -1414,7 +1414,7 @@ function ConfirmDialog({ title, confirmLabel, onConfirm, onCancel, children }: {
     <section className="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
       <h2 id="confirm-title">{title}</h2>
       <div className="confirm-body">{children}</div>
-      <div className="dialog-actions"><button type="button" className="secondary-button" onClick={onCancel}>Cancel</button><button type="button" ref={confirmRef} className="primary-button" disabled={busy} aria-busy={busy} onClick={confirmOnce}>{busy ? "Working…" : confirmLabel}</button></div>
+      <div className="dialog-actions"><button type="button" className="secondary-button" onClick={onCancel}>{cancelLabel}</button><button type="button" ref={confirmRef} className="primary-button" disabled={busy} aria-busy={busy} onClick={confirmOnce}>{busy ? "Working…" : confirmLabel}</button></div>
     </section>
   </div>;
 }
