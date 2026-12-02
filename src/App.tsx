@@ -1411,7 +1411,7 @@ function SendToStudent({ data, studentId, topics, defaultTopic, defaultKind = "f
     <label className="field">Message to {firstName}<textarea value={message} onChange={(event) => { setMessage(event.target.value); setEdited(true); setError(""); }} placeholder={`Great effort, ${firstName}! …`}/></label>
     {error && <p className="field-error" role="alert">{error}</p>}
     <div className="dialog-actions"><span className="muted small">{firstName} sees this in their notifications. Keep it short and kind.</span><Button className="primary-button" disabled={busy} onClick={send}>{busy ? "Sending…" : `Send to ${firstName}`}</Button></div>
-    {sent.length > 0 && <ul className="sent-list" aria-label="Recently sent">{sent.map((item) => <li key={item.id}><span>{NOTIFICATION_WORDS[item.kind]} · {dateLabel(item.createdAt)}</span><span className="muted small">“{item.message.slice(0, 60)}{item.message.length > 60 ? "…" : ""}”</span><span className={`pill ${item.readAt ? "ok" : ""}`}>{item.readAt ? "Read" : "Not read yet"}</span></li>)}</ul>}
+    {sent.length > 0 && <ul className="sent-list" aria-label="Recently sent">{sent.map((item) => <li key={item.id}><span>You sent: {(sendKindWords as Partial<Record<string, string>>)[item.kind] ?? NOTIFICATION_WORDS[item.kind]} · {dateLabel(item.createdAt)}</span><span className="muted small">“{item.message.slice(0, 60)}{item.message.length > 60 ? "…" : ""}”</span><span className={`pill ${item.readAt ? "ok" : ""}`}>{item.readAt ? "Read" : "Not read yet"}</span></li>)}</ul>}
   </div>;
 }
 
