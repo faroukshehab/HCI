@@ -2390,6 +2390,8 @@ export default function App() {
   const [notice, setNotice] = useState<{ text: string; kind: "ok" | "error" | "info" } | null>(null);
   const [showHelp, setShowHelp] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null);
+  // Fix M50 (H1): every new page, record or role starts at the top, so its heading and tabs are visible.
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [role, active, detailId, reviewing]);
   const [searchTerm, setSearchTerm] = useState("");
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const uploadTimer = useRef<number | undefined>(undefined);
