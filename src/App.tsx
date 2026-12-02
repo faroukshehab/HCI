@@ -1654,7 +1654,7 @@ function TeacherAssessments({ data, practice, tabRoute, onTabRoute, onSaveTempla
   const [questionIds, setQuestionIds] = useState<string[]>([]);
   // Fix M28 (H5, H3): leaving with a half-built, unsaved assessment asks first (same guard as unsent messages).
   const savedCopy = data.templates.find((item) => item.id === draftId);
-  useUnsentDraft("a new assessment that is not saved yet", tab === "new" && (title.trim() !== "" || questionIds.length > 0) && (!savedCopy || savedCopy.title !== title.trim() || savedCopy.questionIds.join() !== questionIds.join()));
+  useUnsentDraft("a new assessment that is not saved yet", tab === "new" && ((title.trim() !== "" && title.trim() !== (practice?.title ?? "").trim()) || questionIds.length > 0) && (!savedCopy || savedCopy.title !== title.trim() || savedCopy.questionIds.join() !== questionIds.join()));
   const [overrides, setOverrides] = useState<Record<string, DifficultyLevel>>({});
   const [preset, setPreset] = useState<BalancePreset | "custom">("balanced");
   const [custom, setCustom] = useState<DifficultyTarget>({ easy: 2, medium: 2, difficult: 2 });
