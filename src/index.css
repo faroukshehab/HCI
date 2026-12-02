@@ -1408,3 +1408,6 @@ html:has(.step-bar) { scroll-padding-bottom: 104px; }
 .recommendation-list > li { flex-wrap: wrap; }
 .recommendation-list .row-main { flex: 1 1 280px; }
 .decision-state { display: flex; gap: 8px; align-items: center; margin: 10px 0 0; color: var(--ok); font-weight: 600; }
+/* Fix M47 (H1): the chosen gap or flag decision is filled and ticked, not only outlined. */
+.decision-actions .secondary-button.selected { background: var(--brand); border-color: var(--brand); color: #fff; }
+.decision-actions .secondary-button.selected::before { content: "✓"; margin-right: 6px; }
