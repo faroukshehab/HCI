@@ -2107,7 +2107,8 @@ function AskForHelp({ data, focusId, start, onCreateHelp, onRateHelp }: { data: 
             {request&&<div className={`teacher-note ${request.status==="open"?"is-sent":"is-answered"}`}>{request.status==="open"?<><p className="sent-line"><Icon name="check" size={18}/><strong>Your question was sent to your teacher.</strong></p><p className="sent-next"><span className="pill warn">Waiting for your teacher</span> You’ll see the answer here and in your bell.</p></>:<span className="pill ok">Your teacher replied</span>}<p className="muted">You wrote: “{request.message}”</p>{request.response&&<p className="help-response"><Icon name="book" size={18}/><span>{request.response}</span></p>}</div>}
             {asking?<div className="ask-teacher-form">
               <label className="field">What I already tried (optional)<textarea value={tried} onChange={(event)=>setTried(event.target.value)} placeholder="I drew two pizzas…"/></label>
-              <label className="field">What feels confusing?<textarea value={message} onChange={(event)=>setMessage(event.target.value)} placeholder="I don’t understand why…"/></label>
+              <label className="field">What feels confusing? (needed)<textarea value={message} onChange={(event)=>setMessage(event.target.value)} placeholder="I don’t understand why…"/></label>
+              {!message.trim()&&<p className="hint-line" role="status">Write what feels confusing, then you can send it.</p>}
               <div className="dialog-actions"><Button className="text-button" onClick={()=>setAsking(false)}>Cancel</Button><Button className="primary-button" disabled={!message.trim()} onClick={sendToTeacher}>Send to my teacher <Icon name="arrow" size={16}/></Button></div>
             </div>:<Button className="secondary-button" onClick={()=>setAsking(true)}>{request?"Ask another question":stepWords.teacher.button}</Button>}
           </>}
