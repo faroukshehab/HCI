@@ -1404,3 +1404,6 @@ html:has(.step-bar) { scroll-padding-bottom: 104px; }
 .support-summary strong { font-size: var(--fs-lg); margin-right: 4px; }
 .support-summary .sum-bad { color: var(--bad); } .support-summary .sum-warn { color: var(--warn); } .support-summary .sum-info { color: var(--info); } .support-summary .sum-ok { color: var(--ok); }
 .field-warning { color: var(--warn); font-weight: 600; }
+/* Fix M61 (H8): in a narrow column the action buttons move under the suggestion instead of squeezing its text. */
+.recommendation-list > li { flex-wrap: wrap; }
+.recommendation-list .row-main { flex: 1 1 280px; }
