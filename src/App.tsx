@@ -1050,7 +1050,7 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
   const saveDraft = () => {
     commitExtraction();
     saveFeedback(false);
-    toast("Draft saved. Nothing is shared until you select Approve & share.");
+    toast("Draft saved. Nothing is shared until you select Review and share.");
   };
   const saveAndVerifyText = () => { commitExtraction(true); toast("Text saved and verified."); };
   const rerunGrade = () => {
@@ -1074,7 +1074,7 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
   const audience = hasParent ? `${student.name.split(" ")[0]} and their parent (${parentName})` : student.name.split(" ")[0];
   const languageName = submission.language === "en" ? "English" : "German";
   const decisionsLeft = unresolvedGaps + unresolvedFlags;
-  // Design B (B-18): the publish blockers, always visible before "Approve & share" (H1, H5, H6, H9).
+  // Design B (B-18): the publish blockers, always visible before "Review and share" (H1, H5, H6, H9).
   // Each open item takes the teacher to where it is decided; the gate itself is still getPublishBlockers.
   const gapTotal = (submission.learningGaps ?? []).length;
   const goToSummarySection = (id: string) => { selectQuestion(SUMMARY); window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: "center" }), 60); };
@@ -1131,7 +1131,7 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
           <button type="button" className={`todo-link ${blockers.length ? "" : "ready"}`} onClick={() => selectQuestion(SUMMARY)}>{blockers.length ? `${blockers.length} thing${blockers.length === 1 ? "" : "s"} to do before sharing` : "Ready to share"}</button>
           {submission.reopened && <Button className="secondary-button" onClick={() => setDialog("cancel")}>Cancel correction</Button>}
           <Button className="secondary-button" onClick={saveDraft}>Save draft</Button>
-          <Button className="primary-button" disabled={!canPublish} title={canPublish ? "Review what will be shared, then confirm" : "Open “Summary” to see what is left"} onClick={() => setDialog("publish")}><Icon name="check"/> {submission.reopened ? "Share corrected result" : "Approve & share"}</Button>
+          <Button className="primary-button" disabled={!canPublish} title={canPublish ? "Review what will be shared, then confirm" : "Open “Summary” to see what is left"} onClick={() => setDialog("publish")}><Icon name="check"/> {submission.reopened ? "Review and share corrected result" : "Review and share"}</Button>
         </>}
       </div>
     </header>
@@ -1312,7 +1312,7 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
         </div></details>
 
         {locked ? <section className="step-card"><header className="step-head"><h2 className="step-title">Send {firstName} more feedback</h2></header><SendToStudent data={data} studentId={submission.studentId} assessmentId={submission.assessmentId} submissionId={submission.id} topics={questions.map((question) => question.topicKey)} defaultTopic={toImprove.length ? questions.find((question) => getTopicLabel(data, question.topicKey) === toImprove[0])?.topicKey : undefined} onSend={onSend}/></section>
-          : <section className={`final-publish ${canPublish ? "ready" : ""}`}><div><strong>{canPublish ? "Everything is checked." : "Finish the items in step 1 to share."}</strong><span className="muted small">You’ll see exactly what {audience} will see before anything is shared.</span></div><Button className="primary-button" disabled={!canPublish} onClick={() => setDialog("publish")}><Icon name="check"/> {submission.reopened ? "Review and share corrected result" : "Review and share"}</Button></section>}
+          : <section className={`final-publish ${canPublish ? "ready" : ""}`}><div><strong>{canPublish ? "Everything is checked." : "Finish the items in step 1 to share."}</strong><span className="muted small">Before anything is shared, you’ll see a summary of what {audience} will see.</span></div><Button className="primary-button" disabled={!canPublish} onClick={() => setDialog("publish")}><Icon name="check"/> {submission.reopened ? "Review and share corrected result" : "Review and share"}</Button></section>}
       </section>}
     </div>
     {showKeys && <div className="modal-backdrop" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setShowKeys(false); }}><section className="confirm-dialog shortcuts-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
