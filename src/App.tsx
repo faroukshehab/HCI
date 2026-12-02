@@ -1119,7 +1119,7 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
   return <div className="review-page">
     <header className="review-head review-sticky">
       <Button className="icon-button" onClick={leaveReview} aria-label="Back to review submissions" title="Back"><Icon name="arrow" size={18}/></Button>
-      <div className="review-title"><Title>{student.name}</Title><p>{assessment.title} · {languageName} · {locked ? `Shared ${submission.publishedAt ? new Date(submission.publishedAt).toLocaleDateString() : ""}` : `Uploaded ${new Date(submission.uploadedAt).toLocaleDateString()}`}</p></div>
+      <div className="review-title"><Title>{student.name}</Title><p>{assessment.title} · {languageName} · {locked ? `Shared ${submission.publishedAt ? dateLabel(submission.publishedAt) : ""}` : `Uploaded ${dateLabel(submission.uploadedAt)}`}</p></div>
       <div className="review-actions">
         {locked ? <>
           <span className="pill ok"><Icon name="check" size={14}/> Shared · read-only</span>
@@ -1132,8 +1132,8 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
         </>}
       </div>
     </header>
-    {locked && <p className="review-banner ok"><Icon name="check" size={16}/> Shared with {audience}. Marks and feedback are locked; reopen to correct a mistake{submission.revisions?.length ? ` · corrected ${submission.revisions.length}×` : ""}.{hasParent && currentParentRead(submission) ? ` Read by ${parentName} on ${new Date(currentParentRead(submission)!.at).toLocaleDateString()}.` : ""}</p>}
-    {!locked && submission.reopened && <p className="review-banner warn"><Icon name="alert" size={16}/> Reopened {new Date(submission.reopened.at).toLocaleDateString()}{submission.reopened.reason ? ` — “${submission.reopened.reason}”` : ""}. Hidden from {audience} until you share it again.</p>}
+    {locked && <p className="review-banner ok"><Icon name="check" size={16}/> Shared with {audience}. Marks and feedback are locked; reopen to correct a mistake{submission.revisions?.length ? ` · corrected ${submission.revisions.length}×` : ""}.{hasParent && currentParentRead(submission) ? ` Read by ${parentName} on ${dateLabel(currentParentRead(submission)!.at)}.` : ""}</p>}
+    {!locked && submission.reopened && <p className="review-banner warn"><Icon name="alert" size={16}/> Reopened {dateLabel(submission.reopened.at)}{submission.reopened.reason ? ` — “${submission.reopened.reason}”` : ""}. Hidden from {audience} until you share it again.</p>}
     <div className="review-layout">
       <nav className="question-nav" aria-label="Questions">
         {!locked && <div className="review-progress share-check" role="group" aria-label="Before you can share">
@@ -1305,7 +1305,7 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
 
         <details className="more card"><summary>Correction history ({(submission.revisions?.length ?? 0) + markChanges.length})</summary><div className="more-body">
           {markChanges.length ? <><h3 className="subsection-title">Mark changes</h3><ul className="plain-list">{markChanges.map((change, index) => <li key={index}>Q{change.index + 1} · {dateLabel(change.at)}: {change.from} → {change.to} {change.by === "accept-ai" ? "(AI suggestion accepted)" : change.by === "keep-own" ? "(kept your mark)" : "(set by you)"} · AI suggested {change.aiScore}</li>)}</ul></> : <p className="muted small">No mark changes recorded.</p>}
-          {(submission.revisions?.length ?? 0) > 0 && <><h3 className="subsection-title">Earlier shared versions</h3><ul className="list">{submission.revisions!.map((revision, index) => <li className="revision-row" key={index}><strong>Shared {new Date(revision.publishedAt).toLocaleDateString()} · {revision.score}/{revision.maxScore}</strong><small>Reopened {new Date(revision.reopenedAt).toLocaleDateString()}{revision.reason ? ` · “${revision.reason}”` : ""}</small></li>)}</ul></>}
+          {(submission.revisions?.length ?? 0) > 0 && <><h3 className="subsection-title">Earlier shared versions</h3><ul className="list">{submission.revisions!.map((revision, index) => <li className="revision-row" key={index}><strong>Shared {dateLabel(revision.publishedAt)} · {revision.score}/{revision.maxScore}</strong><small>Reopened {dateLabel(revision.reopenedAt)}{revision.reason ? ` · “${revision.reason}”` : ""}</small></li>)}</ul></>}
         </div></details>
 
         {locked ? <section className="step-card"><header className="step-head"><h2 className="step-title">Send {firstName} more feedback</h2></header><SendToStudent data={data} studentId={submission.studentId} assessmentId={submission.assessmentId} submissionId={submission.id} topics={questions.map((question) => question.topicKey)} defaultTopic={toImprove.length ? questions.find((question) => getTopicLabel(data, question.topicKey) === toImprove[0])?.topicKey : undefined} onSend={onSend}/></section>
@@ -1336,7 +1336,7 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
       <label className="field" htmlFor="reopen-reason">What needs correcting? (optional)<textarea id="reopen-reason" className="dialog-textarea" value={reopenReason} onChange={(event) => setReopenReason(event.target.value)} placeholder="Question 2 deserves a higher mark"/></label>
     </ConfirmDialog>}
     {dialog === "cancel" && <ConfirmDialog title="Cancel this correction?" cancelLabel="Keep correcting" confirmLabel="Put back the shared version" onCancel={() => setDialog(null)} onConfirm={() => { setDialog(null); onCancelReopen(submission.id); }}>
-      <p>Your changes since reopening are discarded, and {audience} will see the result exactly as it was shared on {submission.reopened?.previous.publishedAt ? new Date(submission.reopened.previous.publishedAt).toLocaleDateString() : "the earlier date"}.</p>
+      <p>Your changes since reopening are discarded, and {audience} will see the result exactly as it was shared on {submission.reopened?.previous.publishedAt ? dateLabel(submission.reopened.previous.publishedAt) : "the earlier date"}.</p>
     </ConfirmDialog>}
   </div>;
 }
@@ -1465,7 +1465,7 @@ function AssignPanel({ data, template, summary, initialSelected = [], onAssign, 
       <label className="field">Due date (optional)<input type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)}/></label>
     </div>
     {confirming ? <div className="assign-confirm" role="alert">
-      <p><strong>Assign “{template.title}” to {selected.length} student{selected.length === 1 ? "" : "s"}?</strong> It appears in their “My work” list{dueDate ? `, due ${new Date(dueDate + "T12:00:00").toLocaleDateString()}` : ""}. {(Object.keys(helpSettingWords) as (keyof HelpSettings)[]).filter((key) => !help[key]).length ? `Turned off: ${(Object.keys(helpSettingWords) as (keyof HelpSettings)[]).filter((key) => !help[key]).map((key) => helpSettingWords[key].toLocaleLowerCase()).join(", ")}.` : "All help is allowed."}</p>
+      <p><strong>Assign “{template.title}” to {selected.length} student{selected.length === 1 ? "" : "s"}?</strong> It appears in their “My work” list{dueDate ? `, due ${dueDateLabel(dueDate)}` : ""}. {(Object.keys(helpSettingWords) as (keyof HelpSettings)[]).filter((key) => !help[key]).length ? `Turned off: ${(Object.keys(helpSettingWords) as (keyof HelpSettings)[]).filter((key) => !help[key]).map((key) => helpSettingWords[key].toLocaleLowerCase()).join(", ")}.` : "All help is allowed."}</p>
       <p className="muted small">{state.filter((item) => selected.includes(item.student.id)).map((item) => item.student.name).join(", ")}</p>
       {summary}
       <div className="dialog-actions"><Button className="text-button" onClick={() => setConfirming(false)}>Cancel</Button><Button className="primary-button" disabled={busy} onClick={() => { if (busy || assignFired.current) return; assignFired.current = true; setBusy(true); onAssign(template.id, selected, { help, dueDate: dueDate || undefined }); }}><Icon name="check"/> Yes, assign</Button></div>
@@ -1999,7 +1999,7 @@ function StudentProgress({ data, openId, onOpen, onPractise }: { data: Assessmen
       felt.toLookAgain ? `Your teacher’s comments show the next step for ${felt.toLookAgain === 1 ? "1 question" : `${felt.toLookAgain} questions`}.` : "",
     ].filter(Boolean);
     return <div className="page page-narrow">
-      <PageHead title={assessment.title} sub={`Shared ${new Date(open.publishedAt ?? open.uploadedAt).toLocaleDateString()}${open.revisions?.length ? " · updated by your teacher" : ""}`}><Button className="secondary-button" onClick={() => onOpen(null)}>Back to my results</Button></PageHead>
+      <PageHead title={assessment.title} sub={`Shared ${dateLabel(open.publishedAt ?? open.uploadedAt)}${open.revisions?.length ? " · updated by your teacher" : ""}`}><Button className="secondary-button" onClick={() => onOpen(null)}>Back to my results</Button></PageHead>
       <section className="card result-summary" aria-label="Your grade"><ScoreRing score={percent} size="large"/><div><strong>Your grade: {percent}%</strong><span>{getSubmissionScore(data,open)} / {getSubmissionMaxScore(data,open)} marks · Checked by your teacher</span></div></section>
       {open.demo && <p className="demo-note" role="note"><span className="demo-badge">Demo example</span> This result comes with the demo so you can see what a result looks like. It wasn’t made from a paper you uploaded.</p>}
       {open.resultHighlights && <ResultHighlights submission={open} onPractise={() => onPractise(open.assessmentId, open.flags.find((flag) => flag.decision === "confirmed")?.topicKey ?? open.learningGaps[0] ?? "")}/>}
@@ -2261,7 +2261,7 @@ function ParentAck({ submission, onRead }: { submission: SubmissionRecord; onRea
   const [writing, setWriting] = useState(false);
   const [note, setNote] = useState("");
   useUnsentDraft("your note to Ms. Raghda", !read && writing && note.trim() !== "");
-  if (read) return <p className="parent-ack done"><Icon name="check" size={16}/><span>You marked this as read on {new Date(read.at).toLocaleDateString()}.{read.note ? ` Your note: “${read.note}”` : ""}</span></p>;
+  if (read) return <p className="parent-ack done"><Icon name="check" size={16}/><span>You marked this as read on {dateLabel(read.at)}.{read.note ? ` Your note: “${read.note}”` : ""}</span></p>;
   return <div className="parent-ack">
     {writing ? <>
       <label className="field">A short note for Ms. Raghda (optional)<textarea maxLength={300} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Thank you! We will practise at home."/></label>
