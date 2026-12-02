@@ -1407,3 +1407,4 @@ html:has(.step-bar) { scroll-padding-bottom: 104px; }
 /* Fix M61 (H8): in a narrow column the action buttons move under the suggestion instead of squeezing its text. */
 .recommendation-list > li { flex-wrap: wrap; }
 .recommendation-list .row-main { flex: 1 1 280px; }
+.decision-state { display: flex; gap: 8px; align-items: center; margin: 10px 0 0; color: var(--ok); font-weight: 600; }

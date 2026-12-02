@@ -636,6 +636,7 @@ function FlagCase({ data, studentId, handlers }: { data: AssessmentAppData; stud
         {closed && <Button className="secondary-button" onClick={() => handlers.onReopen(studentId)}>Reopen flag</Button>}
         {support.weakestTopics[0] && <Button className="secondary-button" onClick={() => handlers.onPractice([studentId], support.weakestTopics[0].topicKey)}>Assign practice</Button>}
       </div>
+      {record?.decision === "confirmed" && !closed && <p className="decision-state"><Icon name="check" size={16}/> You confirmed this flag{record.decidedAt ? ` on ${dateLabel(record.decidedAt)}` : ""}. It stays in your support records; only you see it.</p>}
       {record?.decision && record.reason && <p className="muted small">{record.decision === "dismissed" ? "Dismissed" : record.decision === "resolved" ? "Resolved" : "Confirmed"} on {dateLabel(record.decidedAt ?? "")}: “{record.reason}”</p>}
       {mode && <div className="decision-form">
         <label className="field">{mode === "dismiss" ? "Why are you dismissing this flag?" : "What shows the student no longer needs support?"}<textarea value={reason} onChange={(event) => { setReason(event.target.value); setError(""); }} placeholder={mode === "dismiss" ? "Was ill on the day of the test." : "Two secure results in fractions since the practice."}/></label>
