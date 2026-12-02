@@ -1386,3 +1386,4 @@ small { font-size: var(--fs-xs); }
 .stepper-num, .demo-badge { font-size: var(--fs-xs); }
 /* Fix M38 (H4): a teacher's reply looks like a message from the teacher, not like a hint. */
 .help-response.from-teacher { border-left: 3px solid var(--brand); background: var(--brand-soft); }
+.discard-confirm { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-right: auto; color: var(--warn); font-weight: 600; }
