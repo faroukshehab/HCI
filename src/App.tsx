@@ -1469,7 +1469,7 @@ function AssignPanel({ data, template, summary, initialSelected = [], onAssign, 
       <p className="muted small">{state.filter((item) => selected.includes(item.student.id)).map((item) => item.student.name).join(", ")}</p>
       {summary}
       <div className="dialog-actions"><Button className="text-button" onClick={() => setConfirming(false)}>Cancel</Button><Button className="primary-button" disabled={busy} onClick={() => { if (busy || assignFired.current) return; assignFired.current = true; setBusy(true); onAssign(template.id, selected, { help, dueDate: dueDate || undefined }); }}><Icon name="check"/> Yes, assign</Button></div>
-    </div> : <div className="dialog-actions">{onClose && <Button className="text-button" onClick={onClose}>Cancel</Button>}<Button className="primary-button" disabled={selected.length === 0} onClick={() => setConfirming(true)}><Icon name="check"/> Assign to {selected.length || ""} student{selected.length === 1 ? "" : "s"}</Button></div>}
+    </div> : <div className="dialog-actions">{selected.length === 0 && available.length > 0 && <span className="hint-line" role="status">Choose at least one student to assign it.</span>}{onClose && <Button className="text-button" onClick={onClose}>Cancel</Button>}<Button className="primary-button" disabled={selected.length === 0} onClick={() => setConfirming(true)}><Icon name="check"/> Assign to {selected.length || ""} student{selected.length === 1 ? "" : "s"}</Button></div>}
   </div>;
 }
 
