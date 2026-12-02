@@ -1102,6 +1102,9 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
   const breakdown = selectedQuestion && answer ? markBreakdown(selectedQuestion, answer) : undefined;
   const differsFromAi = Boolean(answer && answer.teacherScore !== answer.aiScore);
   const [overallDraft, setOverallDraft] = useState(submission.overallFeedback ?? "");
+  // Fix M06 (H5): a typed but unsaved personal message is never dropped silently.
+  const overallUnsaved = !locked && overallDraft.trim() !== (submission.overallFeedback ?? "").trim();
+  useUnsentDraft(`a personal message for ${getStudent(data, submission.studentId).name.split(" ")[0]} that is not saved yet`, overallUnsaved);
   useEffect(() => { setOverallDraft(submission.overallFeedback ?? ""); }, [submission.id, submission.overallFeedback]);
   const strengths = [...new Set(questions.filter((question) => (submission.answers.find((item) => item.questionId === question.id)?.teacherScore ?? 0) === question.maxScore).map((question) => getTopicLabel(data, question.topicKey)))];
   const toImprove = [...new Set(questions.filter((question) => (submission.answers.find((item) => item.questionId === question.id)?.teacherScore ?? 0) / question.maxScore < 0.75).map((question) => getTopicLabel(data, question.topicKey)))];
@@ -1329,6 +1332,7 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
         <li><b>Personal message:</b> {submission.overallFeedback?.trim() ? `“${submission.overallFeedback.trim().slice(0, 90)}${submission.overallFeedback.trim().length > 90 ? "…" : ""}”` : "none"}</li>
         <li><b>Notification:</b> {firstName} {hasParent ? "and their parent are" : "is"} notified that the result is ready.</li>
       </ul>
+      {overallUnsaved && <p className="confirm-warning" role="alert"><Icon name="alert" size={16}/><span>You typed a personal message that isn’t saved, so it won’t be shared. Choose “Cancel”, then “Save message” to include it.</span></p>}
       <p className="confirm-note">AI suggestions are never shown to them. You can reopen and correct this result later.</p>
     </ConfirmDialog>}
     {dialog === "reopen" && <ConfirmDialog title="Reopen this result to correct it?" confirmLabel="Reopen to correct" onCancel={() => setDialog(null)} onConfirm={() => { setDialog(null); onReopen(submission.id, reopenReason); }}>
