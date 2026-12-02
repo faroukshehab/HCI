@@ -1411,3 +1411,4 @@ html:has(.step-bar) { scroll-padding-bottom: 104px; }
 /* Fix M47 (H1): the chosen gap or flag decision is filled and ticked, not only outlined. */
 .decision-actions .secondary-button.selected { background: var(--brand); border-color: var(--brand); color: #fff; }
 .decision-actions .secondary-button.selected::before { content: "✓"; margin-right: 6px; }
+.sample-note { text-align: left; }
