@@ -515,7 +515,7 @@ interface SupportHandlers {
 const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
 
 function PriorityPill({ priority }: { priority?: SupportPriority }) {
-  return priority ? <span className={`pill icon-pill ${PRIORITY_WORDS[priority].tone}`}><Icon name={priority === "monitoring" ? "eye" : "alert"} size={14}/>{PRIORITY_WORDS[priority].label}</span> : <span className="pill icon-pill"><Icon name="check" size={14}/>No current concern</span>;
+  return priority ? <span className={`pill icon-pill ${PRIORITY_WORDS[priority].tone}`}><Icon name={priority === "monitoring" ? "eye" : "alert"} size={14}/>{PRIORITY_WORDS[priority].label}</span> : <span className="pill icon-pill"><Icon name="check" size={14}/>Not flagged</span>;
 }
 const statusIcons: Record<SupportStatus, IconName> = { new: "bell", reviewed: "eye", support: "check", improving: "trend", resolved: "check", dismissed: "close" };
 function StatusPill({ status }: { status?: SupportStatus }) {
@@ -567,7 +567,7 @@ function TeacherFlaggedStudents({ data, openId, handlers }: { data: AssessmentAp
     <div className="chip-filter flag-filter" role="group" aria-label="Show">{flagFilterWords.map(([key, label]) => { const count = key === "all" ? list.length : key === "open" ? list.filter((item) => isOpen(item.status)).length : list.filter((item) => item.status === key).length; return <Button key={key} className={filter === key ? "selected" : ""} onClick={() => setFilter(key)}>{label} <span className="count">{count}</span></Button>; })}</div>
     <section className="card card-flush"><ul className="list flag-list">{shown.map((item) => { const student = getStudent(data, item.studentId); return <li key={item.studentId}><Button className="list-row flag-row" onClick={() => handlers.onOpenCase(item.studentId)}>
       <Avatar initials={student.initials} color={student.color}/>
-      <span className="row-main"><strong>{student.name}{item.weakestTopics[0] ? <span className="muted"> · {item.weakestTopics.slice(0, 2).map((topic) => topic.label).join(", ")}</span> : null}</strong><small>{item.signals.length ? item.signals.slice(0, 2).map((signal) => signal.title).join(" · ") : item.evidenceCleared ? "No current concern in the latest results" : "No current signal"}{item.newEvidenceSinceDecision ? " · new evidence since your decision" : ""}</small></span>
+      <span className="row-main"><strong>{student.name}{item.weakestTopics[0] ? <span className="muted"> · {item.weakestTopics.slice(0, 2).map((topic) => topic.label).join(", ")}</span> : null}</strong><small>{item.signals.length ? item.signals.slice(0, 2).map((signal) => signal.title).join(" · ") : item.evidenceCleared ? "No repeated weakness in the latest results" : "No current signal"}{item.newEvidenceSinceDecision ? " · new evidence since your decision" : ""}</small></span>
       <span className="flag-row-score">{item.average === undefined ? "—" : `${item.average}%`}<small>average</small></span>
       <span className="flag-pills"><PriorityPill priority={item.priority}/><StatusPill status={item.status}/></span>
       <Icon name="chevron" size={18}/>
@@ -691,7 +691,7 @@ function ProfileSupportCard({ data, studentId, onOpenCase }: { data: AssessmentA
   const firstName = getStudent(data, studentId).name.split(" ")[0];
   return <section className="card profile-support" aria-labelledby="profile-support-title">
     <div className="card-head-inline"><h2 id="profile-support-title" className="section-title">Support</h2><span className="case-status"><PriorityPill priority={support.priority}/><StatusPill status={support.status}/>{support.caseRecord?.demo && <DemoTag/>}</span></div>
-    {support.signals.length ? <ul className="plain-list">{support.signals.slice(0, 3).map((signal, index) => <li key={index}><strong>{signal.title}.</strong> <span className="muted">{signal.detail}</span></li>)}</ul> : <p className="muted">{support.isolatedLow ? `One low result (${support.isolatedLow.percent}%). Not a flag on its own.` : `No concern in ${firstName}’s shared results.`}</p>}
+    {support.signals.length ? <ul className="plain-list">{support.signals.slice(0, 3).map((signal, index) => <li key={index}><strong>{signal.title}.</strong> <span className="muted">{signal.detail}</span></li>)}</ul> : <p className="muted">{support.isolatedLow ? `One low result (${support.isolatedLow.percent}%). Not a flag on its own.` : `No repeated weakness in ${firstName}’s shared results. Flags come from patterns across results, not from the average.`}</p>}
     <div className="profile-support-grid">
       <div><small>Weakest topics</small><span>{support.weakestTopics.length ? support.weakestTopics.map((topic) => `${topic.label} ${topic.percent}%`).join(", ") : "None below 75%"}</span></div>
       <div><small>Strongest topics</small><span>{support.strongestTopics.length ? support.strongestTopics.map((topic) => `${topic.label} ${topic.percent}%`).join(", ") : "—"}</span></div>
@@ -833,11 +833,11 @@ function TeacherLearningInsights({ data, onReview, handlers }: { data: Assessmen
       </li>)}{topics.length === 0 && <li className="empty">No shared results yet. They appear here after you review and share them.</li>}</ul>
       <p className="muted small card-pad">Class average from shared answers in each topic. Trend compares the earlier half of those answers with the more recent half (4 answers or more).</p>
     </section>}
-    {tab === "students" && <section className="card card-flush"><ul className="list">{overview.all.slice().sort(byPriority).map((item) => { const student = getStudent(data, item.studentId); const change = item.results.length >= 2 ? item.results[item.results.length - 1].percent - item.results[0].percent : undefined; return <li className="list-row student-insight-row" key={item.studentId}>
+    {tab === "students" && <section className="card card-flush"><p className="muted small card-pad">“Not flagged” means no repeated weakness in shared results. It is not a judgement of the average; low averages are listed with their weakest topic.</p><ul className="list">{overview.all.slice().sort(byPriority).map((item) => { const student = getStudent(data, item.studentId); const change = item.results.length >= 2 ? item.results[item.results.length - 1].percent - item.results[0].percent : undefined; return <li className="list-row student-insight-row" key={item.studentId}>
       <Avatar initials={student.initials} color={student.color}/>
       <span className="row-main"><strong>{student.name}</strong><small>{item.results.length} shared result{item.results.length === 1 ? "" : "s"}{change !== undefined ? ` · ${change >= 0 ? "+" : ""}${change} points since the first` : ""}{item.weakestTopics[0] ? ` · weakest: ${item.weakestTopics[0].label} ${item.weakestTopics[0].percent}%` : ""}</small></span>
       <span className="flag-row-score">{item.average === undefined ? "—" : `${item.average}%`}<small>average</small></span>
-      <span className="flag-pills">{item.priority || item.status ? <><PriorityPill priority={item.priority}/><StatusPill status={item.status}/></> : <span className="pill ok">No concern</span>}</span>
+      <span className="flag-pills">{item.priority || item.status ? <><PriorityPill priority={item.priority}/><StatusPill status={item.status}/></> : <span className="pill">Not flagged</span>}</span>
       <span className="rec-actions"><Button className="text-button" onClick={() => handlers.onProfile(item.studentId)}>Profile</Button>{item.status && <Button className="text-button" onClick={() => handlers.onOpenCase(item.studentId)}>Flag</Button>}</span>
     </li>; })}</ul></section>}
     {tab === "confidence" && <>
@@ -894,7 +894,7 @@ const teacherTopicWords: Record<ParentTopicStatus, { label: string; tone: string
   "practising": { label: "Confirmed gap", tone: "warn" },
   "improving": { label: "Improving", tone: "info" },
   "doing-well": { label: "Strong", tone: "ok" },
-  "on-track": { label: "No concern", tone: "" },
+  "on-track": { label: "No open gap", tone: "" },
 };
 
 /** One student's profile for the teacher: everything here is teacher-only. */
