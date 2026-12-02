@@ -1381,8 +1381,9 @@ function SendToStudent({ data, studentId, topics, defaultTopic, defaultKind = "f
 }
 
 /** Small modal used for every irreversible or visible-to-others action. */
-function ConfirmDialog({ title, confirmLabel, onConfirm, onCancel, children, cancelLabel = "Cancel" }: { title: string; confirmLabel: string; onConfirm: () => void; onCancel: () => void; children: React.ReactNode; cancelLabel?: string }) {
+function ConfirmDialog({ title, confirmLabel, onConfirm, onCancel, children, cancelLabel = "Cancel", stayIsPrimary = false }: { title: string; confirmLabel: string; onConfirm: () => void; onCancel: () => void; children: React.ReactNode; cancelLabel?: string; stayIsPrimary?: boolean }) {
   const confirmRef = useRef<HTMLButtonElement | null>(null);
+  const stayRef = useRef<HTMLButtonElement | null>(null);
   // A double-click (or a second Enter) must not confirm twice.
   const [busy, setBusy] = useState(false);
   // A ref, not only state: two clicks in the same moment arrive before React re-renders.
@@ -1393,7 +1394,7 @@ function ConfirmDialog({ title, confirmLabel, onConfirm, onCancel, children, can
   cancelRef.current = onCancel;
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
-    confirmRef.current?.focus();
+    (stayIsPrimary ? stayRef : confirmRef).current?.focus();
     // Keep keyboard focus inside the dialog (Tab and Shift+Tab wrap); give it back to the opener on close.
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") { cancelRef.current(); return; }
@@ -1414,7 +1415,7 @@ function ConfirmDialog({ title, confirmLabel, onConfirm, onCancel, children, can
     <section className="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
       <h2 id="confirm-title">{title}</h2>
       <div className="confirm-body">{children}</div>
-      <div className="dialog-actions"><button type="button" className="secondary-button" onClick={onCancel}>{cancelLabel}</button><button type="button" ref={confirmRef} className="primary-button" disabled={busy} aria-busy={busy} onClick={confirmOnce}>{busy ? "Working…" : confirmLabel}</button></div>
+      <div className="dialog-actions"><button type="button" ref={stayRef} className={stayIsPrimary ? "primary-button" : "secondary-button"} onClick={onCancel}>{cancelLabel}</button><button type="button" ref={confirmRef} className={stayIsPrimary ? "secondary-button" : "primary-button"} disabled={busy} aria-busy={busy} onClick={confirmOnce}>{busy ? "Working…" : confirmLabel}</button></div>
     </section>
   </div>;
 }
@@ -2801,5 +2802,5 @@ export default function App() {
   if (active === "Home" && !reviewing) crumbs = [{ label: "Home" }];
   const openHelpCount = data.helpRequests.filter((request) => request.kind === "teacher" && request.status === "open").length;
   const counts: Record<string, number> = role === "Teacher" ? { "Review submissions": reviewQueue.filter((submission) => queueState(data, submission) !== STATE_READY).length, "Help requests": openHelpCount, "Flagged students": classOverview(data).newFlags } : {};
-  return <div className="app-shell"><a className="skip-link" href="#main" onClick={(event) => { event.preventDefault(); const main = document.getElementById("main"); main?.focus(); main?.scrollIntoView(); }}>Skip to content</a><Sidebar active={reviewing ? "Review submissions" : active} setActive={setPage} role={role} setRole={changeRole} counts={counts} onOpenHelp={() => setShowHelp(true)}/><div className="main-shell"><Topbar role={role} crumbs={crumbs} notifications={notificationItems} notificationsOpen={notificationsOpen} onNotificationsToggle={() => setNotificationsOpen((current) => !current)} onSelectNotification={selectNotification} onMarkAllRead={role === "Teacher" ? undefined : markAllRead} onMarkRead={role === "Student" ? (item) => markStudentRead([item.id]) : undefined}/><main id="main" tabIndex={-1} className={`main ${role === "Student" ? "student-ui" : ""} ${reviewing ? "review-main" : ""}`}>{content}</main></div>{storageWarning && <div className="storage-warning" role="status">Brightpath couldn’t safely save changes in this browser. Keep this page open; saved records were left untouched.</div>}{notice && <div className={`toast ${notice.kind}`} role={notice.kind === "error" ? "alert" : "status"}><span><Icon name={notice.kind === "error" ? "alert" : notice.kind === "ok" ? "check" : "help"} size={16}/></span>{notice.text}</div>}{showHelp && <DemoHelpDialog onClose={() => setShowHelp(false)}/>}{leaveAction && <ConfirmDialog title="Leave without sending?" confirmLabel="Leave anyway" onCancel={() => setLeaveAction(null)} onConfirm={() => { const run = leaveAction.run; unsentDrafts.clear(); setLeaveAction(null); run(); }}><p>You started {leaveAction.what} but haven’t sent it yet. If you leave now, your writing will be lost.</p><p className="muted">Choose “Cancel” to stay and finish it.</p></ConfirmDialog>}</div>;
+  return <div className="app-shell"><a className="skip-link" href="#main" onClick={(event) => { event.preventDefault(); const main = document.getElementById("main"); main?.focus(); main?.scrollIntoView(); }}>Skip to content</a><Sidebar active={reviewing ? "Review submissions" : active} setActive={setPage} role={role} setRole={changeRole} counts={counts} onOpenHelp={() => setShowHelp(true)}/><div className="main-shell"><Topbar role={role} crumbs={crumbs} notifications={notificationItems} notificationsOpen={notificationsOpen} onNotificationsToggle={() => setNotificationsOpen((current) => !current)} onSelectNotification={selectNotification} onMarkAllRead={role === "Teacher" ? undefined : markAllRead} onMarkRead={role === "Student" ? (item) => markStudentRead([item.id]) : undefined}/><main id="main" tabIndex={-1} className={`main ${role === "Student" ? "student-ui" : ""} ${reviewing ? "review-main" : ""}`}>{content}</main></div>{storageWarning && <div className="storage-warning" role="status">Brightpath couldn’t safely save changes in this browser. Keep this page open; saved records were left untouched.</div>}{notice && <div className={`toast ${notice.kind}`} role={notice.kind === "error" ? "alert" : "status"}><span><Icon name={notice.kind === "error" ? "alert" : notice.kind === "ok" ? "check" : "help"} size={16}/></span>{notice.text}</div>}{showHelp && <DemoHelpDialog onClose={() => setShowHelp(false)}/>}{leaveAction && <ConfirmDialog title="Leave without sending?" cancelLabel="Keep writing" stayIsPrimary confirmLabel="Leave anyway" onCancel={() => setLeaveAction(null)} onConfirm={() => { const run = leaveAction.run; unsentDrafts.clear(); setLeaveAction(null); run(); }}><p>You started {leaveAction.what} but haven’t sent it yet. If you leave now, your writing will be lost.</p><p className="muted">Choose “Keep writing” to stay and finish it.</p></ConfirmDialog>}</div>;
 }
