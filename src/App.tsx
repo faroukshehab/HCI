@@ -1052,7 +1052,16 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
     saveFeedback(false);
     toast("Draft saved. Nothing is shared until you select Review and share.");
   };
-  const saveAndVerifyText = () => { commitExtraction(true); toast("Text saved and verified."); };
+  // Fix M02 (H1, H4): the message says what the correction did to the AI suggestion and whether a mark choice is needed.
+  const saveAndVerifyText = () => {
+    const changed = !!answer && !!selectedQuestion && extractionDraft !== answer.extractedText;
+    const regrade = changed && answer && selectedQuestion ? gradeAnswer(selectedQuestion, extractionDraft, language).score : undefined;
+    commitExtraction(true);
+    if (!answer || !selectedQuestion || regrade === undefined || regrade === answer.aiScore) { toast(changed ? "Text saved and verified." : "Text verified. Mark and feedback approved."); return; }
+    toast(answer.markSource === "teacher" && regrade !== answer.teacherScore
+      ? `Text saved. The AI now suggests ${regrade} / ${selectedQuestion.maxScore} (was ${answer.aiScore}). Choose which mark to keep.`
+      : `Text saved and verified. The AI now suggests ${regrade} / ${selectedQuestion.maxScore} (was ${answer.aiScore}), and that mark was approved.`);
+  };
   const rerunGrade = () => {
     if (!answer) return;
     const text = extractionDraft;
