@@ -2233,7 +2233,7 @@ function LatestResultPanel({ data, submission, unseenCount, onOpenFeedback, onPr
         {message ? <p className="latest-message" lang={submission.language}>{message}</p> : <p className="muted">No overall message was shared with this result.</p>}
       </div>
       <div className="latest-block">
-        <h3><Icon name="sparkles" size={18}/> Topics to practise</h3>
+        <h3><Icon name="sparkles" size={18}/> Topics to practise from this result</h3>
         {topics.length ? <ul className="latest-topics">{topics.map((topic) => <li key={topic}>{getTopicLabel(data, topic)}</li>)}</ul> : <p className="muted">Nothing to practise from this result.</p>}
         {topics.length > 0 && <Button className="text-button" onClick={onPractise}>Practise at home <Icon name="arrow" size={16}/></Button>}
       </div>
@@ -2270,8 +2270,8 @@ function ParentHome({ data, onOpen, onOpenFeedback }: { data: AssessmentAppData;
     {submissions.length > 0 && <section className="card glance" aria-labelledby="glance-title">
       <div className="card-head-inline"><h2 id="glance-title" className="section-title">At a glance</h2><Button className="text-button" onClick={() => onOpen("Results")}>Progress by subject <Icon name="arrow" size={16}/></Button></div>
       <div className="glance-grid">
-        <div><h3 className="glance-head ok"><Icon name="check" size={16}/> Doing well</h3>{strengths.length ? <ul>{strengths.map((topic) => <li key={topic.topicKey}><strong>{topic.label}</strong><small>{topic.subject}</small></li>)}</ul> : <p className="muted">Shows up after more checked results.</p>}</div>
-        <div><h3 className="glance-head warn"><Icon name="trend" size={16}/> Working on</h3>{workingOn.length ? <ul>{workingOn.map((topic) => <li key={topic.topicKey}><strong>{topic.label}</strong><small>{topic.status === "improving" ? "Getting better" : followUps.some((item) => item.topicKey === topic.topicKey) ? "Ms. Raghda is following up in class" : "A practice topic"}</small></li>)}</ul> : <p className="muted">Nothing to work on right now.</p>}</div>
+        <div><h3 className="glance-head ok"><Icon name="check" size={16}/> Doing well (all results)</h3>{strengths.length ? <ul>{strengths.map((topic) => <li key={topic.topicKey}><strong>{topic.label}</strong><small>{topic.subject}</small></li>)}</ul> : <p className="muted">Shows up after more checked results.</p>}</div>
+        <div><h3 className="glance-head warn"><Icon name="trend" size={16}/> Working on (all results)</h3>{workingOn.length ? <ul>{workingOn.map((topic) => <li key={topic.topicKey}><strong>{topic.label}</strong><small>{topic.status === "improving" ? "Getting better" : followUps.some((item) => item.topicKey === topic.topicKey) ? "Ms. Raghda is following up in class" : "A practice topic"}</small></li>)}</ul> : <p className="muted">Nothing to work on right now.</p>}</div>
       </div>
     </section>}
     <nav className="shortcut-grid" aria-label="Shortcuts">{shortcuts.map((item) => <Button key={item.page} className="shortcut" onClick={() => onOpen(item.page)}><span className="shortcut-icon"><Icon name={item.icon} size={20}/></span><strong>{item.page}</strong><small>{item.status}</small></Button>)}</nav>
