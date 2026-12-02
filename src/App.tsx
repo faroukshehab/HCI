@@ -376,7 +376,6 @@ function TeacherHome({ data, onReview, onOpen }: { data: AssessmentAppData; onRe
   const openHelp = data.helpRequests.filter((request) => request.kind === "teacher" && request.status === "open").length;
   const topics = topicSummaries(data).length;
   const support = classOverview(data);
-  const pendingDecisions = queue.reduce((count, submission) => count + submission.flags.filter((flag) => flag.decision === "pending").length + (submission.learningGaps ?? []).filter((topic) => (submission.learningGapDecisions?.[topic] ?? "pending") === "pending").length, 0);
   const recentActivity = [...data.submissions].sort((a, b) => (b.publishedAt ?? b.uploadedAt).localeCompare(a.publishedAt ?? a.uploadedAt)).slice(0, 4);
   const hour = new Date().getHours();
   const shortcuts: { page: string; icon: IconName; status: string }[] = [
@@ -384,7 +383,7 @@ function TeacherHome({ data, onReview, onOpen }: { data: AssessmentAppData; onRe
     { page: "Help requests", icon: "help", status: openHelp ? `${openHelp} waiting for a reply` : "No open requests" },
     { page: "Students", icon: "users", status: `${data.students.length} in Grade 4B` },
     { page: "Flagged students", icon: "alert", status: support.needSupport ? [support.high ? `${support.high} high priority` : "", support.attention ? `${support.attention} need${support.attention === 1 ? "s" : ""} attention` : "", support.monitoring ? `${support.monitoring} monitoring` : ""].filter(Boolean).join(" · ") : "No student flagged" },
-    { page: "Learning insights", icon: "chart", status: pendingDecisions ? `${pendingDecisions} decisions pending` : `${topics} topics to look at` },
+    { page: "Learning insights", icon: "chart", status: `${topics} topic${topics === 1 ? "" : "s"} to look at` }, // Fix M21 (H4): the card shows what Learning insights itself shows (the gap and flag decisions belong to the reviews)
     { page: "Create assessment", icon: "plus", status: `${data.templates.length} saved template${data.templates.length === 1 ? "" : "s"}` },
   ];
   return <div className="page">
