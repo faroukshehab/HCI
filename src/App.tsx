@@ -631,9 +631,10 @@ function FlagCase({ data, studentId, handlers }: { data: AssessmentAppData; stud
     <section className="card decision-card" aria-label="Your decision">
       <div className="decision-actions">
         {!closed && support.priority && record?.decision !== "confirmed" && <Button className="primary-button" onClick={() => handlers.onConfirm(studentId)}><Icon name="check"/> Confirm flag</Button>}
-        {!closed && <Button className="secondary-button" aria-expanded={mode === "dismiss"} onClick={() => { setMode(mode === "dismiss" ? null : "dismiss"); setReason(""); setError(""); }}>Dismiss with reason</Button>}
         {!closed && <Button className="secondary-button" aria-expanded={showSupport} onClick={() => { setShowSupport(!showSupport); setError(""); }}><Icon name="plus" size={16}/> Record support</Button>}
         {!closed && <Button className="secondary-button" aria-expanded={mode === "resolve"} onClick={() => { setMode(mode === "resolve" ? null : "resolve"); setReason(""); setError(""); }}>Resolve</Button>}
+        {/* Fix M70 (H5): the most final choice comes last */}
+        {!closed && <Button className="secondary-button" aria-expanded={mode === "dismiss"} onClick={() => { setMode(mode === "dismiss" ? null : "dismiss"); setReason(""); setError(""); }}>Dismiss with reason</Button>}
         {closed && <Button className="secondary-button" onClick={() => handlers.onReopen(studentId)}>Reopen flag</Button>}
         {support.weakestTopics[0] && <Button className="secondary-button" onClick={() => handlers.onPractice([studentId], support.weakestTopics[0].topicKey)}>Assign practice</Button>}
       </div>
