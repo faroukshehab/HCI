@@ -1412,3 +1412,6 @@ html:has(.step-bar) { scroll-padding-bottom: 104px; }
 .decision-actions .secondary-button.selected { background: var(--brand); border-color: var(--brand); color: #fff; }
 .decision-actions .secondary-button.selected::before { content: "✓"; margin-right: 6px; }
 .sample-note { text-align: left; }
+/* Fix M24 (H4): the difficulty menus look like menus (border and arrow), not like status badges. */
+.difficulty-select { border-color: currentColor; appearance: none; -webkit-appearance: none; padding-right: 26px; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-size: 5px 5px, 5px 5px; background-position: calc(100% - 13px) 50%, calc(100% - 8px) 50%; background-repeat: no-repeat; cursor: pointer; }
+.difficulty-select.ok, .difficulty-select.info, .difficulty-select.warn { background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); }
