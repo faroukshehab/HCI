@@ -1326,14 +1326,14 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
       <ul className="confirm-summary">
         <li><b>Score:</b> {publishedScore} / {maxScore} ({percent}%){submission.reopened ? ` · previously shared: ${submission.reopened.previous.answers.reduce((sum, item) => sum + item.teacherScore, 0)} / ${maxScore}` : ""}</li>
         <li><b>Marks:</b> {questions.length === 1 ? "approved" : questions.length === 2 ? "both approved" : `all ${questions.length} approved`} by you{changedFromAi ? `, ${changedFromAi} different from the AI suggestion` : ", all matching the AI suggestion"}</li>
-        <li><b>Feedback:</b> {questions.length} comment{questions.length === 1 ? "" : "s"}{ownComments ? `, ${ownComments} written or edited by you` : ", all as suggested by the AI"}</li>
+        <li><b>Feedback:</b> {questions.length} comment{questions.length === 1 ? "" : "s"}{ownComments ? `, ${ownComments} written or edited by you` : ", all as the AI suggested and you approved"}</li>
         <li><b>Topics to practise:</b> {confirmedGaps.length ? confirmedGaps.map((topic) => getTopicLabel(data, topic)).join(", ") : "none"}{dismissedGaps.length ? ` · not shared: ${dismissedGaps.map((topic) => getTopicLabel(data, topic)).join(", ")}` : ""}</li>
         <li><b>Areas you are following up:</b> {confirmedFlags.length ? confirmedFlags.map((flag) => getTopicLabel(data, flag.topicKey)).join(", ") : "none"}</li>
         <li><b>Personal message:</b> {submission.overallFeedback?.trim() ? `“${submission.overallFeedback.trim().slice(0, 90)}${submission.overallFeedback.trim().length > 90 ? "…" : ""}”` : "none"}</li>
         <li><b>Notification:</b> {firstName} {hasParent ? "and their parent are" : "is"} notified that the result is ready.</li>
       </ul>
       {overallUnsaved && <p className="confirm-warning" role="alert"><Icon name="alert" size={16}/><span>You typed a personal message that isn’t saved, so it won’t be shared. Choose “Cancel”, then “Save message” to include it.</span></p>}
-      <p className="confirm-note">AI suggestions are never shown to them. You can reopen and correct this result later.</p>
+      <p className="confirm-note">They see only the marks and comments you approved, not the AI’s explanations or any AI suggestion you changed. You can reopen and correct this result later.</p>
     </ConfirmDialog>}
     {dialog === "reopen" && <ConfirmDialog title="Reopen this result to correct it?" confirmLabel="Reopen to correct" onCancel={() => setDialog(null)} onConfirm={() => { setDialog(null); onReopen(submission.id, reopenReason); }}>
       <p>{audience} won’t see this result while you correct it. They are told when you share it again. “Cancel correction” puts back exactly what they saw.</p>
