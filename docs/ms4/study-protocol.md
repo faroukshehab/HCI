@@ -91,10 +91,21 @@ submission works; timing fits. Fix task wording only, never the apps, and record
 - T3: Question 6 instead of Question 2. "Get help with this question" on Question 2 opens the other Fractions assignment, where Question 2 already has an answered teacher request, so a new question can't be sent there (same in both versions; see the changelog limitations).
 - Checked on fresh data in both versions: the full T1–T4 path leaves identical stored data (timestamps and generated IDs masked, same clock for the T1 upload).
 
-## Expected answers (T4, both versions)
-- (a) 72% (18 of 25 marks), Math: Fractions in Everyday Life, shared Nov 10. (Version M also shows the work's title, "Fractions check", beside the unit.)
-- (b) Comparing fractions, Adding fractions (the topics for that result). Practise at home also lists Plant vocabulary and Weather observations from older results.
-- (c) "Well done on fractions of a whole and of a group, Omar! Next, let’s practise comparing fractions together. I’ll help you. Practice comparing fractions with different denominators."
+## Expected answers (T4) and names used in the tasks
+
+Every name in T1–T4 is visible in both versions (checked on the final builds, fresh data, after T1–T3):
+- T1 "Science: Plants & Life Cycles": the card title in K; the line under the title "Plant life quick check" in M.
+- T2 "Lina Adel" and "Fractions in Everyday Life": in the review row in both.
+- T3 "Fractions in Everyday Life" and "Question 6 (Mia and Ben's cake)": in the result list, the result page and the Get help question card in both. The newest one is the 72% result shared Nov 10 in both; M also shows its title, "Fractions check".
+- T4 uses goals only ("mark the teacher's feedback as read": the button is "We've read this" in K and "Mark as read" in M).
+
+| | Version K (A) | Version M (B) |
+|---|---|---|
+| (a) Latest score | 72%, Math: Fractions in Everyday Life, shared Nov 10 (18 / 25 on Teacher feedback) | 72%, 18 of 25 marks, Fractions check · Math: Fractions in Everyday Life, shared Nov 10 |
+| (b) Topics to practise | Comparing fractions, Adding fractions ("To practise" on Teacher feedback) | Comparing fractions, Adding fractions ("Topics to practise from this result" on Home, and on Teacher feedback) |
+| (c) Teacher's message | "Well done on fractions of a whole and of a group, Omar! Next, let’s practise comparing fractions together. I’ll help you. Practice comparing fractions with different denominators." | Same text |
+
+Accept for (b) also an answer that adds the older practice topics from Practise at home (Plant vocabulary, Weather observations), which both versions list there; score it as "partly".
 
 ## Analysis
 Score each response: odd items (score − 1), even items (5 − score), sum × 2.5.
