@@ -100,6 +100,8 @@ Three independent evaluators audited B blind (see `heuristic-audit-design-b-inde
 | M69 | E3-41(1) | H5 (max sev 1) | Leave anyway is the primary button → "Keep writing" is the main, focused button in "Leave without sending?" | `f18a943` |
 | M70 | E3-20(1) | H5 (max sev 1) | Dismiss with reason is the first decision button → "Dismiss with reason" moves after "Record support" and "Resolve" on the flag case | `f2661ed` |
 | M71 | E3-28(1) | H2 (max sev 1) | Choose changed marks · 0 left unclear → "Marks to re-check after a text fix" instead of "Choose changed marks" | `a841f73` |
+| M56 follow-up | Owner check before the pilot | H5 | The picker's minimum date greyed out past days (a soft restriction A doesn't have) → warning only; past dates can be chosen and are stored as in A (parity: `f4b84f06…` with a past and an empty due date) | `1132d6b` |
+| M28 follow-up | Browser suite | H5 | A practice set-up's own title counted as unsaved work → only a typed title or an added question counts | `af4737b` |
 
 ## Changed tests
 
@@ -119,6 +121,7 @@ Only selectors or expected text changed. No check was weakened or removed.
 | `tests/browser/enh-suite-s2.part.mjs` (2 checks) | Expects `/Approved mark [0-9]+%/` (was `/Approved [0-9]+%/`) and "Marks to re-check after a text fix \| 1 left" (was "Choose changed marks \| 1 left") | M26, M71 |
 | `tests/browser/enh-audit.part.mjs` (Student Home check), `enh-demonotes.part.mjs` (demo result headings) | Heading words "Watch out for", "Your teacher will help with", "Help from your teacher" (were "A mistake to watch", "Extra help", "Extra help for you"); the content phrases checked are unchanged | M33 |
 | `tests/browser/enh-parent.part.mjs` (1 step) | Finds the note button by "with a note" (was "short note") | M65 |
+| `tests/browser/enh-flags.part.mjs` (1 added step) | Before opening Learning insights, answers "Leave anyway" in the new "Leave without saving?" dialog (a question had been added to the practice assessment); no check changed | M28 (commit `78dc2e1`) |
 
 ## Compromises
 
