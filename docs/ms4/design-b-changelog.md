@@ -121,7 +121,7 @@ Only selectors or expected text changed. No check was weakened or removed.
 | `tests/browser/enh-suite-s2.part.mjs` (2 checks) | Expects `/Approved mark [0-9]+%/` (was `/Approved [0-9]+%/`) and "Marks to re-check after a text fix \| 1 left" (was "Choose changed marks \| 1 left") | M26, M71 |
 | `tests/browser/enh-audit.part.mjs` (Student Home check), `enh-demonotes.part.mjs` (demo result headings) | Heading words "Watch out for", "Your teacher will help with", "Help from your teacher" (were "A mistake to watch", "Extra help", "Extra help for you"); the content phrases checked are unchanged | M33 |
 | `tests/browser/enh-parent.part.mjs` (1 step) | Finds the note button by "with a note" (was "short note") | M65 |
-| `tests/browser/enh-flags.part.mjs` (1 added step) | Before opening Learning insights, answers "Leave anyway" in the new "Leave without saving?" dialog (a question had been added to the practice assessment); no check changed | M28 (commit `78dc2e1`) |
+| `tests/browser/enh.mjs` (shared `go()` helper) | After clicking a sidebar page, answers "Leave anyway" if B's "Leave without saving?" dialog appears (tests that add questions to an unsaved assessment, then open another page); no check changed; in A the dialog never appears there | M28 (commits `78dc2e1`, `d7c0a79`) |
 
 ## Compromises
 
