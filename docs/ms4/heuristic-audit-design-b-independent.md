@@ -204,7 +204,7 @@ Every one is also listed in the changelog's compromises. "Rule" means changing i
 
 ## Re-verification after the fixes
 
-- Full T1→T4 protocol path, fresh data, same clock for the upload: A and B store identical data (`a0b489b6…`, 219,281 bytes) on app code `1132d6b`.
+- Full T1→T4 protocol path, fresh data, same clock for the upload: A and B store identical data on app code `1132d6b` (`a0b489b6…`) and again on the final app code `5a6521a` (`3ace1d7b…`, 219,281 bytes; the hash changes from day to day because due dates are relative to today).
 - Extra parity checks: assigning with a past and an empty due date (`f4b84f06…`); T1 with a language switch after choosing the sample (`49faa20d…`). Identical in A and B.
 - Text under 14px: 0–4% on every B page (unchanged by the fixes); no horizontal overflow at 1440×900 and 1280×800.
 - Tests: see the final report (typecheck, 15/15 data suites, browser suite).
