@@ -49,7 +49,7 @@ if (FEATURES.includes("s2")) {
   // Teacher review of the PNG upload
   await js(`await role('Teacher'); await go('Review submissions');`);
   const row = await js(`return [...document.querySelectorAll('.student-row')].find(r => /Plants/.test(r.innerText) && /Omar/.test(r.innerText) && /Draft/.test(r.innerText))?.innerText.replace(/\\n/g, ' ')`);
-  check(P('queue row shows "Draft x%" (not "AI x%") and a plain state'), /Draft \d+%/.test(row ?? '') && !/AI \d+%/.test(row ?? ''), row);
+  check(P('queue row shows "Draft x%" (not "AI x%") and a plain state'), /Draft mark \d+%/.test(row ?? '') && !/AI \d+%/.test(row ?? ''), row);
   await js(`[...document.querySelectorAll('.student-row')].find(r => /Plants/.test(r.innerText) && /Omar/.test(r.innerText) && /Draft/.test(r.innerText)).click(); await wait(250);`);
   check(P('question list tags marks as "AI draft"'), /AI draft/.test(await T('.question-nav')));
   await js(`for (const b of [...document.querySelectorAll('.qnav-item')].filter(b => /Question/.test(b.textContent))) { b.click(); await wait(100); btn('.verification-actions .primary-button', 'verify').click(); await wait(100); }`);
@@ -74,7 +74,7 @@ if (FEATURES.includes("s2")) {
   check(P('"Keep my mark" unblocks; mark unchanged'), await js(`return !${pub}.disabled`) && (await js(`return JSON.parse(localStorage.getItem('${KEY}')).submissions.find(s => s.fileName === 'plants-scan.png').answers[0].teacherScore`)) === before);
   await js(`${pub}.click(); await wait(120);`);
   const dlg = await T('.confirm-dialog');
-  check(P('confirmation says exactly what becomes visible and to whom'), /Share results with Omar Hassan\?/.test(dlg) && /Omar and their parent \(Nadia Hassan\)/.test(dlg) && /Score:/.test(dlg) && /never shown/.test(dlg), dlg.slice(0, 200));
+  check(P('confirmation says exactly what becomes visible and to whom'), /Share results with Omar Hassan\?/.test(dlg) && /Omar and their parent \(Nadia Hassan\)/.test(dlg) && /Score:/.test(dlg) && /not the AI’s explanations/.test(dlg), dlg.slice(0, 200));
   await js(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); await wait(100);`);
   check(P('Esc cancels: nothing shared'), await js(`return !document.querySelector('.confirm-dialog')`) && (await subs()).find(s => s.fileName === 'plants-scan.png').status === 'needs_review');
   await js(`await role('Student'); await go('My results');`);
@@ -108,7 +108,7 @@ if (FEATURES.includes("s2")) {
   check(P('parent feedback page clean'), !FORBIDDEN.test(pf) && /Teacher feedback/.test(pf));
   // Shared → read-only → reopen → cancel → correct
   await js(`await role('Teacher'); await go('Review submissions'); btn('.tabs button', 'Shared').click(); await wait(120);`);
-  check(P('"Shared" tab lists published results'), /Shared \d+%/.test(await T('.queue-list')));
+  check(P('"Shared" tab lists published results'), /Shared[\s\S]*Mark \d+%/.test(await T('.queue-list')));
   await js(`const id = JSON.parse(localStorage.getItem('${KEY}')).submissions.find(s => s.fileName === 'plants-scan.png').id; location.hash = '#/teacher/review/' + id; await wait(300);`); await js(helpers);
   const isShared = await js(`return /Shared/.test(document.querySelector('.review-actions').innerText)`);
   check(P('shared result opens read-only'), /read-only/.test(await T('.review-actions')) && await js(`return document.querySelector('#extraction-text').readOnly && [...document.querySelectorAll('.mark-buttons button')].every(b => b.disabled)`));

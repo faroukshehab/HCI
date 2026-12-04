@@ -64,8 +64,9 @@ if (FEATURES.includes("s1")) {
   await js(`await role('Student'); await go('Get help'); const s = btn('.help-compose select', ''); setVal(s, [...s.options].find(o => /Weather/.test(o.text)).value); await wait(120); btn('.q-chip', 'Q2').click(); await wait(100); btn('.ladder-step button', 'Ask my teacher').click(); await wait(80); setVal(field('What feels confusing'), 'Where does the yellow dust go?'); await wait(60); btn('.ask-teacher-form button', 'Send to my teacher').click(); await wait(150);`);
   check(P('the teacher request shows as waiting'), /Waiting for your teacher/.test(await T('.teacher-note')));
   await js(`await role('Teacher');`);
-  const tb = await bell(); const listed = await js(`document.querySelector('.icon-button.notification').click(); await wait(100); return document.querySelectorAll('.notification-item').length`);
-  check(P('teacher bell count equals the items listed'), String(listed) === tb, `${tb} vs ${listed}`);
+  const tb = await bell(); const listed = await js(`document.querySelector('.icon-button.notification').click(); await wait(100); return { n: document.querySelectorAll('.notification-item').length, head: document.querySelector('.notification-heading strong')?.innerText ?? '', more: document.querySelector('.notification-more')?.innerText ?? '' }`);
+  // Design B (M11): the badge counts all waiting work; when the list is shorter it says "Showing n of N".
+  check(P('teacher bell count equals all waiting work, and a shorter list says so'), listed.head.includes(`(${tb})`) && (String(listed.n) === tb || listed.more.includes(`Showing ${listed.n} of ${tb}`)), `${tb} vs ${JSON.stringify(listed)}`);
   await js(`[...document.querySelectorAll('.notification-item')].find(n => /asked for help/.test(n.innerText)).click(); await wait(150);`);
   check(P('help notification opens Help requests'), /Help requests/.test(await T('main h1')));
   await js(`const it = btn('.help-inbox-item', 'yellow dust'); setVal(it.querySelector('textarea'), 'The yellow dust is pollen. Read page 12 again.'); await wait(60); it.querySelector('.help-reply-form .primary-button').click(); await wait(150);`);
