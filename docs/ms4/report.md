@@ -134,7 +134,7 @@ The process had three steps:
 
 - **Scoring:** odd items give (score − 1), even items give (5 − score); the sum × 2.5 gives a 0–100 SUS score.
 - **Data file:** `sus-jamovi.csv` (columns Participant, Order, SUS_A, SUS_B, Diff = B − A).
-- **Analysis:** a paired samples t-test in Jamovi (Appendix B), cross-checked in Python (SciPy 1.17).
+- **Analysis:** a paired samples t-test in Jamovi (Appendix A), cross-checked in Python (SciPy 1.17).
 
 ### d) Design paradigm, control variables and sample size
 
@@ -279,17 +279,13 @@ SUS questionnaire (Google Forms): https://docs.google.com/forms/d/e/1FAIpQLSdQvY
 
 ## Appendices
 
-### Appendix A: TA approval of simulated responses
-
-**[TA approval screenshot]**
-
-### Appendix B: Jamovi output
+### Appendix A: Jamovi output
 
 *Full Jamovi output (pair SUS_B, SUS_A); the original export is `jamovi-results.pdf`, submitted with this report.*
 
 ![Jamovi output, full](screenshots/jamovi.png)
 
-### Appendix C: Form questions
+### Appendix B: Form questions
 
 - Page 1: participant code; "Which version did you just use?" (Version K / Version M); "Was this the first or second version you used?" (First / Second); "Which tasks did you complete?" (T1–T4 checkboxes).
 - Page 2 (System Usability Scale), each item 1 = Strongly disagree … 5 = Strongly agree:
