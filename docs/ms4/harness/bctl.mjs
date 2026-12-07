@@ -16,12 +16,20 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 if (!cmd || !session) { console.log("usage: bctl <command> <session> [args]"); process.exit(1); }
 
 if (cmd === "start") {
-  const port = 9340 + Math.floor(Math.random() * 50);
-  const profile = `${ROOT}/${session}-profile-${Date.now()}`;
-  const child = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "--hide-scrollbars", "--window-size=1440,900", "about:blank"], { detached: true, stdio: "ignore" });
+  if (existsSync(stateFile)) { console.log(`session ${session} already exists: stop it first`); process.exit(1); }
+  // Port 0: Chrome picks a free port and writes it to DevToolsActivePort, so parallel sessions never share a browser.
+  const profile = `${ROOT}/${session}-profile-${Date.now()}-${process.pid}`;
+  mkdirSync(profile, { recursive: true });
+  const child = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "--hide-scrollbars", "--window-size=1440,900", "about:blank"], { detached: true, stdio: "ignore" });
   child.unref();
-  writeFileSync(stateFile, JSON.stringify({ port, profile, pid: child.pid }));
-  for (let i = 0; i < 50; i++) { try { await fetch(`http://127.0.0.1:${port}/json/version`); console.log(`started ${session} (fresh profile, viewport 1440x900)`); process.exit(0); } catch { await wait(200); } }
+  for (let i = 0; i < 75; i++) {
+    try {
+      const port = Number(readFileSync(`${profile}/DevToolsActivePort`, "utf8").split("\n")[0]);
+      const v = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
+      writeFileSync(stateFile, JSON.stringify({ port, profile, pid: child.pid, browser: v.webSocketDebuggerUrl }));
+      console.log(`started ${session} (fresh profile, port ${port}, viewport 1440x900)`); process.exit(0);
+    } catch { await wait(200); }
+  }
   console.log("could not start Chrome"); process.exit(1);
 }
 if (!existsSync(stateFile)) { console.log(`no session ${session}: run start first`); process.exit(1); }

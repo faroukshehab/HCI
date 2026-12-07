@@ -126,3 +126,9 @@ Checked signed out on 7 December 2026 in a fresh browser without submitting:
 - Page 1: Participant code (short answer, required, help "e.g. P01"); "Which version did you just use?" Version K / Version M (required); "Was this the first or second version you used?" First / Second (required); "Which tasks did you complete?" four checkboxes (optional).
 - Page 2 "System Usability Scale": the ten SUS statements in the standard order with the course tutorial's wording (Tutorial 9, slide 38), each required, linear scale 1–5 labelled "Strongly disagree" … "Strongly agree".
 - Page 3 "Optional": "Anything that was confusing or that you liked?" (paragraph, optional), then Submit.
+
+## Run log: participants (7 December 2026)
+- Split: P01–P05 run by ChatGPT (browser agent, one participant per conversation, Incognito windows); P06–P10 run by Claude agents with the study harness. The split is near-balanced on order (ChatGPT: 3 K-first, 2 M-first; Claude: 2 K-first, 3 M-first), and every participant rates both versions, so a rater-model difference cancels out in B − A.
+- First Claude attempt void (14:17–14:22): the harness picked random debug ports, two sessions got the same port and shared one browser, so app data and one form window mixed between participants. All five runs were stopped. Four form rows from it are void and excluded from the analysis: P10 M (14:20:31), P06 M (14:20:43), P09 K (14:21:02), P08 M (14:21:02). Their logs are kept in `study-logs/_void-run1/` (git-ignored).
+- Harness fix: each session now lets Chrome choose a free port (`--remote-debugging-port=0`, read from `DevToolsActivePort`); checked with five sessions started at once (five different ports). P06–P10 were then re-run from scratch.
+- First ChatGPT P01 attempt broke off in T2 of Version K (browser closed); nothing was submitted, and P01 was restarted from scratch in new Incognito windows.
