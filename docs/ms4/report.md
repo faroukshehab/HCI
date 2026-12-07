@@ -61,11 +61,25 @@ The process had three steps:
 - After the design-only fixes M01–M74, the evaluators re-checked their own findings: **27 fixed, 26 partly fixed, 18 still present**.
 - What remains is 19 problems at severity 2 and 25 at severity 1, with **none at severity 3 or 4**. The problems not fixed need system or content changes, which the golden rule forbids.
 
-| Example | Design A | Design B |
-|---|---|---|
-| Upload confirmation (T1) | `screenshots/design-a/t1-06-upload-confirm-1440.png` | `screenshots/design-b/t1-06-upload-confirm-1440.png` |
-| Review summary (T2) | `screenshots/design-a/t2-05-summary-1440.png` | `screenshots/design-b/t2-05-summary-1440.png` |
-| Parent Home (T4) | `screenshots/design-a/t4-01-parent-home-1440.png` | `screenshots/design-b/t4-01-parent-home-1440.png` |
+**Before / after (1440 px wide)**
+
+*Figure 1. T1 upload confirmation: Design A (left) and Design B (right). B adds a visible stepper, a "Change" link on each row and larger rating targets (B-06, B-17).*
+
+| Design A | Design B |
+|---|---|
+| ![Design A, T1 upload confirmation](screenshots/design-a/t1-06-upload-confirm-1440.png) | ![Design B, T1 upload confirmation](screenshots/design-b/t1-06-upload-confirm-1440.png) |
+
+*Figure 2. T2 review summary: Design A (left) and Design B (right). B adds the "Before you can share" checklist, "What this means" notes and one verb for sharing (B-01, B-11, B-18).*
+
+| Design A | Design B |
+|---|---|
+| ![Design A, T2 review summary](screenshots/design-a/t2-05-summary-1440.png) | ![Design B, T2 review summary](screenshots/design-b/t2-05-summary-1440.png) |
+
+*Figure 3. T4 parent Home: Design A (left) and Design B (right). B puts the score, the teacher's message, the topics to practise and the read status in one panel (B-23).*
+
+| Design A | Design B |
+|---|---|
+| ![Design A, T4 parent Home](screenshots/design-a/t4-01-parent-home-1440.png) | ![Design B, T4 parent Home](screenshots/design-b/t4-01-parent-home-1440.png) |
 
 ---
 
@@ -107,12 +121,16 @@ The process had three steps:
 - **Data file:** `sus-jamovi.csv` (columns Participant, Order, SUS_A, SUS_B, Diff = B − A).
 - **Analysis:** a paired samples t-test in Jamovi, cross-checked in Python (SciPy 1.17).
 
-### d) Design and control variables
+### d) Design paradigm, control variables and sample size
 
-- **Within-subjects design**: every participant used both designs.
-- **Counterbalanced order**: 5 participants used A → B and 5 used B → A (table above).
+- **Design paradigm: within-subjects (paired).** Every participant used both designs.
+  - **Tool** (how the DV is measured): the SUS questionnaire in Google Forms.
+  - **Protocol** (sequence of steps): open design 1 in a fresh browser context → T1–T4 → SUS form → open design 2 in a fresh context → T1–T4 → SUS form.
+- **Trials and blocks:** each design is one block of the four tasks. To avoid an order effect, the order of the blocks was rotated across participants: 5 used A → B and 5 used B → A (table above).
+- **Sample size:** N = 10, the brief's minimum. Participants were assigned to the orders in a fixed rotation (P01 A → B, P02 B → A, …), not at random.
 - **Control variables:** identical data, content, features, system rules and tasks in A and B; neutral labels (K/M); a fresh browser context per design; the same machine; both designs on the same day.
 - **Parity checks:** the full T1–T4 path was run in both designs on fresh data. Timestamps and generated IDs were masked, the upload used the same clock, and the stored data was hashed. The two hashes were identical.
+- **Goal of the controls:** to rule out the confound hypothesis (see 2.c), so that a difference in SUS can only come from the interface design.
 
 ---
 
@@ -120,17 +138,28 @@ The process had three steps:
 
 **a) Independent variable (IV):** interface design, with two levels: Design A (Milestone 3 prototype) and Design B (heuristic redesign).
 
-**b) Dependent variable (DV):** the SUS score per participant and design (0–100). It is calculated from the Likert items, so it is treated as **continuous**.
+**b) Dependent variable (DV):** the SUS score per participant and design (0–100). Each single item is an ordinal Likert answer; the SUS score is calculated from all ten, so it is a quantitative, **continuous** variable.
 
-**c) Research hypotheses**
+**c) Research question and hypotheses**
+- **Research question (type: comparison):** does the mean SUS score of Design B differ from that of Design A?
 - **H0:** μA = μB. There is no significant difference in usability (mean SUS score) between Design A and Design B.
 - **H1:** μA ≠ μB. There is a significant difference in usability (mean SUS score) between Design A and Design B (two-tailed).
+- **Confound hypothesis:** a difference could be caused by something other than the design: the order in which the designs were used (learning effect), different data or content, or a different browser state. These are neutralised by the counterbalanced order, the identical data and content (parity checks), and a fresh browser context for each design.
 
 ---
 
 ## 3. Statistical Test Used
 
-- **Test: paired samples t-test**, because the same participants rated both designs. α = 0.05, two-tailed.
+The test was chosen with the tutorial's three questions:
+
+| Question | Answer for this study |
+|---|---|
+| Type of research question | Comparison (is A's mean different from B's?) |
+| Type of dependent variable | Quantitative, continuous (SUS score) |
+| How the data was collected | Within-subjects: paired data |
+| Test from the comparison table | **Paired t-test** (its ordinal alternative is Wilcoxon) |
+
+- **Test: paired samples t-test**, because the same participants rated both designs. α = 0.05 (95 % confidence level), two-tailed.
 - **Assumption check:** the Shapiro-Wilk test on the differences (B − A).
 - **Robustness check:** the Wilcoxon signed-rank test, the non-parametric alternative for paired data.
 
@@ -163,23 +192,36 @@ The process had three steps:
 | SUS B | 66.75 | 18.41 | 75.0 | 5.82 |
 | Diff (B − A) | 18.25 | 12.59 | 22.5 | 3.98 |
 
+**Jamovi steps** (as in the tutorial, adapted for paired data):
+1. Variables tab: define `Participant` and `Order` (nominal), and `SUS_A` and `SUS_B` (continuous).
+2. Data tab: import `sus-jamovi.csv`, one row per participant.
+3. Analyses → Exploration → Descriptives for `SUS_A` and `SUS_B` (N, mean, median, SD, minimum, maximum).
+4. Analyses → T-Tests → Paired Samples T-Test with the pair `SUS_B`, `SUS_A`. Tick Student's and Wilcoxon rank, normality (Shapiro-Wilk), mean difference with its confidence interval, effect size and descriptives. Hypothesis: Measure 1 ≠ Measure 2.
+5. Interpret the p-value against α = 0.05.
+
 **Tests**
 
 | Test | Result |
 |---|---|
 | Shapiro-Wilk on Diff | W = 0.874, p = 0.113 (> 0.05, so normality is not rejected) |
-| Paired t-test (B − A) | t(9) = 4.59, p = 0.0013 |
+| Paired t-test (B − A) | t(9) = 4.59, p = 0.001 (exact value 0.0013) |
 | 95 % CI of the mean difference | 9.25 to 27.25 SUS points |
 | Effect size (Cohen's d, paired) | d = 1.45 |
 | Wilcoxon signed-rank | W = 52.5 (sum of positive ranks; 2.5 for A − B), p = 0.008 (exact) / 0.012 (normal approximation with continuity correction) |
 
-Jamovi gives t = −4.59 and d = −1.45 if the pair is entered as SUS_A, SUS_B, because it then computes A − B. The values are the same.
+The pair was entered in Jamovi as SUS_B, SUS_A, so Jamovi computes B − A and the signs are positive, as above.
 
-**[Jamovi screenshot]** (paired samples t-test with normality check, descriptives, effect size and Wilcoxon)
+*Figure 4. Jamovi output: paired samples t-test (SUS_B, SUS_A) with Wilcoxon, normality test, descriptives and effect size.*
+
+**[Jamovi screenshot]**
 
 ### Interpretation
 
-The differences pass the normality check (Shapiro-Wilk p = 0.113), so the paired t-test is appropriate. **Since p = 0.0013 < α = 0.05, we reject H0: on this simulated dataset, Design B's mean SUS score (66.75) is significantly higher than Design A's (48.50).** The mean difference is 18.25 points (95 % CI 9.25 to 27.25) and the effect is large (d = 1.45). The Wilcoxon signed-rank test agrees (p = 0.008).
+The differences pass the normality check (Shapiro-Wilk p = 0.113 > 0.05), so the paired t-test is appropriate.
+
+**Since p = 0.001 < α = 0.05, the result is significant. There is evidence to reject the null hypothesis H0: on this simulated dataset, there is a significant difference in SUS scores between the two designs (significant at the 95 % confidence level), and Design B's mean SUS score (66.75) is higher than Design A's (48.50).**
+
+The mean difference is 18.25 points (95 % CI 9.25 to 27.25) and the effect is large (d = 1.45). The Wilcoxon signed-rank test agrees (p < 0.05).
 
 This conclusion is limited to the simulated responses. It shows that the experimental method and analysis work, but it is **not evidence that real users would find Design B more usable**. Fifteen of the 20 scores are imaginary, and a real study with human participants is needed to support that claim.
 
@@ -220,11 +262,18 @@ SUS questionnaire (Google Forms): https://docs.google.com/forms/d/e/1FAIpQLSdQvY
 
 ## Appendices
 
-- **Appendix A: TA approval of simulated responses.** [to be added: the TA's written approval]
-- **Appendix B: Jamovi output.** [to be added: full Jamovi output screenshots]
-- **Appendix C: Form questions.**
-  - Page 1: participant code; "Which version did you just use?" (Version K / Version M); "Was this the first or second version you used?" (First / Second); "Which tasks did you complete?" (T1–T4 checkboxes).
-  - Page 2 (System Usability Scale), each item 1 = Strongly disagree … 5 = Strongly agree:
+### Appendix A: TA approval of simulated responses
+
+**[TA approval screenshot]**
+
+### Appendix B: Jamovi output
+
+**[Jamovi screenshot, full output]**
+
+### Appendix C: Form questions
+
+- Page 1: participant code; "Which version did you just use?" (Version K / Version M); "Was this the first or second version you used?" (First / Second); "Which tasks did you complete?" (T1–T4 checkboxes).
+- Page 2 (System Usability Scale), each item 1 = Strongly disagree … 5 = Strongly agree:
     1. I think that I would like to use this system frequently.
     2. I found the system unnecessarily complex.
     3. I thought the system was easy to use.
@@ -235,5 +284,6 @@ SUS questionnaire (Google Forms): https://docs.google.com/forms/d/e/1FAIpQLSdQvY
     8. I found the system very awkward to use.
     9. I felt very confident using the system.
     10. I needed to learn a lot of things before I could get going with this system.
-  - Page 3: "Anything that was confusing or that you liked?" (optional).
-- **Supporting files** in `docs/ms4/`: `study-protocol.md` (run log, void rows, row selection), `sus-jamovi.csv`, `design-b-changelog.md`, `heuristic-evaluation-design-a.md`, `heuristic-audit-design-b-independent.md`, `screenshots/`.
+- Page 3: "Anything that was confusing or that you liked?" (optional).
+
+**Supporting files** in `docs/ms4/`: `study-protocol.md` (run log, void rows, row selection), `sus-jamovi.csv`, `design-b-changelog.md`, `heuristic-evaluation-design-a.md`, `heuristic-audit-design-b-independent.md`, `screenshots/`.

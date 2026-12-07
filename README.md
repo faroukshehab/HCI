@@ -10,6 +10,7 @@ The prototype addresses a gap found in our user research: grading paper work and
 
 ## Contents
 
+- [MS4 usability study: Design A vs Design B](#ms4-usability-study-design-a-vs-design-b)
 - [Main features](#main-features)
 - [Technology stack](#technology-stack)
 - [Prerequisites](#prerequisites)
@@ -21,6 +22,55 @@ The prototype addresses a gap found in our user research: grading paper work and
 - [Project structure](#project-structure)
 - [Known limitations](#known-limitations)
 - [Team](#team)
+
+## MS4 usability study: Design A vs Design B
+
+The MS4 assignment compares the Milestone 3 prototype (**Design A**) with a redesign made by applying Nielsen's 10 heuristics and the course's design rules (**Design B**). The two designs differ only in the interface: data, content, features and system rules are identical.
+
+**Branches and tags**
+
+| Ref | What it is | Study label |
+|---|---|---|
+| `main` | The Milestone 3 prototype as submitted | – |
+| tag `ms3-submitted` | The exact MS3 submission | – |
+| `study/design-a` | Design A: the MS3 prototype plus only the label "Version K" | Version K |
+| `study/design-b` | Design B: the redesign, the study harness and all MS4 documents (this branch) | Version M |
+| `chore/unused-code-cleanup` | Removal of unused code, kept apart from the study branches | – |
+
+**Running both designs side by side.** Use two worktrees, one per branch, run `npm install` in each, then start each one on its own port:
+
+```bash
+git worktree add ../brightpath-design-a study/design-a
+```
+
+```bash
+cd ../brightpath-design-a && npm install && PORT=8443 npm run dev
+```
+
+```bash
+git worktree add ../brightpath-design-b study/design-b
+```
+
+```bash
+cd ../brightpath-design-b && npm install && PORT=8444 npm run dev
+```
+
+Design A then runs at http://localhost:8443 and Design B at http://localhost:8444. Each design stores its data under its own key, so the two never mix in one browser. For the study builds (production builds served on the same ports), run `docs/ms4/harness/serve.sh start` from the Design B worktree; it expects the worktree layout above.
+
+**Study documents** (in `docs/ms4/` on `study/design-b`)
+
+| File | Contents |
+|---|---|
+| `report.md` | The MS4 report (experiment, hypotheses, test, results, form link) |
+| `study-protocol.md` | Order table, personas, tasks, expected answers, the full run log and which form rows count |
+| `sus-jamovi.csv` | SUS scores for Jamovi (Participant, Order, SUS_A, SUS_B, Diff) |
+| `heuristic-evaluation-design-a.md` | Heuristic evaluation of Design A |
+| `design-b-proposal.md`, `design-b-changelog.md` | The redesign plan and every change (B-01…B-28, M01–M74) |
+| `heuristic-audit-design-b.md`, `heuristic-audit-design-b-independent.md` | Self-audit and three-evaluator independent audit of Design B |
+| `create-sus-form.gs` | Apps Script that creates the SUS Google Form |
+| `harness/` | Headless-Chrome study harness (`bctl`) and the server script (`serve.sh`) |
+
+The questionnaire data are simulated responses (TA-approved); see the report's disclosure.
 
 ## Main features
 
