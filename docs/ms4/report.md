@@ -61,12 +61,16 @@ The process had three steps:
 | Measure | Design A | Design B |
 |---|---|---|
 | Clicks for T1, send work (from the role's Home) | 7 | 6 |
-| Clicks for T2, review Lina's work | about 10 | about 8 |
+| Clicks for T2, review Lina's work | 10 | 8 |
 | Clicks for T3, result and help | 6 | 6 (the help ladder is a feature and stays) |
 | Clicks for T4, parent finds score, topics and message | 1 | 0 (all on Home) |
-| Share of text under 14 px, teacher and parent pages | 37–67 % | 1–12 % |
+| Share of text under 14 px, teacher pages and dialogs (20) | 35–77 % | 0–4 % |
+| Share of text under 14 px, parent pages (4) | 9–41 % | 0 % |
+| Share of text under 14 px, student pages and dialogs (7), incl. bell | 0–87 % | 0–1 % |
 | Field-border contrast / focus-ring contrast | 1.7:1 / 2.3:1 | 4.0:1 / 6.9:1 |
 | Button height | 40 px | 44 px (48 px for main targets) |
+
+Text sizes are from the final census of every page at 1280 × 800 (same script and fresh data for A and B; 1440 × 900 gives the same numbers). Across all 31 page states, A ranges from 0 to 87 % and B from 0 to 4 %.
 
 **Independent audit of B.** Three evaluators audited B blind. Each covered 31 screens and states against H1–H10 and had not seen the others' results or the design documents. They are AI-assistant subagents that share one model, so they are not human experts.
 - Their 150 findings merged into **71 distinct problems**: 0 at severity 4, 6 at severity 3, 41 at severity 2 and 24 at severity 1.
