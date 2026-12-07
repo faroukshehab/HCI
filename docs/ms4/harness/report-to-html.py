@@ -28,5 +28,18 @@ img { max-width: 100%; }
 blockquote { border-left: 3px solid #555; margin: 8pt 0; padding: 4pt 10pt; background: #f4f4f4; }
 code { font-size: 9pt; } hr { border: 0; border-top: 1px solid #bbb; margin: 14pt 0; }
 em { color: #333; }
+.cover { text-align: center; page-break-after: always; padding-top: 8mm; font-family: Helvetica, Arial, sans-serif; }
+.cover p { margin: 0; }
+.c-uni { font-size: 15pt; font-weight: bold; margin-bottom: 8pt !important; }
+.c-fac { font-size: 11pt; line-height: 1.6; }
+.c-course { font-size: 12pt; font-weight: bold; margin-top: 18pt !important; }
+.c-term { font-size: 11pt; margin-top: 3pt !important; }
+.c-title { font-size: 21pt; line-height: 1.3; margin: 26pt 0 14pt; border: 0; }
+.c-ms { font-size: 14pt; font-weight: bold; }
+.c-team { font-size: 12.5pt; font-weight: bold; margin: 24pt 0 22pt !important; }
+.c-table { width: 100%; font-size: 10.5pt; }
+.c-table th { background: #000; color: #fff; text-align: center; padding: 7pt; border: 1px solid #000; }
+.c-table td { text-align: center; padding: 7pt; border: 1px solid #ccc; }
+.c-staff { font-size: 10.5pt; line-height: 1.8; margin-top: 26pt !important; }
 """
 open(out, "w", encoding="utf-8").write(f"<!doctype html><html><head><meta charset='utf-8'><title>Brightpath MS4 report</title><style>{css}</style></head><body>{html}</body></html>")

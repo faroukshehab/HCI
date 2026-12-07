@@ -1,10 +1,25 @@
+<div class="cover">
+<p class="c-uni">German University in Cairo (GUC)</p>
+<p class="c-fac">Faculty of Engineering and Applied Science<br>Computer Science and Engineering Department</p>
+<p class="c-course">CSEN 909 – Human Computer Interaction</p>
+<p class="c-term">Winter 2026</p>
+<h1 class="c-title">AI-Powered Personalized Assessment<br>and Learning Gap Detection for Children</h1>
+<p class="c-ms">Milestone 4 – Prototype Evaluation and Experiment Design</p>
+<p class="c-team">Team Name: AHMEDELDAFRAWY</p>
+<table class="c-table">
+<thead><tr><th>Name</th><th>Student ID</th><th>Tutorial</th></tr></thead>
+<tbody>
+<tr><td>Farouk Shehab</td><td>58-0361</td><td>8</td></tr>
+<tr><td>Sherief Mansour</td><td>58-10957</td><td>8</td></tr>
+<tr><td>Massa Eldebs</td><td>58-0985</td><td>9</td></tr>
+<tr><td>Seifeldin Hassan</td><td>58-6034</td><td>10</td></tr>
+<tr><td>Seifeldin Elsaid</td><td>58-1711</td><td>8</td></tr>
+</tbody>
+</table>
+<p class="c-staff">Instructor: Dr. Aya Salama<br>TAs: Sama Soliman / Aml Yasser<br>Submission Date: December 2026</p>
+</div>
+
 # Brightpath: Prototype Evaluation and Experiment Design
-
-**CSEN 909 Human Computer Interaction, Winter 2026: Assignment (Milestone 4)**
-
-| Team name | Member(s) | ID(s) | Tutorial no. | Email(s) |
-|---|---|---|---|---|
-| [team name] | [name] | [ID] | [tutorial] | [email] |
 
 > **Data disclosure.** All questionnaire data in this report are **simulated responses (TA-approved)**. No real participants took part. Simulated persona agents produced the 20 counted SUS responses. Only 5 of these came from an observed agent session in the app; the other 15 are imaginary. The statistical test therefore demonstrates the method on a simulated dataset. It is not evidence about real users.
 
