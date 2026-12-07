@@ -21,8 +21,6 @@
 
 # Brightpath: Prototype Evaluation and Experiment Design
 
-> **Data disclosure.** All questionnaire data in this report are **simulated responses (TA-approved)**. No real participants took part. Simulated persona agents produced the 20 counted SUS responses. Only 5 of these came from an observed agent session in the app; the other 15 are imaginary. The statistical test therefore demonstrates the method on a simulated dataset. It is not evidence about real users.
-
 ---
 
 ## Introduction
@@ -268,6 +266,19 @@ This conclusion is limited to the simulated responses. It shows that the experim
   - the pilot run P00 and the observed agent session P01 K;
   - the 15 imaginary persona responses submitted to the form.
 - All AI conversation histories are submitted with the deliverables, as the project description requires.
+
+---
+
+## Conclusion: hypothesis decision
+
+| Item | Value |
+|---|---|
+| Test | Paired samples t-test (SUS_B vs SUS_A), N = 10 |
+| Result | t(9) = 4.59, **p = .001** |
+| Significance level | α = 0.05 |
+| Decision | p = .001 < α = 0.05 → **H0 is rejected** and **H1 is accepted** |
+
+**Since p = .001 < α = 0.05, we reject the null hypothesis H0 and accept the alternative hypothesis H1: there is a significant difference in usability (SUS score) between Design A and Design B, and Design B scored higher (mean 66.8 vs 48.5).** This holds for the simulated responses used in this study.
 
 ---
 
