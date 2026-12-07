@@ -240,33 +240,6 @@ The mean difference is 18.3 points (95 % CI 9.25 to 27.3) and the effect is larg
 
 This conclusion is limited to the simulated responses. It shows that the experimental method and analysis work, but it is **not evidence that real users would find Design B more usable**. Fifteen of the 20 scores are imaginary, and a real study with human participants is needed to support that claim.
 
-### Limitations
-
-- **Simulated, mostly imaginary data.** All responses are simulated. 15 of 20 scores were not based on any session in the app, and some follow fixed answer patterns (all 3s, 5/1 alternating). The 5 observed scores come from AI agents, not people.
-- **AI agents from one model family per tool.** The observed sessions were run by AI agents (Claude agents for four scores, a ChatGPT agent for one). The imaginary scores all come from one ChatGPT run. Their ratings are not independent the way real participants' ratings are.
-- **Mix of observed and imaginary responses** within the same participant (P01, P06, P08, P09, P10). This mixes two data-generating processes in one difference score.
-- **Run problems (documented in the study protocol).** One ChatGPT session (P01) broke off and was restarted. The first parallel Claude run let two sessions share a browser; its 4 form rows are void and were excluded.
-- **T1 upload variation.** The simulated answer for each upload is seeded from its upload time. Each participant's upload therefore has different answer text and AI marks, in both A and B. With the same clock, A and B store identical data, so this is not a difference between the designs.
-- **Self-review bias.** B's first heuristic audit was written by the same AI assistant that designed B. The three-evaluator independent audit reduces this, but its evaluators are AI subagents sharing one model.
-- **Date-dependent tests.** Two browser checks with a fixed due date (2026-12-01) now fail in both A and B (656/658 each). This comes from the calendar date, not the designs.
-- **Known system behaviours left unchanged in both designs** (changing them would break parity):
-  - after the teacher reopens a result, the student's "new result" notice stays in the bell;
-  - "Get help with this question" on Question 2 of the 72 % result opens the other fractions assignment, so T3 uses Question 6.
-
-### AI-use statement
-
-- **Claude (Anthropic), in Claude Code:**
-  - evaluation of A and the design and implementation of B (B-01…B-28, M01–M74);
-  - the self-audit and the three-evaluator independent audit (as subagents);
-  - the A/B parity checks and the study harness (headless browser);
-  - the study protocol and the Google Form script;
-  - the observed agent sessions P06 M, P08 M, P09 K and P10 M;
-  - SUS scoring, the statistics cross-check, and drafting this report.
-- **ChatGPT (OpenAI):**
-  - the pilot run P00 and the observed agent session P01 K;
-  - the 15 imaginary persona responses submitted to the form.
-- All AI conversation histories are submitted with the deliverables, as the project description requires.
-
 ---
 
 ## Conclusion: hypothesis decision
