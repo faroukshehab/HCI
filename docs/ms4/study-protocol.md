@@ -43,21 +43,21 @@ P00 = pilot (not counted).
 Start: open the version's URL in a fresh browser context.
 Switch roles with the role control in the sidebar when a task says so.
 
-**T1 (student):** Switch to the student Omar Hassan. Send your work for "Science: Plants & Life Cycles". Use the sample exam file the
+**T1 (student):** Switch to the student role (the student is Omar Hassan). Send your work for "Science: Plants & Life Cycles". Use the sample exam file the
 app offers, choose English, and say how sure you felt for each question (any answer). Make sure
 it is actually sent.
 
 **T2 (teacher):** Switch to the teacher. Open the submissions waiting for review and open
 Lina Adel's work for "Fractions in Everyday Life". Do NOT review any other student.
-- Check the scanned text of every question and fix the typing mistake in Question 2
+- Check the scanned text of each of Lina's 4 questions and fix the typing mistake in Question 2
   ("biggcr" should be "bigger").
-- Check the mark of every question (change nothing).
+- Look at the mark of each question and keep it as it is (don't change any mark).
 - Replace the feedback of Question 2 with:
   "Correct answer. Next time, explain how you compared the two fractions."
 - Confirm the learning gap. Dismiss the red flag (you decide no follow-up is needed).
 - Make the results visible to Lina.
 
-**T3 (student):** Switch to the student. Open your newest result for "Fractions in Everyday Life"
+**T3 (student):** Switch to the student. Open your newest result for "Fractions in Everyday Life" (shared Nov 10)
 and read your teacher's feedback. Then ask your teacher for help with Question 6
 (Mia and Ben's cake). What you tried: "I added 1 and 2 and got 3."
 Your question: "Is it 3/10 or 3/5?"
@@ -84,6 +84,14 @@ Write (a)–(c) in your log.
 One agent runs both versions in K→M order. Check: every task is completable in both; T2 lands on
 Lina (not the top "Omar Hassan · Plants" upload); T4 answers match the seeded data; form
 submission works; timing fits. Fix task wording only, never the apps, and record any change here.
+
+## Pilot P00 (run 7 December 2026, not counted)
+- Ran K then M in fresh browser contexts with the study harness (`docs/ms4/harness/`). All four tasks completed in both versions; T2 opened Lina Adel's work in both; the T4 answers matched the expected answers in both; the Question 1/2 text glitch seen once in the audit did not appear.
+- Task wording changed after the pilot (same text for both versions; the apps were not changed):
+  - T1: "Switch to the student Omar Hassan" → "Switch to the student role (the student is Omar Hassan)": the student role has no student to choose.
+  - T2: "every question" → "each of Lina's 4 questions"; "Check the mark of every question (change nothing)" → "Look at the mark of each question and keep it as it is (don't change any mark)": neither version has a separate mark check.
+  - T3: added "(shared Nov 10)" to "your newest result for 'Fractions in Everyday Life'": Version M names the result "Fractions check" with the unit underneath.
+- Task times of automated participants are seconds per task (K 13–55 s, M 7–44 s); report them only descriptively.
 
 ## Changes after the task checks (before the pilot)
 - Start: fresh contexts open as the teacher in both versions, so T1 now begins with "Switch to the student Omar Hassan".
