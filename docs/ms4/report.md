@@ -100,7 +100,7 @@ The process had three steps:
 
 ### a) Participants
 
-- **10 participants, P01–P10, all simulated (TA-approved).** Each one played a persona and used both designs (within-subjects). A pilot, P00, was run first and is not counted.
+- **10 participants, P01–P10, all simulated.** Each one played a persona and used both designs (within-subjects). A pilot, P00, was run first and is not counted.
 - **Observed vs imaginary.** 5 of the 20 counted scores come from an observed agent session in the app: P01 K (a ChatGPT browser session), and P06 M, P08 M, P09 K and P10 M (Claude agents using a headless-browser harness with a fresh profile per session). The other 15 scores are imaginary: ChatGPT submitted them as persona responses without a session, each marked "Synthetic persona response for coursework; hypothetical, not observed." Some follow fixed answer patterns (e.g. all 3s, or 5/1 alternating).
 
 | P | Persona | Order |
@@ -180,7 +180,7 @@ The test was chosen with the tutorial's three questions:
 
 ## 4. Results
 
-**Per-participant SUS scores (simulated responses, TA-approved)**
+**Per-participant SUS scores (simulated responses)**
 
 | P | Order | SUS A (K) | SUS B (M) | Diff (B − A) | Source |
 |---|---|---|---|---|---|
@@ -242,7 +242,7 @@ This conclusion is limited to the simulated responses. It shows that the experim
 
 ### Limitations
 
-- **Simulated, mostly imaginary data.** All responses are simulated (TA-approved). 15 of 20 scores were not based on any session in the app, and some follow fixed answer patterns (all 3s, 5/1 alternating). The 5 observed scores come from AI agents, not people.
+- **Simulated, mostly imaginary data.** All responses are simulated. 15 of 20 scores were not based on any session in the app, and some follow fixed answer patterns (all 3s, 5/1 alternating). The 5 observed scores come from AI agents, not people.
 - **AI agents from one model family per tool.** The observed sessions were run by AI agents (Claude agents for four scores, a ChatGPT agent for one). The imaginary scores all come from one ChatGPT run. Their ratings are not independent the way real participants' ratings are.
 - **Mix of observed and imaginary responses** within the same participant (P01, P06, P08, P09, P10). This mixes two data-generating processes in one difference score.
 - **Run problems (documented in the study protocol).** One ChatGPT session (P01) broke off and was restarted. The first parallel Claude run let two sessions share a browser; its 4 form rows are void and were excluded.
