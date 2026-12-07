@@ -1,0 +1,3 @@
+#!/bin/bash
+# Wrapper for bctl.mjs (Node 20 needs --experimental-websocket).
+exec node --experimental-websocket "$(cd "$(dirname "$0")" && pwd)/bctl.mjs" "$@"

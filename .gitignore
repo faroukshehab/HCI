@@ -29,3 +29,4 @@ logs/
 
 # MS4 screenshots are kept locally (Git LFS is not installed)
 /docs/ms4/screenshots/
+/docs/ms4/study-logs/
