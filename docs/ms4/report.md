@@ -276,15 +276,9 @@ This conclusion is limited to the simulated responses. It shows that the experim
 | Test | Paired samples t-test (SUS_B vs SUS_A), N = 10 |
 | Result | t(9) = 4.59, **p = .001** |
 | Significance level | α = 0.05 |
-| Decision | p = .001 < α = 0.05 → **H0 is rejected** and **H1 is accepted** |
+| Decision | p = .001 < α = 0.05 → significant; **H0 rejected in favour of H1** |
 
-**Since p = .001 < α = 0.05, we reject the null hypothesis H0 and accept the alternative hypothesis H1: there is a significant difference in usability (SUS score) between Design A and Design B, and Design B scored higher (mean 66.8 vs 48.5).** This holds for the simulated responses used in this study.
-
----
-
-## 5. Questionnaire Link
-
-SUS questionnaire (Google Forms): https://docs.google.com/forms/d/e/1FAIpQLSdQvYoGX3zh3jkLokL72k10XH82L0A3CE4iiBaxXDITqBZ9jQ/viewform
+**Since p = .001 < α = 0.05, the result is significant. There is evidence to reject the null hypothesis H0 in favour of the alternative hypothesis H1. We conclude that there is a meaningful difference in usability (SUS score) between Design A and Design B, with Design B scoring higher (mean 66.8 vs 48.5). This holds for the simulated responses used in this study.**
 
 ---
 
@@ -300,16 +294,22 @@ SUS questionnaire (Google Forms): https://docs.google.com/forms/d/e/1FAIpQLSdQvY
 
 - Page 1: participant code; "Which version did you just use?" (Version K / Version M); "Was this the first or second version you used?" (First / Second); "Which tasks did you complete?" (T1–T4 checkboxes).
 - Page 2 (System Usability Scale), each item 1 = Strongly disagree … 5 = Strongly agree:
-    1. I think that I would like to use this system frequently.
-    2. I found the system unnecessarily complex.
-    3. I thought the system was easy to use.
-    4. I think that I would need the support of a technical person to be able to use this system.
-    5. I found the various functions in this system were well integrated.
-    6. I thought there was too much inconsistency in this system.
-    7. I would imagine that most people would learn to use this system very quickly.
-    8. I found the system very awkward to use.
-    9. I felt very confident using the system.
-    10. I needed to learn a lot of things before I could get going with this system.
+  1. I think that I would like to use this system frequently.
+  2. I found the system unnecessarily complex.
+  3. I thought the system was easy to use.
+  4. I think that I would need the support of a technical person to be able to use this system.
+  5. I found the various functions in this system were well integrated.
+  6. I thought there was too much inconsistency in this system.
+  7. I would imagine that most people would learn to use this system very quickly.
+  8. I found the system very awkward to use.
+  9. I felt very confident using the system.
+  10. I needed to learn a lot of things before I could get going with this system.
 - Page 3: "Anything that was confusing or that you liked?" (optional).
 
 **Supporting files** in `docs/ms4/`: `study-protocol.md` (run log, void rows, row selection), `sus-jamovi.csv`, `design-b-changelog.md`, `heuristic-evaluation-design-a.md`, `heuristic-audit-design-b-independent.md`, `screenshots/`.
+
+---
+
+## 5. Questionnaire Link
+
+SUS questionnaire (Google Forms): https://docs.google.com/forms/d/e/1FAIpQLSdQvYoGX3zh3jkLokL72k10XH82L0A3CE4iiBaxXDITqBZ9jQ/viewform
