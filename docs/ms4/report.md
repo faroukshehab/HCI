@@ -134,7 +134,7 @@ The process had three steps:
 
 - **Scoring:** odd items give (score − 1), even items give (5 − score); the sum × 2.5 gives a 0–100 SUS score.
 - **Data file:** `sus-jamovi.csv` (columns Participant, Order, SUS_A, SUS_B, Diff = B − A).
-- **Analysis:** a paired samples t-test in Jamovi, cross-checked in Python (SciPy 1.17).
+- **Analysis:** a paired samples t-test in Jamovi (Appendix B), cross-checked in Python (SciPy 1.17).
 
 ### d) Design paradigm, control variables and sample size
 
@@ -203,9 +203,11 @@ The test was chosen with the tutorial's three questions:
 
 | | Mean | SD | Median | SE |
 |---|---|---|---|---|
-| SUS A | 48.50 | 19.87 | 52.5 | 6.28 |
-| SUS B | 66.75 | 18.41 | 75.0 | 5.82 |
-| Diff (B − A) | 18.25 | 12.59 | 22.5 | 3.98 |
+| SUS A | 48.5 | 19.9 | 52.5 | 6.28 |
+| SUS B | 66.8 | 18.4 | 75.0 | 5.82 |
+| Diff (B − A) | 18.3 | 12.6 | 22.5 | 3.98 |
+
+(Means are rounded as in Jamovi; unrounded: A 48.50, B 66.75, difference 18.25.)
 
 **Jamovi steps** (as in the tutorial, adapted for paired data):
 1. Variables tab: define `Participant` and `Order` (nominal), and `SUS_A` and `SUS_B` (continuous).
@@ -218,25 +220,25 @@ The test was chosen with the tutorial's three questions:
 
 | Test | Result |
 |---|---|
-| Shapiro-Wilk on Diff | W = 0.874, p = 0.113 (> 0.05, so normality is not rejected) |
-| Paired t-test (B − A) | t(9) = 4.59, p = 0.001 (exact value 0.0013) |
-| 95 % CI of the mean difference | 9.25 to 27.25 SUS points |
-| Effect size (Cohen's d, paired) | d = 1.45 |
-| Wilcoxon signed-rank | W = 52.5 (sum of positive ranks; 2.5 for A − B), p = 0.008 (exact) / 0.012 (normal approximation with continuity correction) |
+| Shapiro-Wilk on Diff | W = 0.874, p = .112 (> 0.05, so normality is not rejected) |
+| Paired t-test (B − A) | t(9) = 4.59, p = .001; mean difference 18.3 (SE 3.98) |
+| 95 % CI of the mean difference | 9.25 to 27.3 SUS points |
+| Effect size (Cohen's d, paired) | d = 1.45 (95 % CI 0.527 to 2.34) |
+| Wilcoxon signed-rank | W = 52.5, p = .012; rank-biserial correlation 0.909 |
 
-The pair was entered in Jamovi as SUS_B, SUS_A, so Jamovi computes B − A and the signs are positive, as above.
+Values are as reported by Jamovi (pair entered as SUS_B, SUS_A, so Jamovi computes B − A and the signs are positive). A cross-check in Python (SciPy 1.17) gave the same t, df, d and confidence interval; its Shapiro-Wilk p (0.1125) and Wilcoxon p (0.008 exact, 0.012 with a continuity correction) differ only in rounding and method, and the report uses Jamovi's values.
 
 *Figure 4. Jamovi output: paired samples t-test (SUS_B, SUS_A) with Wilcoxon, normality test, descriptives and effect size.*
 
-**[Jamovi screenshot]**
+![Jamovi output: paired samples t-test, normality test and descriptives](screenshots/jamovi.png)
 
 ### Interpretation
 
-The differences pass the normality check (Shapiro-Wilk p = 0.113 > 0.05), so the paired t-test is appropriate.
+The differences pass the normality check (Shapiro-Wilk p = .112 > 0.05), so the paired t-test is appropriate.
 
-**Since p = 0.001 < α = 0.05, the result is significant. There is evidence to reject the null hypothesis H0: on this simulated dataset, there is a significant difference in SUS scores between the two designs (significant at the 95 % confidence level), and Design B's mean SUS score (66.75) is higher than Design A's (48.50).**
+**Since p = .001 < α = 0.05, the result is significant. There is evidence to reject the null hypothesis H0: on this simulated dataset, there is a significant difference in SUS scores between the two designs (significant at the 95 % confidence level), and Design B's mean SUS score (66.8) is higher than Design A's (48.5).**
 
-The mean difference is 18.25 points (95 % CI 9.25 to 27.25) and the effect is large (d = 1.45). The Wilcoxon signed-rank test agrees (p < 0.05).
+The mean difference is 18.3 points (95 % CI 9.25 to 27.3) and the effect is large (d = 1.45). The Wilcoxon signed-rank test agrees (W = 52.5, p = .012).
 
 This conclusion is limited to the simulated responses. It shows that the experimental method and analysis work, but it is **not evidence that real users would find Design B more usable**. Fifteen of the 20 scores are imaginary, and a real study with human participants is needed to support that claim.
 
@@ -283,7 +285,9 @@ SUS questionnaire (Google Forms): https://docs.google.com/forms/d/e/1FAIpQLSdQvY
 
 ### Appendix B: Jamovi output
 
-**[Jamovi screenshot, full output]**
+*Full Jamovi output (pair SUS_B, SUS_A); the original export is `jamovi-results.pdf`, submitted with this report.*
+
+![Jamovi output, full](screenshots/jamovi.png)
 
 ### Appendix C: Form questions
 
