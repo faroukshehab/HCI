@@ -120,4 +120,9 @@ Score each response: odd items (score − 1), even items (5 − score), sum × 2
 Export CSV: Participant, Order, SUS_A, SUS_B, Diff (B − A). Run the paired t-test in Jamovi.
 
 ## Form link
-(filled in at Step 4)
+Public questionnaire (Google Forms, no sign-in needed): https://docs.google.com/forms/d/e/1FAIpQLSdQvYoGX3zh3jkLokL72k10XH82L0A3CE4iiBaxXDITqBZ9jQ/viewform?hl=en
+
+Checked signed out on 7 December 2026 in a fresh browser without submitting:
+- Page 1: Participant code (short answer, required, help "e.g. P01"); "Which version did you just use?" Version K / Version M (required); "Was this the first or second version you used?" First / Second (required); "Which tasks did you complete?" four checkboxes (optional).
+- Page 2 "System Usability Scale": the ten SUS statements in the standard order with the course tutorial's wording (Tutorial 9, slide 38), each required, linear scale 1–5 labelled "Strongly disagree" … "Strongly agree".
+- Page 3 "Optional": "Anything that was confusing or that you liked?" (paragraph, optional), then Submit.
