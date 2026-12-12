@@ -1005,6 +1005,16 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
   const jumpTo = (id?: string) => { if (id) selectQuestion(id); };
   const signals = getLearningSignals(data, submission);
   const language = submission.language;
+  // B+ M48 (H1): when a changed mark resets a gap decision the teacher already made, say so at once (the reset itself is the unchanged gap rule).
+  const decisionsSeen = useRef<{ id: string; decisions: Record<string, string> }>({ id: submission.id, decisions: submission.learningGapDecisions ?? {} });
+  useEffect(() => {
+    const before = decisionsSeen.current;
+    const now = submission.learningGapDecisions ?? {};
+    decisionsSeen.current = { id: submission.id, decisions: now };
+    if (before.id !== submission.id || submission.status === "published") return;
+    const reset = Object.keys(now).filter((topic) => now[topic] === "pending" && (before.decisions[topic] === "confirmed" || before.decisions[topic] === "dismissed"));
+    if (reset.length) toast(`!The mark changed, so your decision on ${reset.map((topic) => `“${getTopicLabel(data, topic)}”`).join(", ")} was reset. Decide it again on Summary before sharing.`);
+  }, [submission.id, submission.status, submission.learningGapDecisions, data, toast]);
   const updateAnswer = (targetId: string, change: (item: AnswerRecord, question: QuestionDefinition) => AnswerRecord) => edit(submission.id, (current) => {
     const question = getSubmissionQuestions(data, current).find((item) => item.id === targetId);
     if (!question) return current;
