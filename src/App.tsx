@@ -1906,8 +1906,8 @@ function StudentHome({ data, onOpen, onOpenResult, onMarkSeen, onSendWork }: { d
         <dl className="doing-grid">
           <div><dt>Latest grade</dt><dd><strong>{getSubmissionProgress(data, latest)}%</strong><small>{shortTitle(getAssessment(data, latest.assessmentId).title)} · average {average}%</small></dd></div>
           <div><dt>Something to work on</dt><dd>{withSummary?.resultHighlights?.weakness ?? (practise[0] ?? "Nothing right now. Great!")}{!withSummary && practise.length > 1 ? `, ${practise.slice(1).join(", ")}` : ""}</dd></div>
-          {withSummary && <div><dt>Watch out for</dt><dd>{withSummary.resultHighlights!.recurringError}</dd></div>}
-          {withSummary && <div><dt>Your teacher will help with</dt><dd>{withSummary.resultHighlights!.support}</dd></div>}
+          {withSummary && <div><dt>Watch out for</dt><dd>{childWords(withSummary.resultHighlights!.recurringError)}</dd></div>}
+          {withSummary && <div><dt>Your teacher will help with</dt><dd>{childWords(withSummary.resultHighlights!.support)}</dd></div>}
         </dl>
         <div className="doing-actions"><Button className="secondary-button btn-sm" onClick={() => onOpenResult((withSummary ?? latest).id)}>See my result</Button><Button className="text-button" onClick={() => onOpen("Get help")}>Practise with hints</Button></div>
       </section>;
@@ -2070,8 +2070,8 @@ function ResultHighlights({ submission, onPractise }: { submission: SubmissionRe
   const h = submission.resultHighlights!;
   return <>
     <section className="card demo-section" aria-labelledby="hl-weakness"><h2 id="hl-weakness" className="section-title">Something to work on: {h.weakness}</h2><p>{h.weakness} is the part where you can grow the most right now. That’s okay: everyone has something to practise!</p></section>
-    <section className="card demo-section" aria-labelledby="hl-error"><h2 id="hl-error" className="section-title">Watch out for: {h.recurringError}</h2><p>Sometimes you picked the wrong fraction as the bigger one. A tip: if the bottom numbers are different, draw both fractions first. More pieces means each piece is smaller, so 1/4 is smaller than 1/2.</p></section>
-    <section className="card demo-section" aria-labelledby="hl-support"><h2 id="hl-support" className="section-title">Help from your teacher</h2><p><strong>{h.support}.</strong> Your teacher will help you practise a little more. You can start now with hints and examples.</p><Button className="primary-button" onClick={onPractise}><Icon name="sparkles"/> Practise fractions</Button></section>
+    <section className="card demo-section" aria-labelledby="hl-error"><h2 id="hl-error" className="section-title">Watch out for: {childWords(h.recurringError)}</h2><p>Sometimes you picked the wrong fraction as the bigger one. A tip: if the bottom numbers are different, draw both fractions first. More pieces means each piece is smaller, so 1/4 is smaller than 1/2.</p></section>
+    <section className="card demo-section" aria-labelledby="hl-support"><h2 id="hl-support" className="section-title">Help from your teacher</h2><p><strong>{childWords(h.support)}.</strong> Your teacher will help you practise a little more. You can start now with hints and examples.</p><Button className="primary-button" onClick={onPractise}><Icon name="sparkles"/> Practise fractions</Button></section>
   </>;
 }
 
@@ -2500,6 +2500,21 @@ function TaskHelpDialog({ role, onClose }: { role: string; onClose: () => void }
   </section></div>;
 }
 
+// B+ (M33, H2): words a 9-year-old reads. Stored teacher and flag wording is shown to the child in plain, kind words.
+const CHILD_WORDS: [RegExp, string][] = [
+  [/^Requires additional support in (.+)$/i, "A little more practice with $1"],
+  [/^Incorrect comparison of fractions$/i, "Picking the bigger fraction"],
+  [/^Additional Support$/i, "Help from your teacher"],
+  [/^Learning Recommendation$/i, "Something to practise"],
+];
+function childWords(text: string): string;
+function childWords(text: string | undefined): string | undefined;
+function childWords(text: string | undefined) {
+  if (!text) return text;
+  for (const [pattern, words] of CHILD_WORDS) if (pattern.test(text)) return text.replace(pattern, words);
+  return text;
+}
+
 const ROLE_KEY = "brightpath-demo-role";
 function storedRole(): Role {
   try { const value = window.sessionStorage.getItem(ROLE_KEY); return value === "Student" || value === "Parent" ? value : "Teacher"; } catch { return "Teacher"; }
@@ -2765,7 +2780,7 @@ export default function App() {
       ...reviewQueue.slice(0, 4).map((submission) => ({ id: "review-" + submission.id, kind: "review" as const, targetId: submission.id, title: getStudent(data, submission.studentId).name + " · " + getAssessment(data, submission.assessmentId).title.split(": ")[1], detail: queueState(data, submission) + " · " + dateLabel(submission.uploadedAt) })),
       ...data.helpRequests.filter((request) => request.kind === "teacher" && request.status === "open").slice(0, 3).map((request) => ({ id: "help-" + request.id, kind: "help" as const, targetId: request.id, title: getStudent(data, request.studentId).name + " asked for help", detail: "Waiting for your reply · " + getAssessment(data, request.assessmentId).title.split(": ")[1] + " · " + dateLabel(request.createdAt) })),
     ]
-    : role === "Student" ? studentNotes.map((item) => ({ id: item.id, kind: "note" as const, targetId: item.submissionId ?? item.helpRequestId, title: item.title, type: item.label ?? NOTIFICATION_WORDS[item.kind], message: item.kind === "reply" ? undefined : item.message, read: Boolean(item.readAt), view: item, demo: item.demo, actionLabel: item.action?.label, detail: [item.topicLabel ?? [item.assessmentId ? shortTitle(getAssessment(data, item.assessmentId).title) : "", item.topicKey ? getTopicLabel(data, item.topicKey) : ""].filter(Boolean).join(" · "), item.grade !== undefined ? `${item.grade}%` : "", dateLabel(item.createdAt)].filter(Boolean).join(" · ") })) : resultNotifications.slice(0, 6);
+    : role === "Student" ? studentNotes.map((item) => ({ id: item.id, kind: "note" as const, targetId: item.submissionId ?? item.helpRequestId, title: item.title, type: childWords(item.label) ?? NOTIFICATION_WORDS[item.kind], message: item.kind === "reply" ? undefined : item.message, read: Boolean(item.readAt), view: item, demo: item.demo, actionLabel: item.action?.label, detail: [childWords(item.topicLabel) ?? [item.assessmentId ? shortTitle(getAssessment(data, item.assessmentId).title) : "", item.topicKey ? getTopicLabel(data, item.topicKey) : ""].filter(Boolean).join(" · "), item.grade !== undefined ? `${item.grade}%` : "", dateLabel(item.createdAt)].filter(Boolean).join(" · ") })) : resultNotifications.slice(0, 6);
   // Student: one notification, or all of them, marked as read (saved; also clears the matching "new" markers).
   const markStudentRead = (ids?: string[]) => {
     if (!unreadCount(notificationsFor(data, DEMO_STUDENT_ID).filter((item) => !ids || ids.includes(item.id)))) return;
