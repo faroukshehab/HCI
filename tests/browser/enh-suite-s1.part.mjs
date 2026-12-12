@@ -52,7 +52,7 @@ if (FEATURES.includes("s1")) {
   check(P('recovered upload has answers, OCR text and a grade'), up.status === 'needs_review' && up.answers.length >= 4 && up.answers.every(a => a.extractedText && a.aiRationale));
   // E. Publish it properly; notifications per role
   await js(`await role('Teacher'); await go('Review submissions'); document.querySelector('.student-row').click(); await wait(250);
-    for (const b of [...document.querySelectorAll('.qnav-item')].filter(b => /Question/.test(b.textContent))) { b.click(); await wait(100); btn('.verification-actions .primary-button', 'verify').click(); await wait(100); }
+    for (const b of [...document.querySelectorAll('.qnav-item')].filter(b => /Question/.test(b.textContent))) { b.click(); await wait(100); await verifyQ(100); }
     btn('.qnav-item', 'Summary').click(); await wait(120); [...document.querySelectorAll('.decision-actions button')].filter(b => /Confirm/.test(b.textContent)).forEach(b => b.click()); await wait(150);`);
   check(P('publish enabled only after all checks'), await js(`return !document.querySelector('.review-actions .primary-button').disabled`));
   await js(`document.querySelector('.review-actions .primary-button').click(); await wait(120); btn('.dialog-actions button', 'Share results').click(); await wait(200);`);

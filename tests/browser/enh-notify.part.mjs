@@ -51,7 +51,7 @@ if (FEATURES.includes("notify")) {
       await js(`btn('.suggestion-changed button', 'Keep my mark').click(); await wait(200);`);
       check(`When the AI suggestion changes, "Keep my mark" keeps it explicitly and logs it (${w})`, await js(`const a = sub('${ID}').answers[0]; return /was kept for Question 1/.test(toastText()) && !a.suggestionChanged && a.teacherScore === ${newMark} && a.markHistory[a.markHistory.length - 1].by === 'keep-own'`), JSON.stringify(changed));
     } else check(`When the AI suggestion changes, "Keep my mark" keeps it explicitly and logs it (${w})`, false, 'suggestion did not change: ' + JSON.stringify(changed));
-    await js(`btn('.verification-actions .primary-button', 'verify').click(); await wait(200);`);
+    await js(`await verifyQ(200);`);
     // Question 2: accept the AI mark explicitly
     await js(`qnav(1).click(); await wait(200);`);
     await js(`const b = [...document.querySelectorAll('.mark-choice button')].find(x => /Accept|Use AI mark/.test(x.innerText)); b.click(); await wait(200);`);
@@ -59,7 +59,10 @@ if (FEATURES.includes("notify")) {
     // Unsaved feedback is not lost when moving on
     await js(`setVal(document.getElementById('teacher-feedback'), 'Gut erklärt!'); await wait(60); qnav(2).click(); await wait(200); qnav(1).click(); await wait(200);`);
     check(`Feedback typed but not explicitly saved is kept when moving to another question (${w})`, await js(`return document.getElementById('teacher-feedback').value === 'Gut erklärt!' && sub('${ID}').answers[1].teacherFeedback === 'Gut erklärt!'`));
-    for (const n of [1, 2, 3]) await js(`qnav(${n}).click(); await wait(150); btn('.verification-actions .primary-button', 'verify').click(); await wait(150);`);
+    // B+ (M01): text the scan is unsure about is not verified in one click; "Go back and compare" keeps it unverified
+    const unsure = await js(`for (const n of [1, 2, 3]) { qnav(n).click(); await wait(150); const i = n; if ((sub('${ID}').answers[i].ocrUncertain ?? []).length && !sub('${ID}').answers[i].verified) { btn('.verification-actions .primary-button', 'verify').click(); await wait(150); const d = document.querySelector('.confirm-dialog'); const shown = !!d && /Verify text the scan is unsure about/.test(d.innerText) && sub('${ID}').answers[i].ocrUncertain.every(w => d.innerText.includes(w)); btn('.confirm-dialog button', 'Go back and compare').click(); await wait(150); return { i, shown, still: !sub('${ID}').answers[i].verified && !document.querySelector('.confirm-dialog') }; } } return null;`);
+    check(`Verifying text the scan is unsure about asks first, names the words, and "Go back and compare" keeps it unverified (${w})`, !!unsure && unsure.shown && unsure.still, JSON.stringify(unsure));
+    for (const n of [1, 2, 3]) await js(`qnav(${n}).click(); await wait(150); await verifyQ(150);`);
     // Summary: overall performance, decisions, personal message
     await js(`btn('.qnav-item', 'Summary').click(); await wait(200);`);
     const sm = await js(`return { table: document.querySelectorAll('.question-table tbody tr').length, facts: document.querySelector('.overall-facts').innerText.replace(/\\n/g, ' '), publishDisabled: document.querySelector('.final-publish button').disabled, checklist: document.querySelector('.publish-checklist').innerText.replace(/\\n/g, ' ') }`);

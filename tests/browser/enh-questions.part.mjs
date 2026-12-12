@@ -57,7 +57,7 @@ if (FEATURES.includes("questions")) {
     const rev = await js(`return { prompt: document.querySelector('#question-title')?.textContent, ai: document.querySelector('.ai-hint')?.innerText, why: btn('details', 'Why the AI').innerText.replace(/\\n/g, ' ').slice(0, 900), publish: document.querySelector('.review-actions .primary-button').disabled }`);
     check(`Review: the teacher question is graded with its own criteria and still needs approval (${w})`, /wind speed/.test(rev.prompt ?? '') && /AI suggests\s+[0-4] \/ 4/.test(rev.ai ?? '') && /Names an anemometer|anemometer/.test(rev.why) && rev.publish, JSON.stringify(rev));
     await shot(`q7-review-own-question${tag}`, true); await record(`Review own question ${w}`);
-    await js(`setVal(document.querySelector('#extraction-text'), 'An anemometer, it spins round.'); document.querySelector('#extraction-text').blur(); await wait(150); btn('.verification-actions .primary-button', 'verify').click(); await wait(150);`);
+    await js(`setVal(document.querySelector('#extraction-text'), 'An anemometer, it spins round.'); document.querySelector('#extraction-text').blur(); await wait(150); await verifyQ(150);`);
     const fixed = await js(`return document.querySelector('.ai-hint')?.innerText.split(String.fromCharCode(10)).join(' ')`);
     check(`After the teacher corrects the scanned text, the teacher criteria give 3 / 4 (${w})`, /3 \/ 4/.test(fixed ?? ''), fixed);
     await js(`await go('Create assessment'); btn('.tabs button', 'My questions').click(); await wait(100);`);

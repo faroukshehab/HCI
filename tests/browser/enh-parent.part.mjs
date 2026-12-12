@@ -38,7 +38,7 @@ if (FEATURES.includes("parent")) {
     check(`Students page shows home practice (${w})`, await js(`return /practised at home 2×/.test(btn('.student-table-row', 'Omar').innerText)`));
     // Publishing still works the same; the parent then sees "Since your last visit"
     await js(`await go('Review submissions'); [...document.querySelectorAll('.student-row')].find(r => r.textContent.includes('Omar')).click(); await wait(250);
-      for (const n of [1,2,3,4]) { btn('.qnav-item', 'Question ' + n).click(); await wait(100); btn('.verification-actions .primary-button', 'verify').click(); await wait(100); }
+      for (const n of [1,2,3,4]) { btn('.qnav-item', 'Question ' + n).click(); await wait(100); await verifyQ(100); }
       btn('.qnav-item', 'Summary').click(); await wait(120); [...document.querySelectorAll('.decision-actions button')].filter(b => /Confirm/.test(b.textContent)).forEach(b => b.click()); await wait(150);`);
     const canPublish = await js(`return !document.querySelector('.review-actions .primary-button').disabled`);
     check(`Publishing gate unchanged: share becomes possible only after every check and decision (${w})`, canPublish);

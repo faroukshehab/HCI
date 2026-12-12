@@ -52,7 +52,7 @@ if (FEATURES.includes("s2")) {
   check(P('queue row shows "Draft x%" (not "AI x%") and a plain state'), /Draft mark \d+%/.test(row ?? '') && !/AI \d+%/.test(row ?? ''), row);
   await js(`[...document.querySelectorAll('.student-row')].find(r => /Plants/.test(r.innerText) && /Omar/.test(r.innerText) && /Draft/.test(r.innerText)).click(); await wait(250);`);
   check(P('question list tags marks as "AI draft"'), /AI draft/.test(await T('.question-nav')));
-  await js(`for (const b of [...document.querySelectorAll('.qnav-item')].filter(b => /Question/.test(b.textContent))) { b.click(); await wait(100); btn('.verification-actions .primary-button', 'verify').click(); await wait(100); }`);
+  await js(`for (const b of [...document.querySelectorAll('.qnav-item')].filter(b => /Question/.test(b.textContent))) { b.click(); await wait(100); await verifyQ(100); }`);
   check(P('after verifying, marks tagged "Approved"'), !/AI draft/.test(await js(`return document.querySelector('.question-nav').textContent`)) && /Checked/.test(await T('.question-nav')));
   await js(`btn('.qnav-item', 'Summary').click(); await wait(120); [...document.querySelectorAll('.decision-actions button')].filter(b => /Confirm/.test(b.textContent)).forEach(b => b.click()); await wait(150);`);
   const pub = `document.querySelector('.review-actions .primary-button')`;
@@ -67,7 +67,7 @@ if (FEATURES.includes("s2")) {
   await js(`btn('.qnav-item', 'Summary').click(); await wait(120); btn('.publish-checklist details', 'Items to do').open = true; await wait(60);`);
   const rail = await T('.publish-checklist');
   check(P('checklist explains the changed mark in words'), /Marks to re-check after a text fix \| 1 left/.test(rail) && /text changed after you approved/.test(rail), rail.slice(0, 260));
-  await js(`btn('.qnav-item', 'Question 1').click(); await wait(120); btn('.verification-actions .primary-button', 'verify').click(); await wait(120);`);
+  await js(`btn('.qnav-item', 'Question 1').click(); await wait(120); await verifyQ(120);`);
   check(P('re-verifying alone does NOT unblock (a choice is still required)'), await js(`return ${pub}.disabled`) && /1 thing to do/.test(await T('.review-actions')));
   check(P('the question shows "Choose a mark"'), /Choose a mark/.test(await T('.qnav-item.active')));
   await js(`btn('.suggestion-changed button', 'Keep my mark').click(); await wait(120);`);
