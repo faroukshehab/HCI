@@ -266,6 +266,18 @@ The mean difference is 18.3 points (95 % CI 9.25 to 27.3) and the effect is larg
 
 This conclusion is limited to the simulated responses. It shows that the experimental method and analysis work, but it is **not evidence that real users would find Design B more usable**. Fifteen of the 20 scores are imaginary, and a real study with human participants is needed to support that claim.
 
+
+### Post-study improvements (not part of the SUS comparison)
+
+After the study, the violations still open in Design B were worked on in a separate version, B+, on its own branch (`post-study/design-b-plus`); the tested Design B and Design A were not changed. B+ changes wording, feedback and some features, but keeps the teacher-approval rule before sharing, what students and parents can see, the grading and the saved-data backups exactly as in B. The same three blind evaluators re-checked only the cells they had still marked as violations, and the violation cells fell from 65 in B to 36 in B+ (8 of severity 2 and 28 of severity 1; none higher). **B+ was not evaluated with SUS: the hypothesis test, the descriptive statistics and all study numbers in this report use Design B as tested.**
+
+<div style="break-inside: avoid; page-break-inside: avoid;">
+<table>
+<thead><tr><th>Heuristic</th><th>Violations A</th><th>Violations B (tested)</th><th>Violations B+ (after the study)</th></tr></thead><tbody>
+<tr><td>H1</td><td>14</td><td>8</td><td>4</td></tr><tr><td>H2</td><td>17</td><td>13</td><td>9</td></tr><tr><td>H3</td><td>10</td><td>6</td><td>5</td></tr><tr><td>H4</td><td>22</td><td>17</td><td>4</td></tr><tr><td>H5</td><td>9</td><td>4</td><td>3</td></tr><tr><td>H6</td><td>9</td><td>6</td><td>5</td></tr><tr><td>H7</td><td>2</td><td>1</td><td>0</td></tr><tr><td>H8</td><td>9</td><td>7</td><td>4</td></tr><tr><td>H9</td><td>1</td><td>1</td><td>1</td></tr><tr><td>H10</td><td>5</td><td>2</td><td>1</td></tr><tr><td><strong>All (310 cells)</strong></td><td><strong>98</strong></td><td><strong>65</strong></td><td><strong>36</strong></td></tr>
+</tbody></table>
+</div>
+
 ---
 
 ## Conclusion: hypothesis decision
