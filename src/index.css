@@ -1440,3 +1440,4 @@ html:has(.step-bar) { scroll-padding-bottom: 0; }
 .support-summary .sum-label { font-style: normal; }
 /* B+ M24 (H4): the colour rules above use the background shorthand, which reset the arrow's size and position, so the arrow tiled over the whole menu and hid its label. Restore them, and give the menu square-ish corners so it reads as a control, not a status pill. */
 .difficulty-select.ok, .difficulty-select.info, .difficulty-select.warn { background-size: 5px 5px, 5px 5px; background-position: calc(100% - 13px) 50%, calc(100% - 8px) 50%; background-repeat: no-repeat; border-radius: 8px; }
+.question-nav .share-check { margin: 6px 0 0; border-bottom: 0; border-top: 1px solid var(--border); }
