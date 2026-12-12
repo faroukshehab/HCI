@@ -2104,7 +2104,7 @@ function StudentProgress({ data, openId, onOpen, onPractise }: { data: Assessmen
       <section className="card result-summary" aria-label="Your grade"><ScoreRing score={percent} size="large"/><div><strong>Your grade: {percent}%</strong><span>{getSubmissionScore(data,open)} / {getSubmissionMaxScore(data,open)} marks · Checked by your teacher</span></div></section>
       {open.demo && <p className="demo-note" role="note"><span className="demo-badge">Demo example</span> This result comes with the demo so you can see what a result looks like. It wasn’t made from a paper you uploaded.</p>}
       {open.resultHighlights && <ResultHighlights submission={open} onPractise={() => onPractise(open.assessmentId, open.flags.find((flag) => flag.decision === "confirmed")?.topicKey ?? open.learningGaps[0] ?? "")}/>}
-      {open.overallFeedback?.trim() && <section className="teacher-message card" aria-label="A message from your teacher"><Icon name="book" size={20}/><div><strong>A message from your teacher</strong><p lang={open.language}>{open.overallFeedback}</p></div></section>}
+      {open.overallFeedback?.trim() && <section className="teacher-message card" aria-label="A message from your teacher"><Icon name="book" size={20}/><div><strong>A message from your teacher</strong><p lang={open.language}>{open.overallFeedback}</p><WordsToKnow forChild texts={[open.overallFeedback]}/></div></section>}
       {feltLines.length > 0 && <section className="felt-summary" aria-label="How sure you felt"><span className="felt-face" aria-hidden="true">{confidenceFaces.high}</span><ul>{feltLines.map((line) => <li key={line}>{line}</li>)}</ul></section>}
       {topics.length > 0 && <section className="practise-box"><Icon name="sparkles" size={22}/><div><strong>Let’s keep practising</strong><span>{topics.map((topic)=>getTopicLabel(data,topic)).join(" · ")}</span></div></section>}
       <section className="result-questions" aria-label="Questions">{getSubmissionQuestions(data,open).map((question,index)=>{const answer=open.answers.find((item)=>item.questionId===question.id);const full=(answer?.teacherScore??0)===question.maxScore;return <details className="result-question" key={question.id} open={index===0}>
@@ -2290,7 +2290,7 @@ function LatestResultPanel({ data, submission, unseenCount, onOpenFeedback, onPr
     <div className="latest-grid">
       <div className="latest-block">
         <h3><Icon name="book" size={18}/> Message from Ms. Raghda</h3>
-        {message ? <p className="latest-message" lang={submission.language}>{message}</p> : <p className="muted">No overall message was shared with this result.</p>}
+        {message ? <><p className="latest-message" lang={submission.language}>{message}</p><WordsToKnow texts={[message]}/></> : <p className="muted">No overall message was shared with this result.</p>}
       </div>
       <div className="latest-block">
         <h3><Icon name="sparkles" size={18}/> Topics to practise from this result</h3>
@@ -2384,7 +2384,7 @@ function ParentFeedback({ data, openId, onRead }: { data: AssessmentAppData; ope
       return <details className="result-question" key={submission.id} open={openId ? openId === submission.id : index === 0}>
         <summary><span className="result-question-prompt">{workTitle(data, submission) ? `${workTitle(data, submission)} · ${assessment.title}` : assessment.title}<small className="summary-meta">{submission.language === "de" ? "German" : "English"} · Shared {dateLabel(submission.publishedAt ?? submission.uploadedAt)}{submission.revisions?.length ? " · corrected" : ""}{currentParentRead(submission) ? " · read" : ""}</small></span><span className="pill brand">{getSubmissionScore(data, submission)} / {getSubmissionMaxScore(data, submission)} · {getSubmissionProgress(data, submission)}%</span></summary>
         <div className="in-short"><span><Icon name="check" size={16}/> Full marks on {fullMarks} of {questions.length} question{questions.length === 1 ? "" : "s"}</span>{practise.length > 0 && <span><Icon name="sparkles" size={16}/> To practise: {practise.map((topic) => getTopicLabel(data, topic)).join(", ")}</span>}</div>
-        {submission.overallFeedback?.trim() && <p className="teacher-message-line"><strong>Message from Ms. Raghda:</strong> <span lang={submission.language}>{submission.overallFeedback}</span></p>}
+        {submission.overallFeedback?.trim() && <p className="teacher-message-line"><strong>Message from Ms. Raghda:</strong> <span lang={submission.language}>{submission.overallFeedback}</span></p>}{submission.overallFeedback?.trim() && <WordsToKnow texts={[submission.overallFeedback]}/>}
         <ol className="parent-feedback-list">{questions.map((question) => { const answer = submission.answers.find((item) => item.questionId === question.id); return <li key={question.id}><div className="parent-feedback-q"><strong>{question.prompt}</strong><span className="muted small">{answer?.teacherScore} / {question.maxScore}</span></div><p>{answer?.teacherFeedback || "No written comment was shared for this answer."}</p></li>; })}</ol>
         <ParentAck submission={submission} onRead={onRead}/>
       </details>;
@@ -2527,6 +2527,12 @@ function childWords(text: string | undefined) {
 
 // B+ M45 (H9): the publish check's wording names the right cause (the teacher set or changed the mark; they did not necessarily approve the AI's). Display only: getPublishBlockers is unchanged.
 const blockerWords = (text: string) => text.replace(/the answer text changed after you approved (\S+), and the AI now suggests/, "you corrected the text after setting $1, so the AI checked it again and now suggests");
+// B+ M62 (H4): the app's tips say "bottom number"; teacher messages may say "denominator". Where a child or parent
+// reads the word, one line ties the two together (the teacher's own text is shown unchanged).
+function WordsToKnow({ texts, forChild = false }: { texts: (string | undefined)[]; forChild?: boolean }) {
+  if (!texts.some((text) => text && /denominator/i.test(text))) return null;
+  return <p className="words-to-know"><strong>Word to know:</strong> {forChild ? "the denominator is the bottom number of a fraction. In 3/4 it is 4." : "“denominator” means the bottom number of a fraction (the 4 in 3/4). Brightpath’s tips call it the bottom number."}</p>;
+}
 const ROLE_KEY = "brightpath-demo-role";
 function storedRole(): Role {
   try { const value = window.sessionStorage.getItem(ROLE_KEY); return value === "Student" || value === "Parent" ? value : "Teacher"; } catch { return "Teacher"; }
