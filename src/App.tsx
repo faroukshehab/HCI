@@ -995,7 +995,9 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
   const blockers = locked ? [] : getPublishBlockers(data, submission);
   const changedMarks = blockers.filter((item) => item.kind === "changed-mark").length;
   const canPublish = !locked && blockers.length === 0;
-  const [dialog, setDialog] = useState<"publish" | "reopen" | "cancel" | null>(null);
+  const [dialog, setDialog] = useState<"publish" | "reopen" | "cancel" | "verify-unsure" | null>(null);
+  // B+ (M01): where to go after the teacher confirms verifying text the scan is unsure about.
+  const [verifyThen, setVerifyThen] = useState<string | null>(null);
   const [reopenReason, setReopenReason] = useState("");
   const jumpTo = (id?: string) => { if (id) selectQuestion(id); };
   const signals = getLearningSignals(data, submission);
@@ -1082,6 +1084,26 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
     toast(answer.markSource === "teacher" && regrade !== answer.teacherScore
       ? `Text saved. The AI now suggests ${regrade} / ${selectedQuestion.maxScore} (was ${answer.aiScore}). Choose which mark to keep.`
       : `Text saved and verified. The AI now suggests ${regrade} / ${selectedQuestion.maxScore} (was ${answer.aiScore}), and that mark was approved.`);
+  };
+  // B+ (M01, M02, H5/H4): saving a correction no longer approves anything. The teacher sees the new AI suggestion first, then verifies.
+  const saveCorrection = () => {
+    if (!answer || !selectedQuestion || locked) return;
+    const max = selectedQuestion.maxScore;
+    const regrade = gradeAnswer(selectedQuestion, extractionDraft, language).score;
+    const ownMark = answer.markSource === "teacher";
+    commitExtraction(false);
+    toast(regrade === answer.aiScore
+      ? `Correction saved. The AI suggestion stays ${regrade} / ${max}. Check the mark and feedback, then verify.`
+      : ownMark && regrade !== answer.teacherScore
+        ? `Correction saved. The AI now suggests ${regrade} / ${max} (was ${answer.aiScore}); your mark ${answer.teacherScore} / ${max} stays. Choose which mark to keep, then verify.`
+        : `Correction saved. The AI suggestion changed from ${answer.aiScore} to ${regrade} / ${max}. Check the new mark and feedback, then verify.`);
+  };
+  const verifyText = (thenGo: string | null) => {
+    if (!answer || locked) return;
+    if (!answer.verified && (answer.ocrUncertain?.length ?? 0) > 0) { setVerifyThen(thenGo); setDialog("verify-unsure"); return; }
+    saveFeedback(false);
+    saveAndVerifyText();
+    if (thenGo) setPendingQuestion(thenGo);
   };
   const rerunGrade = () => {
     if (!answer) return;
@@ -1202,13 +1224,13 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
         {checks.some((check) => !check.resolved && check.kind !== "unverified") && !locked && <ul className="check-list" aria-label="To check in this answer">{checks.filter((check) => check.kind !== "unverified").map((check) => <li key={check.kind} className={`check-${check.kind} ${check.resolved ? "resolved" : ""}`}><Icon name={check.resolved ? "check" : "alert"} size={15}/><span><strong>{check.kind === "uncertain" ? "Uncertain text" : check.kind === "incomplete" ? "Possibly incomplete" : check.kind === "wrong-idea" ? "Needs your judgement" : "Choose a mark"}</strong> {check.text} <em>{check.resolved ? "Checked by you." : check.fix}</em></span></li>)}</ul>}
         <div className="review-columns">
           <section className="review-col answer-col" aria-labelledby="answer-col-title">
-            <header className="col-head"><h3 id="answer-col-title">{firstName}’s answer</h3><span className={`pill ${answer.verified ? "ok" : "warn"}`}>{answer.verified ? "Text verified" : "Not verified yet"}</span></header>
+            <header className="col-head"><h3 id="answer-col-title">{firstName}’s answer</h3><span className={`pill ${answer.verified && extractionDraft === answer.extractedText ? "ok" : "warn"}`}>{extractionDraft !== answer.extractedText ? "Correction not saved" : answer.verified ? "Text verified" : "Not verified yet"}</span></header>
             <figure className="source-pane"><figcaption><span><Icon name="eye" size={16}/> Original work</span><small>Demo sample</small></figcaption><div className="paper"><span className="paper-number">{qIndex + 1}.</span><p lang={language}>{answer.sourceText || "No sample answer is available for this question."}</p></div><small className="pane-note">The uploaded file ({submission.fileName}) isn’t read. A sample answer stands in for it.</small></figure>
             <div className="source-pane"><div className="pane-caption"><label htmlFor="extraction-text"><Icon name="scan" size={16}/> Extracted text</label><small>Simulated OCR · {answer.ocrConfidence ?? 92}% sure</small></div><textarea id="extraction-text" className="editable-extraction" lang={language} value={extractionDraft} readOnly={locked} onChange={(event) => setExtractionDraft(event.target.value)} onBlur={() => { if (commitExtraction()) toast(textSavedMessage); }}/>
               {!locked && answer.ocrUncertain?.length ? <p className="ocr-uncertain"><Icon name="alert" size={14}/><span>Unsure about {answer.ocrUncertain.map((word) => <mark key={word}>{word}</mark>)}. Compare with the original.</span></p> : null}
             </div>
             {!locked && !answer.verified && <p className="verify-note"><Icon name="help" size={16}/><span>Verifying approves this text <strong>and</strong> the mark and feedback shown for this question. Change the mark or feedback first if they need it.</span></p>}
-            {!locked && <div className="verification-actions"><Button className="text-button" onClick={rerunGrade}>Re-run simulated AI grade</Button><Button className="primary-button" onClick={saveAndVerifyText}><Icon name="check" size={16}/>{extractionDraft !== answer.extractedText ? "Save correction & verify" : answer.verified ? "Verified · verify again" : "Text is correct · verify"}</Button></div>}
+            {!locked && <div className="verification-actions"><Button className="text-button" onClick={rerunGrade}>Re-run simulated AI grade</Button><Button className="primary-button" onClick={() => extractionDraft !== answer.extractedText ? saveCorrection() : verifyText(null)}><Icon name="check" size={16}/>{extractionDraft !== answer.extractedText ? "Save correction" : answer.verified ? "Verified · verify again" : "Text is correct · verify"}</Button></div>}
           </section>
           <section className="review-col grade-col" aria-labelledby="grade-col-title">
             <header className="col-head"><h3 id="grade-col-title">Mark and feedback</h3></header>
@@ -1265,7 +1287,7 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
         {(() => { const next = questions[qIndex + 1]?.id ?? SUMMARY; const prev = questions[qIndex - 1]?.id; const needsVerify = !locked && (!answer.verified || extractionDraft !== answer.extractedText); const uncheckedScan = needsVerify && !answer.verified && (answer.ocrUncertain?.length ?? 0) > 0 && extractionDraft === answer.extractedText; return <div className="step-bar" role="group" aria-label="Move between questions">
           <Button className="secondary-button" disabled={!prev} onClick={() => prev && selectQuestion(prev)}><span className="flip"><Icon name="arrow" size={16}/></span> Previous</Button>
           <span className="step-bar-pos">Question {qIndex + 1} of {questions.length}<small><kbd>J</kbd> <kbd>K</kbd> move · <kbd>S</kbd> Summary</small></span>
-          <Button className={needsVerify ? "primary-button" : "secondary-button"} onClick={() => { if (needsVerify) { saveFeedback(false); saveAndVerifyText(); setPendingQuestion(next); } else selectQuestion(next); }}>{needsVerify ? (uncheckedScan ? (next === SUMMARY ? "Verify anyway and go to Summary" : "Verify anyway and go to next") : next === SUMMARY ? "Verify and go to Summary" : "Verify and go to next") : (next === SUMMARY ? "Go to Summary" : "Next question")} <Icon name="arrow" size={16}/></Button>
+          <Button className={needsVerify ? "primary-button" : "secondary-button"} onClick={() => { if (extractionDraft !== answer.extractedText) saveCorrection(); else if (needsVerify) verifyText(next); else selectQuestion(next); }}>{extractionDraft !== answer.extractedText ? "Save correction" : needsVerify ? (uncheckedScan ? (next === SUMMARY ? "Check and go to Summary" : "Check and go to next") : next === SUMMARY ? "Verify and go to Summary" : "Verify and go to next") : (next === SUMMARY ? "Go to Summary" : "Next question")} <Icon name="arrow" size={16}/></Button>
         </div>; })()}
       </section>}
 
@@ -1365,6 +1387,10 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
       </ul>
       {overallUnsaved && <p className="confirm-warning" role="alert"><Icon name="alert" size={16}/><span>You typed a personal message that isn’t saved, so it won’t be shared. Choose “Cancel”, then “Save message” to include it.</span></p>}
       <p className="confirm-note">They see only the marks and comments you approved, not the AI’s explanations or any AI suggestion you changed. You can reopen and correct this result later.</p>
+    </ConfirmDialog>}
+    {dialog === "verify-unsure" && answer && selectedQuestion && <ConfirmDialog title="Verify text the scan is unsure about?" cancelLabel="Go back and compare" stayIsPrimary confirmLabel="Verify anyway" onCancel={() => { setDialog(null); setVerifyThen(null); }} onConfirm={() => { const go = verifyThen; setDialog(null); setVerifyThen(null); saveFeedback(false); saveAndVerifyText(); if (go) setPendingQuestion(go); }}>
+      <p>The scan is unsure about {(answer.ocrUncertain ?? []).map((word, index) => <span key={word}>{index ? ", " : ""}<mark>{word}</mark></span>)}. Compare it with the original work first.</p>
+      <p>Verifying also approves the mark <strong>{answer.teacherScore} / {selectedQuestion.maxScore}</strong> and the feedback shown for this question.</p>
     </ConfirmDialog>}
     {dialog === "reopen" && <ConfirmDialog title="Reopen this result to correct it?" confirmLabel="Reopen to correct" onCancel={() => setDialog(null)} onConfirm={() => { setDialog(null); onReopen(submission.id, reopenReason); }}>
       <p>{audience} won’t see this result while you correct it. They are told when you share it again. “Cancel correction” puts back exactly what they saw.</p>
