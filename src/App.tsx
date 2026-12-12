@@ -1239,7 +1239,7 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
           const changed = Boolean(item && item.markSource === "teacher" && item.teacherScore !== item.aiScore);
           const attention = needsAttention(itemChecks);
           const state = item?.suggestionChanged || attention ? "attention" : item?.verified ? "done" : "todo";
-          const status = item?.suggestionChanged ? "Choose a mark" : attention ? `${openChecks(itemChecks.filter((check) => check.kind !== "unverified"))} to check` : item?.verified ? "Checked" : "Not checked";
+          const status = item?.suggestionChanged ? "Choose a mark" : attention ? `${openChecks(itemChecks.filter((check) => check.kind !== "unverified"))} thing${openChecks(itemChecks.filter((check) => check.kind !== "unverified")) === 1 ? "" : "s"} to check` : item?.verified ? "Checked" : "Not checked";
           return <Button key={question.id} className={`qnav-item ${questionId === question.id || (!onSummary && selectedQuestion?.id === question.id) ? "active" : ""}`} onClick={() => selectQuestion(question.id)}>
             <span className={`q-state ${state}`} aria-hidden="true"><Icon name={state === "attention" ? "alert" : state === "done" ? "check" : "scan"} size={14}/></span>
             <span className="qnav-text"><strong>Question {index + 1}</strong><small>{status}{changed ? " · changed by you" : ""}</small></span>
@@ -1248,12 +1248,12 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
         })}
         <Button className={`qnav-item summary ${onSummary ? "active" : ""}`} onClick={() => selectQuestion(SUMMARY)}>
           <span className={`q-state ${locked || blockers.length === 0 ? "done" : "todo"}`} aria-hidden="true"><Icon name={locked || blockers.length === 0 ? "check" : "clock"} size={14}/></span>
-          <span className="qnav-text"><strong>Summary</strong><small>{locked ? "Overview and history" : blockers.length ? `${blockers.length} left before sharing` : "Ready to share"}</small></span>
+          <span className="qnav-text"><strong>Summary</strong><small>{locked ? "Overview and history" : blockers.length ? `${blockers.length} to do before sharing` : "Ready to share"}</small></span>
         </Button>
         {/* B+ M59 (H8): the share checklist sits under the question list, so chips that come and go no longer move the Question buttons. */}
         {!locked && <div className="review-progress share-check" role="group" aria-label="Before you can share">
         <span className="share-check-title">{blockers.length ? "Before you can share" : "Ready to share"}</span>
-        <button type="button" className={`share-chip ${verifiedCount === questions.length ? "done" : ""}`} onClick={() => { const id = firstBlocked("verify"); if (id) selectQuestion(id); }} disabled={verifiedCount === questions.length}><Icon name={verifiedCount === questions.length ? "check" : "clock"} size={15}/><span><strong>{verifiedCount}/{questions.length}</strong> answers verified{progress.attention > 0 ? ` · ${progress.attention} to check` : ""}</span></button>
+        <button type="button" className={`share-chip ${verifiedCount === questions.length ? "done" : ""}`} onClick={() => { const id = firstBlocked("verify"); if (id) selectQuestion(id); }} disabled={verifiedCount === questions.length}><Icon name={verifiedCount === questions.length ? "check" : "clock"} size={15}/><span><strong>{verifiedCount}/{questions.length}</strong> answers verified{progress.attention > 0 ? ` · ${progress.attention} answer${progress.attention === 1 ? "" : "s"} to check` : ""}</span></button>
         {changedMarks > 0 && <button type="button" className="share-chip" onClick={() => { const id = firstBlocked("changed-mark"); if (id) selectQuestion(id); }}><Icon name="alert" size={15}/><span><strong>{changedMarks}</strong> changed mark{changedMarks === 1 ? "" : "s"} to choose</span></button>}
         {gapTotal > 0 && <button type="button" className={`share-chip ${unresolvedGaps === 0 ? "done" : ""}`} onClick={() => goToSummarySection("gaps-card")}><Icon name={unresolvedGaps === 0 ? "check" : "clock"} size={15}/><span>Learning gaps <strong>{gapTotal - unresolvedGaps}/{gapTotal}</strong> decided</span></button>}
         {submission.flags.length > 0 && <button type="button" className={`share-chip ${unresolvedFlags === 0 ? "done" : ""}`} onClick={() => goToSummarySection("flags-card")}><Icon name={unresolvedFlags === 0 ? "check" : "clock"} size={15}/><span>Red flags <strong>{submission.flags.length - unresolvedFlags}/{submission.flags.length}</strong> decided</span></button>}
