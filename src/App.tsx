@@ -136,7 +136,7 @@ function Avatar({ initials, color = "violet" }: { initials: string; color?: stri
   return <span className={`avatar avatar-${color}`} aria-hidden="true">{initials}</span>;
 }
 
-function Sidebar({ active, setActive, role, setRole, counts, onOpenHelp }: { active: string; setActive: (v: string) => void; role: string; setRole: (v: string) => void; counts: Record<string, number>; onOpenHelp: () => void }) {
+function Sidebar({ active, setActive, role, setRole, counts, onOpenHelp, onOpenTaskHelp }: { active: string; setActive: (v: string) => void; role: string; setRole: (v: string) => void; counts: Record<string, number>; onOpenHelp: () => void; onOpenTaskHelp: () => void }) {
   return (
     <aside className="sidebar">
       <Logo/>
@@ -147,7 +147,8 @@ function Sidebar({ active, setActive, role, setRole, counts, onOpenHelp }: { act
         <button type="button" className={`nav-item ${active === item.label ? "active" : ""}`} aria-current={active === item.label ? "page" : undefined} onClick={() => setActive(item.label)}><Icon name={item.icon}/><span>{item.label}</span>{counts[item.label] ? <em aria-label={`${counts[item.label]} waiting`}>{counts[item.label]}</em> : null}</button>
       </Fragment>)}</nav>
       <div className="sidebar-bottom">
-        <Button className="demo-link" onClick={onOpenHelp}><Icon name="help" size={16}/> How the demo works</Button>
+        <Button className="demo-link" onClick={onOpenTaskHelp}><Icon name="help" size={16}/> Help with tasks</Button>
+        <Button className="demo-link" onClick={onOpenHelp}><Icon name="sparkles" size={16}/> How the demo works</Button>
         <p className="study-version">{STUDY_VERSION_LABEL}</p>
         <div className="role-switch" role="group" aria-label="Demo role"><small>Viewing as</small><div>{["Teacher", "Student", "Parent"].map((item) => <Button key={item} className={role === item ? "selected" : ""} aria-pressed={role === item} onClick={() => setRole(item)}>{item}</Button>)}</div></div>
       </div>
@@ -2464,6 +2465,41 @@ function DemoHelpDialog({ onClose }: { onClose: () => void }) {
   </section></div>;
 }
 
+// B+ (M32, H10): task help for each role, with concrete steps. Opened from "Help with tasks" in the sidebar.
+const TASK_HELP: Record<string, { task: string; steps: string[] }[]> = {
+  Teacher: [
+    { task: "Review and share a student’s work", steps: ["Open Review submissions and choose a row under “To review”.", "For each question, compare the original work with the extracted text. Fix any scan slip and choose “Save correction”.", "Check the mark and feedback, change them if needed, then choose “Text is correct · verify”.", "On Summary, decide each learning gap and red flag and, if you like, write a personal message and choose “Save message”.", "Choose “Review and share”, read the summary of what the student will see, then “Share results”."] },
+    { task: "Correct a result you already shared", steps: ["Open the result from Review submissions › Shared.", "Choose “Reopen to correct”. The student no longer sees it while you correct.", "Make the change, then share it again. “Cancel correction” puts back exactly what was shared."] },
+    { task: "Create and assign an assessment", steps: ["Open Create assessment.", "Step 1: give it a title, unit, language and due date.", "Step 2: add questions from the bank, or “Add your own question”.", "Step 3: check the balance, choose the students and confirm “Assign”."] },
+    { task: "Answer a help request", steps: ["Open Help requests and choose a request.", "Write a reply or start from a suggested one, then send it. The student is notified."] },
+    { task: "Follow up a flagged student", steps: ["Open Flagged students and choose a student to see why they are flagged.", "Choose “Accept concern (private)” or dismiss it with a reason.", "Record the support you gave, add notes, or send the student a short message. Only messages reach the student."] },
+  ],
+  Student: [
+    { task: "Send your work", steps: ["Open My work and choose “Send my work” on the work.", "Choose a photo or scan of your work and the language you wrote in.", "Say how sure you feel about each question, then choose “Next”.", "Check everything and choose “Send to my teacher”."] },
+    { task: "See your result", steps: ["When your teacher shares a result, it shows on Home and in My results.", "Open it to see your marks, your teacher’s comments and what to practise."] },
+    { task: "Get help with a question", steps: ["Open Get help and choose the work and the question.", "Try the hints one by one and the example.", "Still stuck? Write what you tried and choose “Ask my teacher”."] },
+  ],
+  Parent: [
+    { task: "See the latest result", steps: ["Home shows the latest score, the teacher’s message and the topics to practise.", "Results shows every shared result over time."] },
+    { task: "Read the teacher’s feedback", steps: ["Open Teacher feedback.", "Choose “We’ve read this”. You can add a short note for the teacher first."] },
+    { task: "Practise at home", steps: ["Open Practise at home and choose an activity.", "Follow the steps together, then choose “We practised this”. “Undo last” removes a click by mistake."] },
+  ],
+};
+function TaskHelpDialog({ role, onClose }: { role: string; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  const tasks = TASK_HELP[role] ?? TASK_HELP.Teacher;
+  return <div className="modal-backdrop" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}><section className="demo-help-dialog" role="dialog" aria-modal="true" aria-labelledby="task-help-title">
+    <div className="dialog-heading"><h2 id="task-help-title">Help with tasks · {role}</h2><Button className="close-button" title="Close" aria-label="Close" onClick={onClose}><Icon name="close"/></Button></div>
+    <p className="muted">Choose a task to see the steps.</p>
+    {tasks.map((item, index) => <details className="more" key={item.task} open={index === 0}><summary>{item.task}</summary><div className="more-body"><ol className="task-steps">{item.steps.map((step) => <li key={step}>{step}</li>)}</ol></div></details>)}
+    <div className="dialog-actions"><Button className="primary-button" onClick={onClose}>Close</Button></div>
+  </section></div>;
+}
+
 const ROLE_KEY = "brightpath-demo-role";
 function storedRole(): Role {
   try { const value = window.sessionStorage.getItem(ROLE_KEY); return value === "Student" || value === "Parent" ? value : "Teacher"; } catch { return "Teacher"; }
@@ -2492,6 +2528,7 @@ export default function App() {
   const [storageWarning, setStorageWarning] = useState(false);
   const [notice, setNotice] = useState<{ text: string; kind: "ok" | "error" | "info" } | null>(null);
   const [showHelp, setShowHelp] = useState(false);
+  const [showTaskHelp, setShowTaskHelp] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null);
   // Fix M50 (H1): every new page, record or role starts at the top, so its heading and tabs are visible.
   useEffect(() => { window.scrollTo({ top: 0 }); }, [role, active, detailId, reviewing]);
@@ -2899,5 +2936,5 @@ export default function App() {
   if (active === "Home" && !reviewing) crumbs = [{ label: "Home" }];
   const openHelpCount = data.helpRequests.filter((request) => request.kind === "teacher" && request.status === "open").length;
   const counts: Record<string, number> = role === "Teacher" ? { "Review submissions": reviewQueue.filter((submission) => queueState(data, submission) !== STATE_READY).length, "Help requests": openHelpCount, "Flagged students": classOverview(data).newFlags } : {};
-  return <div className="app-shell"><a className="skip-link" href="#main" onClick={(event) => { event.preventDefault(); const main = document.getElementById("main"); main?.focus(); main?.scrollIntoView(); }}>Skip to content</a><Sidebar active={reviewing ? "Review submissions" : active} setActive={setPage} role={role} setRole={changeRole} counts={counts} onOpenHelp={() => setShowHelp(true)}/><div className="main-shell"><Topbar role={role} crumbs={crumbs} notifications={notificationItems} notificationsOpen={notificationsOpen} onNotificationsToggle={() => setNotificationsOpen((current) => !current)} onSelectNotification={selectNotification} onMarkAllRead={role === "Teacher" ? undefined : markAllRead} onMarkRead={role === "Student" ? (item) => markStudentRead([item.id]) : undefined} waitingTotal={role === "Teacher" ? (counts["Review submissions"] ?? 0) + openHelpCount : undefined}/><main id="main" tabIndex={-1} className={`main ${role === "Student" ? "student-ui" : ""} ${reviewing ? "review-main" : ""}`}>{content}</main></div>{storageWarning && <div className="storage-warning" role="status">Brightpath couldn’t safely save changes in this browser. Keep this page open; saved records were left untouched.</div>}{notice && <div className={`toast ${notice.kind}`} role={notice.kind === "error" ? "alert" : "status"}><span><Icon name={notice.kind === "error" ? "alert" : notice.kind === "ok" ? "check" : "help"} size={16}/></span>{notice.text}</div>}{showHelp && <DemoHelpDialog onClose={() => setShowHelp(false)}/>}{leaveAction && <ConfirmDialog title={/not saved/.test(leaveAction.what) ? "Leave without saving?" : "Leave without sending?"} cancelLabel="Keep writing" stayIsPrimary confirmLabel="Leave anyway" onCancel={() => setLeaveAction(null)} onConfirm={() => { const run = leaveAction.run; unsentDrafts.clear(); setLeaveAction(null); run(); }}><p>{/not saved/.test(leaveAction.what) ? `You started ${leaveAction.what}. If you leave now, it will be lost.` : `You started ${leaveAction.what} but haven’t sent it yet. If you leave now, your writing will be lost.`}</p><p className="muted">Choose “Keep writing” to stay and finish it.</p></ConfirmDialog>}</div>;
+  return <div className="app-shell"><a className="skip-link" href="#main" onClick={(event) => { event.preventDefault(); const main = document.getElementById("main"); main?.focus(); main?.scrollIntoView(); }}>Skip to content</a><Sidebar active={reviewing ? "Review submissions" : active} setActive={setPage} role={role} setRole={changeRole} counts={counts} onOpenHelp={() => setShowHelp(true)} onOpenTaskHelp={() => setShowTaskHelp(true)}/><div className="main-shell"><Topbar role={role} crumbs={crumbs} notifications={notificationItems} notificationsOpen={notificationsOpen} onNotificationsToggle={() => setNotificationsOpen((current) => !current)} onSelectNotification={selectNotification} onMarkAllRead={role === "Teacher" ? undefined : markAllRead} onMarkRead={role === "Student" ? (item) => markStudentRead([item.id]) : undefined} waitingTotal={role === "Teacher" ? (counts["Review submissions"] ?? 0) + openHelpCount : undefined}/><main id="main" tabIndex={-1} className={`main ${role === "Student" ? "student-ui" : ""} ${reviewing ? "review-main" : ""}`}>{content}</main></div>{storageWarning && <div className="storage-warning" role="status">Brightpath couldn’t safely save changes in this browser. Keep this page open; saved records were left untouched.</div>}{notice && <div className={`toast ${notice.kind}`} role={notice.kind === "error" ? "alert" : "status"}><span><Icon name={notice.kind === "error" ? "alert" : notice.kind === "ok" ? "check" : "help"} size={16}/></span>{notice.text}</div>}{showHelp && <DemoHelpDialog onClose={() => setShowHelp(false)}/>}{showTaskHelp && <TaskHelpDialog role={role} onClose={() => setShowTaskHelp(false)}/>}{leaveAction && <ConfirmDialog title={/not saved/.test(leaveAction.what) ? "Leave without saving?" : "Leave without sending?"} cancelLabel="Keep writing" stayIsPrimary confirmLabel="Leave anyway" onCancel={() => setLeaveAction(null)} onConfirm={() => { const run = leaveAction.run; unsentDrafts.clear(); setLeaveAction(null); run(); }}><p>{/not saved/.test(leaveAction.what) ? `You started ${leaveAction.what}. If you leave now, it will be lost.` : `You started ${leaveAction.what} but haven’t sent it yet. If you leave now, your writing will be lost.`}</p><p className="muted">Choose “Keep writing” to stay and finish it.</p></ConfirmDialog>}</div>;
 }

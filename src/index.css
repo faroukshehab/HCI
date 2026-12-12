@@ -1422,3 +1422,5 @@ html:has(.step-bar) { scroll-padding-bottom: 104px; }
 body:has(.step-bar) .toast { bottom: 24px; }
 html:has(.step-bar) { scroll-padding-bottom: 0; }
 .toast { pointer-events: none; }
+
+.task-steps { margin: 4px 0 0; padding-left: 22px; display: grid; gap: 6px; }
