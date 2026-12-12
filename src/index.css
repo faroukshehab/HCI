@@ -1435,3 +1435,5 @@ html:has(.step-bar) { scroll-padding-bottom: 0; }
 .queue-legend { margin: 0 0 8px; }
 /* B+ M26 (H2): Student and Assessment are stacked in the upload dialog so long assessment names are not cut off at 1280 px. */
 .upload-dialog .field-row { display: grid; grid-template-columns: 1fr; }
+/* B+ M12 (H6): the row detail (title, unit, date) wraps instead of being cut off, so the date is always visible. */
+.student-info small { white-space: normal; overflow: visible; text-overflow: clip; }
