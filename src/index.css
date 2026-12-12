@@ -1434,7 +1434,11 @@ html:has(.step-bar) { scroll-padding-bottom: 0; }
 .sort-header:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .queue-legend { margin: 0 0 8px; }
 /* B+ M26 (H2): Student and Assessment are stacked in the upload dialog so long assessment names are not cut off at 1280 px. */
-.upload-dialog .field-row { display: grid; grid-template-columns: 1fr; }
+.upload-dialog .field-row, .teacher-upload .field-row { display: grid; grid-template-columns: 1fr; }
+/* B+ M26 (H2), second round: the teacher upload dialog is a .confirm-dialog.teacher-upload, so the rule above now names it; it is a little wider and the full chosen assessment name is shown under the menu. */
+.confirm-dialog.teacher-upload { width: min(640px, 100%); }
+.teacher-upload .field select { width: 100%; min-width: 0; }
+.chosen-full { display: block; margin-top: 4px; font-size: var(--fs-sm); font-weight: 400; color: var(--text-2); white-space: normal; }
 /* B+ M12 (H6): the row detail (title, unit, date) wraps instead of being cut off, so the date is always visible. */
 .student-info small { white-space: normal; overflow: visible; text-overflow: clip; }
 .support-summary .sum-label { font-style: normal; }
