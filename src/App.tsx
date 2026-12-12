@@ -578,7 +578,7 @@ function TeacherFlaggedStudents({ data, openId, handlers }: { data: AssessmentAp
     <div className="chip-filter flag-filter" role="group" aria-label="Show">{flagFilterWords.map(([key, label]) => { const count = key === "all" ? list.length : key === "open" ? list.filter((item) => isOpen(item.status)).length : list.filter((item) => item.status === key).length; return <Button key={key} className={filter === key ? "selected" : ""} onClick={() => setFilter(key)}>{label} <span className="count">{count}</span></Button>; })}</div>
     <section className="card card-flush"><ul className="list flag-list">{shown.map((item) => { const student = getStudent(data, item.studentId); return <li key={item.studentId}><Button className="list-row flag-row" onClick={() => handlers.onOpenCase(item.studentId)}>
       <Avatar initials={student.initials} color={student.color}/>
-      <span className="row-main"><strong>{student.name}{item.weakestTopics[0] ? <span className="muted"> · {item.weakestTopics.slice(0, 2).map((topic) => topic.label).join(", ")}</span> : null}</strong><small>{item.signals.length ? item.signals.slice(0, 2).map((signal) => signal.title).join(" · ") : item.evidenceCleared ? "No repeated weakness in the latest results" : "No current signal"}{item.newEvidenceSinceDecision ? " · new evidence since your decision" : ""}</small></span>
+      <span className="row-main"><strong>{student.name}{item.weakestTopics[0] ? <span className="muted"> · {item.weakestTopics.slice(0, 2).map((topic) => topic.label).join(", ")}</span> : null}</strong><small>{item.signals.length ? <>{item.priority && item.average !== undefined && item.average >= 60 && item.weakestTopics[0] ? <span className="flag-why">Why, despite a {item.average}% average: {item.weakestTopics[0].label.toLowerCase()} is at {item.weakestTopics[0].percent}%. </span> : null}{item.signals.slice(0, 2).map((signal) => signal.title).join(" · ")}</> : item.evidenceCleared ? "No repeated weakness in the latest results" : "No current signal"}{item.newEvidenceSinceDecision ? " · new evidence since your decision" : ""}</small></span>
       <span className="flag-row-score">{item.average === undefined ? "—" : `${item.average}%`}<small>average</small></span>
       <span className="flag-pills"><PriorityPill priority={item.priority}/><StatusPill status={item.status}/></span>
       <Icon name="chevron" size={18}/>
@@ -931,7 +931,7 @@ function TeacherStudentProfile({ data, studentId, onReview, onBack, onOpenCase, 
       <div><strong>{shared.length}</strong><span>shared result{shared.length === 1 ? "" : "s"}</span></div>
       <div><strong>{average === undefined ? "—" : `${average}%`}</strong><span>average</span></div>
       <div><strong>{waiting.length}</strong><span>waiting for review</span></div>
-      <div><strong>{assignments.filter((item) => !getAssignmentSubmission(data, item)).length}</strong><span>not sent yet</span></div>
+      <div><strong>{assignments.filter((item) => !getAssignmentSubmission(data, item)).length}</strong><span>assigned, not sent yet</span></div>
     </div>
     <ProfileSupportCard data={data} studentId={studentId} onOpenCase={onOpenCase}/>
     <details className="more card"><summary>Send {firstName} a message</summary><div className="more-body"><SendToStudent data={data} studentId={studentId} topics={studentSupport(data, studentId).topics.map((topic) => topic.topicKey)} defaultTopic={studentSupport(data, studentId).weakestTopics[0]?.topicKey} onSend={onSend}/></div></details>
