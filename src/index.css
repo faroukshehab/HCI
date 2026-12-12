@@ -1428,3 +1428,4 @@ html:has(.step-bar) { scroll-padding-bottom: 0; }
 /* B+ M35 (H4): every role's notification panel says how its list works. */
 .notification-how { margin: 0; padding: 0 10px 8px; font-size: var(--fs-sm); color: var(--text-2); }
 .words-to-know { margin: 6px 0 0; font-size: var(--fs-sm); color: var(--text-2); }
+.added-words-note { display: flex; gap: 6px; align-items: flex-start; margin: 6px 0 0; font-size: var(--fs-sm); color: var(--warn); }

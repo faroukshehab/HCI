@@ -1104,7 +1104,9 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
     const max = selectedQuestion.maxScore;
     const regrade = gradeAnswer(selectedQuestion, extractionDraft, language).score;
     const ownMark = answer.markSource === "teacher";
+    const added = addedWords(answer.extractedText, extractionDraft);
     commitExtraction(false);
+    if (added >= 3 && regrade > answer.aiScore) { toast(`!Correction saved with ${added} added words. The AI suggestion rose from ${answer.aiScore} to ${regrade} / ${max}. Check against the original work that ${firstName} really wrote them before you verify.`); return; }
     toast(regrade === answer.aiScore
       ? `Correction saved. The AI suggestion stays ${regrade} / ${max}. Check the mark and feedback, then verify.`
       : ownMark && regrade !== answer.teacherScore
@@ -1255,7 +1257,7 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
           <section className="review-col answer-col" aria-labelledby="answer-col-title">
             <header className="col-head"><h3 id="answer-col-title">{firstName}’s answer</h3><span className={`pill ${answer.verified && extractionDraft === answer.extractedText ? "ok" : "warn"}`}>{extractionDraft !== answer.extractedText ? "Correction not saved" : answer.verified ? "Text verified" : "Not verified yet"}</span></header>
             <figure className="source-pane"><figcaption><span><Icon name="eye" size={16}/> Original work</span><small>Demo sample</small></figcaption><div className="paper"><span className="paper-number">{qIndex + 1}.</span><p lang={language}>{answer.sourceText || "No sample answer is available for this question."}</p></div><small className="pane-note">The uploaded file ({submission.fileName}) isn’t read. A sample answer stands in for it.</small></figure>
-            <div className="source-pane"><div className="pane-caption"><label htmlFor="extraction-text"><Icon name="scan" size={16}/> Extracted text</label><small>Simulated OCR · {answer.ocrConfidence ?? 92}% sure</small></div><textarea id="extraction-text" className="editable-extraction" lang={language} value={extractionDraft} readOnly={locked} onChange={(event) => setExtractionDraft(event.target.value)} onBlur={() => { if (commitExtraction()) toast(textSavedMessage); }}/>
+            <div className="source-pane"><div className="pane-caption"><label htmlFor="extraction-text"><Icon name="scan" size={16}/> Extracted text</label><small>Simulated OCR · {answer.ocrConfidence ?? 92}% sure</small></div><textarea id="extraction-text" className="editable-extraction" lang={language} value={extractionDraft} readOnly={locked} onChange={(event) => setExtractionDraft(event.target.value)} onBlur={() => { if (commitExtraction()) toast(textSavedMessage); }}/>{!locked && answer && addedWords(answer.extractedText, extractionDraft) >= 3 && <p className="added-words-note" role="status"><Icon name="alert" size={14}/><span>You added {addedWords(answer.extractedText, extractionDraft)} words that are not in the text before. Only fix what the scan misread: added words are marked as if {firstName} wrote them, and the AI suggestion can go up.</span></p>}
               {!locked && answer.ocrUncertain?.length ? <p className="ocr-uncertain"><Icon name="alert" size={14}/><span>Unsure about {answer.ocrUncertain.map((word) => <mark key={word}>{word}</mark>)}. Compare with the original.</span></p> : null}
             </div>
             {!locked && !answer.verified && <p className="verify-note"><Icon name="help" size={16}/><span>Verifying approves this text <strong>and</strong> the mark and feedback shown for this question. Change the mark or feedback first if they need it.</span></p>}
@@ -2533,6 +2535,8 @@ function WordsToKnow({ texts, forChild = false }: { texts: (string | undefined)[
   if (!texts.some((text) => text && /denominator/i.test(text))) return null;
   return <p className="words-to-know"><strong>Word to know:</strong> {forChild ? "the denominator is the bottom number of a fraction. In 3/4 it is 4." : "“denominator” means the bottom number of a fraction (the 4 in 3/4). Brightpath’s tips call it the bottom number."}</p>;
 }
+// B+ M43 (H5): how many more words a corrected text has than the text before it (warning only; grading is unchanged).
+const addedWords = (before: string, after: string) => { const count = (text: string) => text.trim().split(/\s+/).filter(Boolean).length; return Math.max(0, count(after) - count(before)); };
 const ROLE_KEY = "brightpath-demo-role";
 function storedRole(): Role {
   try { const value = window.sessionStorage.getItem(ROLE_KEY); return value === "Student" || value === "Parent" ? value : "Teacher"; } catch { return "Teacher"; }
