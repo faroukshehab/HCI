@@ -274,7 +274,12 @@ function plural(count: number, word: string) { return `${count} ${word}${count =
 /** Fix M36 (H6): a result is named like its work in My work: the saved assessment's title when there is one. */
 function workTitle(data: AssessmentAppData, submission: SubmissionRecord | undefined) {
   const template = submission?.templateId ? data.templates.find((item) => item.id === submission.templateId) : undefined;
-  return template?.title;
+  if (template) return template.title;
+  // B+ M36 (H6): work sent before assessments had their own titles gets a name of its own (unit + number, oldest first),
+  // so two results from the same unit no longer look the same. Display only; nothing is saved.
+  if (!submission) return undefined;
+  const same = data.submissions.filter((item) => item.studentId === submission.studentId && item.assessmentId === submission.assessmentId && !item.templateId).sort((a, b) => a.uploadedAt.localeCompare(b.uploadedAt));
+  return same.length > 1 ? `${shortTitle(getAssessment(data, submission.assessmentId).title)} check ${same.findIndex((item) => item.id === submission.id) + 1}` : undefined;
 }
 
 function dateLabel(value: string) {
