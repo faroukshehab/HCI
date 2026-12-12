@@ -24,12 +24,12 @@ if (FEATURES.includes("s1")) {
   check(P('edited OCR text survives switching questions'), await js(`return document.querySelector('#extraction-text').value === 'der Stängel'`));
   const g1 = await ai();
   check(P('AI suggestion re-run for the corrected text (0/4 → 1/4)'), /0 \/ 4/.test(g0) && /1 \/ 4/.test(g1), `${g0} → ${g1}`);
-  check(P('teacher mark follows the AI while not overridden'), /AI draft · not approved yet/.test(await T('.mark-editor')) && (await stored('demo-omar-plants-review')).answers[0].teacherScore === 1);
+  check(P('teacher mark follows the AI while not overridden'), /AI draft · not approved yet/.test(await T('.score-card')) && (await stored('demo-omar-plants-review')).answers[0].teacherScore === 1);
   check(P('answer still unverified after auto-save'), /Not checked|to check/.test(await T('.qnav-item.active')));
   check(P('uncertainty hint cleared after correction'), await js(`return !document.querySelector('.ocr-uncertain')`));
   await js(`document.querySelectorAll('.mark-buttons button')[3].click(); await wait(100); document.querySelector('#extraction-text').focus(); setVal(document.querySelector('#extraction-text'), 'der Stängel und die Wurzel'); await wait(60); document.querySelector('#extraction-text').dispatchEvent(new FocusEvent('focusout', { bubbles: true })); await wait(150);`);
   const g2 = await ai();
-  check(P('teacher override (3) kept when the AI suggestion changes (→ 2)'), /2 \/ 4/.test(g2) && /Approved by you|Changed by you/.test(await T('.mark-editor')) && (await stored('demo-omar-plants-review')).answers[0].teacherScore === 3, g2);
+  check(P('teacher override (3) kept when the AI suggestion changes (→ 2)'), /2 \/ 4/.test(g2) && /Approved by you|Changed by you/.test(await T('.score-card')) && (await stored('demo-omar-plants-review')).answers[0].teacherScore === 3, g2);
   await js(`btn('.qnav-item', 'Question 2').click(); await wait(150); document.querySelector('#extraction-text').focus(); setVal(document.querySelector('#extraction-text'), 'Bienen tragen keinen Pollen und es entstehen keine Samen.'); await wait(60); document.querySelector('#extraction-text').dispatchEvent(new FocusEvent('focusout', { bubbles: true })); await wait(150); btn('details', 'Why the AI').open = true; await wait(80);`);
   check(P('negated answer is explained as negated'), /negates an expected idea/.test(await T('.answer-review')));
   await js(`btn('.qnav-item', 'Question 4').click(); await wait(150); document.querySelector('#extraction-text').focus(); setVal(document.querySelector('#extraction-text'), 'Pflanzen brauchen Wasser, Sonnenlicht, Luft und Nährstoffe aus dem Boden.'); await wait(60); document.querySelector('#extraction-text').dispatchEvent(new FocusEvent('focusout', { bubbles: true })); await wait(150); btn('details', 'Why the AI').open = true; await wait(80);`);
