@@ -1437,3 +1437,4 @@ html:has(.step-bar) { scroll-padding-bottom: 0; }
 .upload-dialog .field-row { display: grid; grid-template-columns: 1fr; }
 /* B+ M12 (H6): the row detail (title, unit, date) wraps instead of being cut off, so the date is always visible. */
 .student-info small { white-space: normal; overflow: visible; text-overflow: clip; }
+.support-summary .sum-label { font-style: normal; }

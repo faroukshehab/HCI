@@ -557,11 +557,12 @@ function EvidenceList({ data, evidence, onReviewAnswer, limit = 6 }: { data: Ass
 function SupportTiles({ overview }: { overview: ReturnType<typeof classOverview> }) {
   // Fix M19 (H4): a plain summary line, not card-like tiles that look clickable; "getting better" is not the "Improving" filter.
   return <p className="support-summary" aria-label="Summary of open flags">
+    {/* B+ M19 (H4): name what this line counts, so it does not read as a second set of statuses beside the filter chips */}<em className="muted sum-label">Open flags by priority:</em>
     <span><strong className="sum-bad">{overview.high}</strong> high priority</span>
     <span><strong className="sum-warn">{overview.attention}</strong> need attention</span>
     <span><strong className="sum-info">{overview.monitoring}</strong> monitoring</span>
     <span><strong className="sum-ok">{overview.improving}</strong> getting better</span>
-  </p>;
+  <em className="muted sum-label">The chips below filter by what you have done.</em></p>;
 }
 
 type FlagFilter = "open" | SupportStatus | "all";
