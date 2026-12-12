@@ -1019,27 +1019,13 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
   const language = submission.language;
   // B+ M48 (H1): when a changed mark resets a gap decision the teacher already made, say so at once (the reset itself is the unchanged gap rule).
   const decisionsSeen = useRef<{ id: string; decisions: Record<string, string> }>({ id: submission.id, decisions: submission.learningGapDecisions ?? {} });
-  const removedGaps = useRef(new Set<string>());
   useEffect(() => {
     const before = decisionsSeen.current;
     const now = submission.learningGapDecisions ?? {};
     decisionsSeen.current = { id: submission.id, decisions: now };
     if (before.id !== submission.id || submission.status === "published") return;
-    const decided = (topic: string) => before.decisions[topic] === "confirmed" || before.decisions[topic] === "dismissed";
-    const reset = Object.keys(now).filter((topic) => now[topic] === "pending" && decided(topic));
-    // B+ M48 (H1), second round: a decided gap that is no longer suggested at all is announced too.
-    const gone = Object.keys(before.decisions).filter((topic) => decided(topic) && !(topic in now));
-    gone.forEach((topic) => removedGaps.current.add(topic));
-    const back = Object.keys(now).filter((topic) => now[topic] === "pending" && !(topic in before.decisions) && removedGaps.current.has(topic));
-    back.forEach((topic) => removedGaps.current.delete(topic));
-    const names = (topics: string[]) => topics.map((topic) => `“${getTopicLabel(data, topic)}”`).join(", ");
-    const parts = [
-      gone.length ? `${names(gone)} ${gone.length === 1 ? "is" : "are"} no longer suggested as a gap, so your earlier decision was removed and ${gone.length === 1 ? "it" : "they"} will not be shared` : "",
-      reset.length ? `your decision on ${names(reset)} was reset; decide it again on Summary before sharing` : "",
-      back.length ? `${names(back)} ${back.length === 1 ? "is" : "are"} suggested as a gap again; decide ${back.length === 1 ? "it" : "them"} on Summary before sharing` : "",
-    ].filter(Boolean);
-    // Shown after the "Mark saved" notice, which waits for the save and would otherwise replace this warning.
-    if (parts.length) { const message = `!The mark changed: ${parts.join(". Also, ")}.`; window.setTimeout(() => toast(message), 800); }
+    const reset = Object.keys(now).filter((topic) => now[topic] === "pending" && (before.decisions[topic] === "confirmed" || before.decisions[topic] === "dismissed"));
+    if (reset.length) toast(`!The mark changed, so your decision on ${reset.map((topic) => `“${getTopicLabel(data, topic)}”`).join(", ")} was reset. Decide it again on Summary before sharing.`);
   }, [submission.id, submission.status, submission.learningGapDecisions, data, toast]);
   const updateAnswer = (targetId: string, change: (item: AnswerRecord, question: QuestionDefinition) => AnswerRecord) => edit(submission.id, (current) => {
     const question = getSubmissionQuestions(data, current).find((item) => item.id === targetId);
