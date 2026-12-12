@@ -513,6 +513,8 @@ interface SupportHandlers {
   onResolve: (studentId: string, reason: string) => void;
   onReopen: (studentId: string) => void;
   onNote: (studentId: string, text: string) => void;
+  onDeleteNote: (studentId: string, noteId: string) => void;
+  onDeleteSupport: (studentId: string, actionId: string) => void;
   onSupport: (studentId: string, action: { kind: SupportKind; topicKey?: string; note: string; at: string }) => void;
   onPractice: (studentIds: string[], topicKey: string) => void;
   onReviewAnswer: (submissionId: string, questionId?: string) => void;
@@ -670,7 +672,7 @@ function FlagCase({ data, studentId, handlers }: { data: AssessmentAppData; stud
     </div>
     <section className="card" aria-labelledby="support-history-title">
       <h2 id="support-history-title" className="section-title">Support given and what changed</h2>
-      {support.outcomes.length ? <ul className="outcome-list">{[...support.outcomes].reverse().map((item) => <li key={item.action.id}><span className="row-main"><strong>{SUPPORT_KIND_WORDS[item.action.kind]} · {item.topicLabel} · {dateLabel(item.action.at)}{item.action.demo && <> <DemoTag/></>}</strong><small>{item.action.note}</small><small className={`outcome outcome-${item.outcome}`}>{item.summary}</small></span><span className={`pill ${item.outcome === "improved" ? "ok" : item.outcome === "not-yet" ? "warn" : ""}`}>{item.outcome === "improved" ? "Improved" : item.outcome === "not-yet" ? "No improvement yet" : "Not enough evidence yet"}</span></li>)}</ul> : <p className="muted">No support recorded yet.</p>}
+      {support.outcomes.length ? <ul className="outcome-list">{[...support.outcomes].reverse().map((item) => <li key={item.action.id}><span className="row-main"><strong>{SUPPORT_KIND_WORDS[item.action.kind]} · {item.topicLabel} · {dateLabel(item.action.at)}{item.action.demo && <> <DemoTag/></>}</strong><small>{item.action.note}</small><small className={`outcome outcome-${item.outcome}`}>{item.summary}</small></span><span className={`pill ${item.outcome === "improved" ? "ok" : item.outcome === "not-yet" ? "warn" : ""}`}>{item.outcome === "improved" ? "Improved" : item.outcome === "not-yet" ? "No improvement yet" : "Not enough evidence yet"}</span><Button className="text-button" aria-label={`Delete support record: ${SUPPORT_KIND_WORDS[item.action.kind]} on ${dateLabel(item.action.at)}`} onClick={() => handlers.onDeleteSupport(studentId, item.action.id)}>Delete</Button></li>)}</ul> : <p className="muted">No support recorded yet.</p>}
     </section>
     <div className="case-grid">
       <section className="card" aria-labelledby="topics-title">
@@ -691,7 +693,7 @@ function FlagCase({ data, studentId, handlers }: { data: AssessmentAppData; stud
     </section>
     <section className="card" aria-labelledby="notes-title">
       <h2 id="notes-title" className="section-title">Notes <span className="muted small">only you see these</span></h2>
-      {record?.notes.length ? <ul className="list compact-list">{[...record.notes].reverse().map((item) => <li key={item.id} className="list-row"><span className="row-main"><strong>{item.text}</strong><small>{dateLabel(item.at)}</small></span>{item.demo && <DemoTag/>}</li>)}</ul> : <p className="muted">No notes yet.</p>}
+      {record?.notes.length ? <ul className="list compact-list">{[...record.notes].reverse().map((item) => <li key={item.id} className="list-row"><span className="row-main"><strong>{item.text}</strong><small>{dateLabel(item.at)}</small></span>{item.demo && <DemoTag/>}<Button className="text-button" aria-label={`Delete note: ${item.text}`} onClick={() => handlers.onDeleteNote(studentId, item.id)}>Delete</Button></li>)}</ul> : <p className="muted">No notes yet.</p>}
       <div className="note-form"><label className="field">Add a note<textarea value={note} onChange={(event) => setNote(event.target.value)} placeholder="Talked with the parent; practising at home this week."/></label><Button className="secondary-button" disabled={!note.trim()} onClick={() => { handlers.onNote(studentId, note.trim()); setNote(""); }}>Save note</Button></div>
       {record?.history.length ? <details className="more"><summary>Decision history ({record.history.length})</summary><div className="more-body"><ul className="list compact-list">{[...record.history].reverse().map((item, index) => <li key={index} className="list-row"><span className="row-main"><strong>{item.decision === "confirmed" ? "Confirmed" : item.decision === "dismissed" ? "Dismissed" : item.decision === "resolved" ? "Resolved" : "Reopened"}{item.reason ? `: “${item.reason}”` : ""}</strong><small>{dateLabel(item.at)}</small></span>{item.demo && <DemoTag/>}</li>)}</ul></div></details> : null}
     </section>
@@ -2379,7 +2381,7 @@ function ParentFeedback({ data, openId, onRead }: { data: AssessmentAppData; ope
   </div>;
 }
 
-function ParentPractise({ data, onPractised }: { data: AssessmentAppData; onPractised: (topicKey: string) => void }) {
+function ParentPractise({ data, onPractised, onUndoPractice }: { data: AssessmentAppData; onPractised: (topicKey: string) => void; onUndoPractice: (entryId: string) => void }) {
   const child = getStudent(data, DEMO_PARENT_CHILD_ID);
   const firstName = child.name.split(" ")[0];
   const [language, setLanguage] = useState<Language>("en");
@@ -2404,7 +2406,7 @@ function ParentPractise({ data, onPractised }: { data: AssessmentAppData; onPrac
           <p><strong>{words.need}:</strong> {activity.need}</p>
           <ol>{activity.steps.map((step) => <li key={step}>{step}</li>)}</ol>
         </details>
-        {topicKeys.length > 0 && <div className="activity-foot"><Button className="secondary-button" onClick={() => onPractised(topicKey)}><Icon name="check" size={16}/> We practised this</Button><small className="muted">{done.length ? `Practised ${done.length}× · last on ${dateLabel(done[0].at)}` : "Not practised yet"}</small></div>}
+        {topicKeys.length > 0 && <div className="activity-foot"><Button className="secondary-button" onClick={() => onPractised(topicKey)}><Icon name="check" size={16}/> We practised this</Button><small className="muted">{done.length ? `Practised ${done.length}× · last on ${dateLabel(done[0].at)}` : "Not practised yet"}</small>{done.length > 0 && <Button className="text-button" onClick={() => onUndoPractice(done[0].id)}>Undo last</Button>}</div>}
       </section>;
     })}
   </div>;
@@ -2658,6 +2660,9 @@ export default function App() {
     onResolve: (studentId, reason) => decideFlag(studentId, "resolved", reason),
     onReopen: (studentId) => decideFlag(studentId, "reopened"),
     onNote: (studentId, text) => updateSupportCase(studentId, (record) => ({ ...record, notes: [...record.notes, { id: `note-${Date.now()}`, at: new Date().toISOString(), text }] }), "Note saved. Only you can see it."),
+    // B+ (M20, H3): the teacher can delete their own notes and support records (private data only).
+    onDeleteNote: (studentId, noteId) => updateSupportCase(studentId, (record) => ({ ...record, notes: record.notes.filter((item) => item.id !== noteId) }), "Note deleted."),
+    onDeleteSupport: (studentId, actionId) => updateSupportCase(studentId, (record) => ({ ...record, actions: record.actions.filter((item) => item.id !== actionId) }), "Support record deleted."),
     onSupport: (studentId, action) => updateSupportCase(studentId, (record) => ({ ...record, actions: [...record.actions, { id: `support-${Date.now()}`, ...action }] }), `Support recorded for ${getStudent(data, studentId).name}. Later shared results will show whether it helped.`),
     onPractice: (studentIds, topicKey) => {
       const assessment = data.assessments.find((item) => item.questions.en.some((question) => question.topicKey === topicKey && !question.custom)) ?? data.assessments.find((item) => [...item.questions.en, ...item.questions.de].some((question) => question.topicKey === topicKey));
@@ -2706,6 +2711,7 @@ export default function App() {
     setData((current) => ({ ...current, practiceLog: [{ id: `practice-${Date.now()}`, studentId: DEMO_PARENT_CHILD_ID, topicKey, at: new Date().toISOString() }, ...(current.practiceLog ?? [])] }));
     toast("Nice! Practice noted.");
   };
+  const undoPractice = (entryId: string) => { setData((current) => ({ ...current, practiceLog: (current.practiceLog ?? []).filter((entry) => entry.id !== entryId) })); toast("Removed the last practice entry."); };
   const rateHelp = (id: string, helpful: boolean) => { setData((current) => ({ ...current, helpRequests: current.helpRequests.map((item) => item.id === id ? { ...item, helpful } : item) })); toast(helpful ? "Great! Thanks for telling us." : "Thanks for telling us. Try the next step below."); };
   const reviewQueue = data.submissions.filter((submission) => submission.status !== "published").sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt));
   const viewer = role === "Parent" ? "parent" as const : "student" as const;
@@ -2886,7 +2892,7 @@ export default function App() {
   } else if (role === "Parent" && active === "Teacher feedback") {
     content = <ParentFeedback key={detailId ?? "all"} data={data} openId={detailId} onRead={markParentRead}/>;
   } else if (role === "Parent" && active === "Practise at home") {
-    content = <ParentPractise data={data} onPractised={logPractice}/>;
+    content = <ParentPractise data={data} onPractised={logPractice} onUndoPractice={undoPractice}/>;
   } else {
     content = <div className="empty">This view is not available in the current demo role.</div>;
   }
