@@ -2421,8 +2421,11 @@ function ParentPractise({ data, onPractised, onUndoPractice }: { data: Assessmen
   const topicKeys = [...new Set([...gaps.map((gap) => gap.topicKey), ...followUps.map((item) => item.topicKey)])];
   const log = (data.practiceLog ?? []).filter((entry) => entry.studentId === child.id);
   const words = language === "de" ? { need: "Sie brauchen", minutes: `etwa ${ACTIVITY_MINUTES} Minuten` } : { need: "You need", minutes: `about ${ACTIVITY_MINUTES} minutes` };
+  // B+ M40 (H4): with "Deutsch", the labels on each activity card follow the activity language too (page headings stay English, like the rest of the app).
+  const de = language === "de";
+  const topicName = (topicKey: string) => { if (topicKey === "overall-progress") return de ? "Allgemeine Fortschritte" : "Overall progress"; const german = de ? data.assessments.flatMap((assessment) => assessment.questions.de ?? []).find((question) => question.topicKey === topicKey)?.topicLabel : undefined; return german ?? getTopicLabel(data, topicKey); };
   return <div className="page page-narrow">
-    <PageHead title="Practise at home" sub={`Chosen by Ms. Raghda after checking ${firstName}’s work. Short activities with things you have at home.`}><label className="inline-select">Activity language<select value={language} onChange={(event) => setLanguage(event.target.value as Language)}><option value="en">English</option><option value="de">Deutsch</option></select></label></PageHead>
+    <PageHead title="Practise at home" sub={`Chosen by Ms. Raghda after checking ${firstName}’s work. Short activities with things you have at home.`}><label className="inline-select">Activity language (activities and their labels)<select value={language} onChange={(event) => setLanguage(event.target.value as Language)}><option value="en">English</option><option value="de">Deutsch</option></select></label></PageHead>
     {topicKeys.length === 0 && <section className="card"><h2 className="section-title">Nothing to practise right now</h2><p className="muted">Ms. Raghda hasn’t picked a topic for {firstName}. Here is a general idea instead.</p></section>}
     {(topicKeys.length ? topicKeys : ["overall-progress"]).map((topicKey, position) => {
       const activity = getHomeActivity(topicKey, language);
@@ -2430,13 +2433,13 @@ function ParentPractise({ data, onPractised, onUndoPractice }: { data: Assessmen
       const followUp = followUps.find((item) => item.topicKey === topicKey);
       const done = log.filter((entry) => entry.topicKey === topicKey).sort((a, b) => b.at.localeCompare(a.at));
       return <section className="card activity-card" key={topicKey} aria-labelledby={`activity-${topicKey}`}>
-        <div className="activity-head"><div><h2 id={`activity-${topicKey}`} className="section-title">{topicKey === "overall-progress" ? "Overall progress" : getTopicLabel(data, topicKey)}</h2><small className="muted">{gap ? `Came up in ${gap.count} checked assessment${gap.count === 1 ? "" : "s"}` : followUp ? `Noticed in ${followUp.from.length === 1 ? getAssessment(data, followUp.from[0].assessmentId).title : `${followUp.from.length} assessments`}` : "A general idea"}</small></div>{followUp && <span className="pill warn">Ms. Raghda is following up in class</span>}</div>
+        <div className="activity-head"><div><h2 id={`activity-${topicKey}`} className="section-title">{topicName(topicKey)}</h2><small className="muted" lang={language}>{gap ? (de ? `Kam in ${gap.count} korrigierten Arbeit${gap.count === 1 ? "" : "en"} vor` : `Came up in ${gap.count} checked assessment${gap.count === 1 ? "" : "s"}`) : followUp ? (de ? `Bemerkt in ${followUp.from.length === 1 ? getAssessment(data, followUp.from[0].assessmentId).title : `${followUp.from.length} Arbeiten`}` : `Noticed in ${followUp.from.length === 1 ? getAssessment(data, followUp.from[0].assessmentId).title : `${followUp.from.length} assessments`}`) : de ? "Eine allgemeine Idee" : "A general idea"}</small></div>{followUp && <span className="pill warn" lang={language}>{de ? "Frau Raghda übt das auch im Unterricht" : "Ms. Raghda is following up in class"}</span>}</div>
         <details className="activity" lang={language} open={position === 0}>
           <summary><strong>{activity.title}</strong> <span className="muted">· {words.minutes}</span></summary>
           <p><strong>{words.need}:</strong> {activity.need}</p>
           <ol>{activity.steps.map((step) => <li key={step}>{step}</li>)}</ol>
         </details>
-        {topicKeys.length > 0 && <div className="activity-foot"><Button className="secondary-button" onClick={() => onPractised(topicKey)}><Icon name="check" size={16}/> We practised this</Button><small className="muted">{done.length ? `Practised ${done.length}× · last on ${dateLabel(done[0].at)}` : "Not practised yet"}</small>{done.length > 0 && <Button className="text-button" onClick={() => onUndoPractice(done[0].id)}>Undo last</Button>}</div>}
+        {topicKeys.length > 0 && <div className="activity-foot"><Button className="secondary-button" onClick={() => onPractised(topicKey)}><Icon name="check" size={16}/> {de ? "Wir haben das geübt" : "We practised this"}</Button><small className="muted">{done.length ? (de ? `${done.length}× geübt · zuletzt am ${new Date(done[0].at).toLocaleDateString("de", { day: "numeric", month: "short" })}` : `Practised ${done.length}× · last on ${dateLabel(done[0].at)}`) : de ? "Noch nicht geübt" : "Not practised yet"}</small>{done.length > 0 && <Button className="text-button" onClick={() => onUndoPractice(done[0].id)}>{de ? "Letzten Eintrag zurücknehmen" : "Undo last"}</Button>}</div>}
       </section>;
     })}
   </div>;
