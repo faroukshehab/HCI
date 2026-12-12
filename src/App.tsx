@@ -1538,7 +1538,7 @@ function StudentPreview({ assessment, questionIds, title, languages = ["en", "de
     <div className="student-preview-bar"><span className="pill brand"><Icon name="eye" size={14}/> Student view</span><label className="inline-select">Language<select value={language} onChange={(event) => setLanguage(event.target.value as Language)}>{languages.includes("en") && <option value="en">English</option>}{languages.includes("de") && <option value="de">German (Deutsch)</option>}</select></label></div>
     <div className="student-preview-paper student-ui">
       <h3>{assessment.title}</h3>
-      <p className="muted">{title.trim() || "Untitled template"} · {shown.length} question{shown.length === 1 ? "" : "s"} · {shown.reduce((sum, question) => sum + question.maxScore, 0)} marks</p>
+      <p className="muted">{title.trim() || "Untitled assessment"} · {shown.length} question{shown.length === 1 ? "" : "s"} · {shown.reduce((sum, question) => sum + question.maxScore, 0)} marks</p>
       <ol className="preview-questions">{shown.map((question) => <li key={question.id}><p>{question.prompt}</p><span className="preview-marks">{plural(question.maxScore, "mark")}</span><span className="answer-lines" aria-hidden="true"/></li>)}</ol>
     </div>
     <p className="muted small">Students don’t see difficulty levels, topics or class averages.</p>
@@ -1633,7 +1633,7 @@ function QuestionEditor({ data, initial, usedInTemplates, presetAssessmentId, pr
     </section> : <>
     <section className="step-card">
       <header className="step-head"><span className="step-num">1</span><h3>The question</h3></header>
-      <div className="field-row"><label className="field">Assessment<select value={assessmentId} onChange={(event) => switchSource(event.target.value, language)}>{data.assessments.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
+      <div className="field-row"><label className="field">Unit<select value={assessmentId} onChange={(event) => switchSource(event.target.value, language)}>{data.assessments.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
         <fieldset className="field language-choice"><legend>Language</legend><div className="chip-filter">{(["en", "de"] as Language[]).map((item) => <Button key={item} className={language === item ? "selected" : ""} aria-pressed={language === item} onClick={() => switchSource(assessmentId, item)}>{languageWords[item]}</Button>)}</div></fieldset></div>
       <label className="field">Question text<textarea lang={language} value={prompt} onChange={(event) => setPrompt(event.target.value)} placeholder={language === "de" ? "Warum …?" : "Why does …?"}/></label>
       <div className="field-row three"><label className="field">Topic<select value={isNewTopic ? NEW_TOPIC : topicKey} onChange={(event) => setTopicKey(event.target.value)}>{topics.map(([key, label]) => <option key={key} value={key}>{label}</option>)}<option value={NEW_TOPIC}>New topic…</option></select></label>
@@ -1670,7 +1670,7 @@ function QuestionEditor({ data, initial, usedInTemplates, presetAssessmentId, pr
       {check.valid ? <p className="balance-status ok"><Icon name="check" size={16}/> The expected answer earns {check.expectedScore} of {plural(maxScore, "mark")} and an empty answer earns 0.</p> : <ul className="blocker-list">{check.errors.map((error) => <li key={error}>{error}</li>)}</ul>}
       <label className="field">Test the marking: type an answer a student might give<textarea lang={language} value={testAnswer} onChange={(event) => setTestAnswer(event.target.value)} placeholder="A partly right answer…"/></label>
       {test && <div className="test-result"><strong>Suggested mark: {test.score} of {maxScore}</strong><p className="muted small">{test.rationale}</p></div>}
-      <div className="builder-footer">{confirmDiscard ? <span className="discard-confirm" role="alert">Discard this question? What you typed will be lost. <Button className="secondary-button btn-sm" onClick={() => setConfirmDiscard(false)}>Keep editing</Button><Button className="text-button" onClick={onCancel}>Discard</Button></span> : <Button className="text-button" onClick={() => editorDirty ? setConfirmDiscard(true) : onCancel()}>Cancel</Button>}<Button className="secondary-button" disabled={!prompt.trim() || usedInTemplates > 0} title={usedInTemplates ? "This question is used in a template, so it has to stay ready." : undefined} onClick={() => save("draft")}>Save as draft</Button><Button className="primary-button" disabled={!check.valid} onClick={() => save("ready")}><Icon name="check"/> Save question</Button></div>
+      <div className="builder-footer">{confirmDiscard ? <span className="discard-confirm" role="alert">Discard this question? What you typed will be lost. <Button className="secondary-button btn-sm" onClick={() => setConfirmDiscard(false)}>Keep editing</Button><Button className="text-button" onClick={onCancel}>Discard</Button></span> : <Button className="text-button" onClick={() => editorDirty ? setConfirmDiscard(true) : onCancel()}>Cancel</Button>}<Button className="secondary-button" disabled={!prompt.trim() || usedInTemplates > 0} title={usedInTemplates ? "This question is used in a saved assessment, so it has to stay ready." : undefined} onClick={() => save("draft")}>Save as draft</Button><Button className="primary-button" disabled={!check.valid} onClick={() => save("ready")}><Icon name="check"/> Save question</Button></div>
       {!check.valid && <p className="muted small">A question can only be used in assessments when every check passes. You can keep it as a draft until then.</p>}
     </section>
   </div>;
@@ -1687,14 +1687,14 @@ function CustomQuestionsPanel({ data, newOpen, onNewOpen, onSave, onDelete, toas
   if (editing) return <QuestionEditor key={editing === "new" ? "new" : editing.id} data={data} initial={editing === "new" ? undefined : editing} usedInTemplates={editing === "new" ? 0 : usage(editing.id).templates} onSave={(record) => { onSave(record); setEditing(null); }} onCancel={() => setEditing(null)}/>;
   const duplicate = (record: CustomQuestionRecord) => { setEditing({ ...record, id: `custom-${Date.now()}`, status: "draft", createdAt: new Date().toISOString(), updatedAt: undefined, question: { ...record.question, prompt: record.question.prompt } }); toast("Copy opened. Change it and save it as a new question."); };
   return <>
-    <section className="card my-questions-head"><div><h2 className="section-title">Your own questions</h2><p className="muted">Write a question with its own marking criteria. Ready questions can be added to any template for their assessment.</p></div><Button className="primary-button" onClick={() => setEditing("new")}><Icon name="plus"/> Add a question</Button></section>
+    <section className="card my-questions-head"><div><h2 className="section-title">Your own questions</h2><p className="muted">Write a question with its own marking criteria. Ready questions can be added to any assessment you build for the same unit.</p></div><Button className="primary-button" onClick={() => setEditing("new")}><Icon name="plus"/> Add a question</Button></section>
     {records.length ? <section className="card card-flush"><ul className="list">{records.map((record) => { const used = usage(record.id); const ready = record.status === "ready" && validateCustomQuestion(record.question, record.language).valid; const level = record.question.difficulty ?? "medium"; return <li className="list-row custom-q-row" key={record.id}>
       <span className="row-main"><strong>{record.question.prompt}</strong><small>{getAssessment(data, record.assessmentId).title} · {languageWords[record.language]} only · {record.question.topicLabel} · {plural(record.question.maxScore, "mark")} · in {plural(used.templates, "saved assessment")}</small></span>
       <span className={`pill ${difficultyTone[level]}`}>{difficultyWords[level]}</span><span className={`pill ${ready ? "ok" : "warn"}`}>{ready ? "Ready" : "Draft"}</span>
       {used.answers ? <Button className="secondary-button btn-sm" title="Students have answered it, so it can’t be changed" onClick={() => duplicate(record)}>Duplicate</Button> : <Button className="secondary-button btn-sm" onClick={() => setEditing(record)}>Edit</Button>}
       {!used.answers && !used.templates && <Button className="text-button" aria-label={`Delete “${record.question.prompt.slice(0, 40)}”`} onClick={() => setDeleting(record)}>Delete</Button>}
     </li>; })}</ul></section> : <p className="empty card">You haven’t written a question yet. Your own questions are listed here once you save them.</p>}
-    {records.some((record) => usage(record.id).templates || usage(record.id).answers) && <p className="muted small">Questions used in a template or answered by students can’t be deleted, so their results stay complete.</p>}
+    {records.some((record) => usage(record.id).templates || usage(record.id).answers) && <p className="muted small">Questions used in a saved assessment or answered by students can’t be deleted, so their results stay complete.</p>}
     {deleting && <ConfirmDialog title="Delete this question?" confirmLabel="Delete question" onCancel={() => setDeleting(null)} onConfirm={() => { onDelete(deleting.id); setDeleting(null); }}>
       <p>“{deleting.question.prompt}” will be removed from your questions. It isn’t used in any template or student work. This can’t be undone.</p>
     </ConfirmDialog>}
@@ -1868,7 +1868,7 @@ function TeacherAssessments({ data, practice, tabRoute, onTabRoute, onSaveTempla
               <div><dt>Topics</dt><dd>{topicCounts.map(([label, n]) => `${label} (${n})`).join(", ")}</dd></div>
               <div><dt>Difficulty</dt><dd>{DIFFICULTY_LEVELS.map((level) => <span key={level} className={`pill ${difficultyTone[level]}`}>{actual[level]} {level}</span>)} {balanced ? <span className="muted small">matches the target</span> : <span className="muted small">target {DIFFICULTY_LEVELS.map((level) => target[level]).join(" / ")}</span>}</dd></div>
             </dl>
-            {hasDuplicate && <p className="dup-warning" role="status"><Icon name="alert" size={16}/><span>{duplicates.sameTitle && title.trim() ? `A template called “${duplicates.sameTitle.title}” already exists. ` : ""}{duplicates.sameQuestions ? `“${duplicates.sameQuestions.title}” already has exactly these questions. ` : ""}{confirmDuplicate ? "Select “Save anyway” to keep both." : "You can still save it."}</span></p>}
+            {hasDuplicate && <p className="dup-warning" role="status"><Icon name="alert" size={16}/><span>{duplicates.sameTitle && title.trim() ? `An assessment called “${duplicates.sameTitle.title}” already exists. ` : ""}{duplicates.sameQuestions ? `“${duplicates.sameQuestions.title}” already has exactly these questions. ` : ""}{confirmDuplicate ? "Select “Save anyway” to keep both." : "You can still save it."}</span></p>}
             <div className="draft-row"><Button className="secondary-button" onClick={saveDraft}>{confirmDuplicate ? "Save anyway" : isSaved ? "Update draft" : "Save as draft"}</Button><span className="muted small">{isSaved ? "Saved as a draft. Assigning it below also keeps it under Drafts and saved." : "Not saved yet."}</span></div>
             <h3 className="subsection-title">Assign to students</h3>
             <AssignPanel key={draftId} data={data} template={buildTemplate()} summary={summary} initialSelected={presetStudents} onAssign={assign}/>
@@ -2693,16 +2693,16 @@ export default function App() {
   // Teacher-written questions: saved in their own list; ready ones that pass validation join their assessment.
   const saveCustomQuestion = (record: CustomQuestionRecord) => {
     setData((current) => withCustomQuestions({ ...current, customQuestions: [record, ...(current.customQuestions ?? []).filter((item) => item.id !== record.id)] }));
-    toast(record.status === "ready" ? "Question saved. You can add it to a template now." : "Draft saved. It can’t be used until its marking criteria are complete.");
+    toast(record.status === "ready" ? "Question saved. You can add it to an assessment now." : "Draft saved. It can’t be used until its marking criteria are complete.");
   };
   const deleteCustomQuestion = (id: string) => {
     const used = data.templates.some((template) => template.questionIds.includes(id)) || data.submissions.some((submission) => submission.answers.some((answer) => answer.questionId === id));
-    if (used) { toast("!This question is used in a template or student work, so it can’t be deleted."); return; }
+    if (used) { toast("!This question is used in a saved assessment or student work, so it can’t be deleted."); return; }
     setData((current) => withCustomQuestions({ ...current, customQuestions: (current.customQuestions ?? []).filter((item) => item.id !== id) }));
     toast("Question deleted.");
   };
   const deleteTemplate = (id: string) => {
-    if (data.assignments.some((assignment) => assignment.templateId === id)) { toast("!This template is assigned to students, so it can’t be deleted."); return; }
+    if (data.assignments.some((assignment) => assignment.templateId === id)) { toast("!This assessment is assigned to students, so it can’t be deleted."); return; }
     setData((current) => ({ ...current, templates: current.templates.filter((item) => item.id !== id) }));
     toast("Draft deleted.");
   };

@@ -6,7 +6,7 @@ if (FEATURES.includes("questions")) {
     await js(`await go('Create assessment'); btn('.tabs button', 'My questions').click(); await wait(120);`);
     await shot(`q1-my-questions-empty${tag}`); await record(`My questions empty ${w}`);
     await js(`btn('.my-questions-head button', 'Add a question').click(); await wait(150);
-      setVal(field('Assessment'), 'weather'); await wait(80);
+      setVal(field('Unit', document.querySelector('.question-editor')), 'weather'); await wait(80);
       setVal(field('Question text'), 'Name a tool that measures wind speed and say how it shows the speed.');
       setVal(field('Topic'), 'weather-observation'); btn('.question-editor .chip-filter button', 'Difficult').click();
       setVal(field('Expected answer'), 'An anemometer. Its cups spin faster when the wind is faster.');

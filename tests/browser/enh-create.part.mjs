@@ -21,7 +21,7 @@ if (FEATURES.includes("create")) {
       btn('.bank-row', 'rain has fallen').querySelector('button').click(); await wait(60); btn('.bank-row', 'from a puddle').querySelector('button').click(); await wait(100);`);
     // Step 2 button opens the question editor, preset to this unit and language
     await js(`document.querySelector('.builder-step .step-head-action .add-own').click(); await wait(150);`);
-    const ed = await js(`return { editor: !!document.querySelector('.question-editor'), unit: field('Assessment').value, en: String(btn('.question-editor .language-choice button', 'English').classList.contains('selected')), back: document.querySelector('.back-line')?.innerText, tab: document.querySelector('.tabs button.selected')?.innerText }`);
+    const ed = await js(`return { editor: !!document.querySelector('.question-editor'), unit: field('Unit', document.querySelector('.question-editor')).value, en: String(btn('.question-editor .language-choice button', 'English').classList.contains('selected')), back: document.querySelector('.back-line')?.innerText, tab: document.querySelector('.tabs button.selected')?.innerText }`);
     check(`"Add your own question" (step 2) opens the editor on the same unit and language (${w})`, ed.editor && ed.unit === 'weather' && ed.en === 'true' && /Back to “Mixed weather check”/.test(ed.back ?? '') && /Create/.test(ed.tab ?? ''), JSON.stringify(ed));
     await shot(`m1-add-own-editor${tag}`, true); await record(`Create add own editor ${w}`);
     await js(`btn('.back-line button', 'Back').click(); await wait(120);`);
