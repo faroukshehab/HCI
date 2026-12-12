@@ -61,8 +61,8 @@ if (FEATURES.includes("flags")) {
     check(`"Reopen flag" brings it back (${w})`, await js(`return /High priority/.test(caseStatus()) && !/Dismissed/.test(caseStatus()) && caseOf('tarek').decision === undefined && caseOf('tarek').history.map(h => h.decision).join() === 'confirmed,dismissed,reopened'`));
     // Omar: confirm, note, record support, resolve
     await js(`await go('Flagged students'); flagRow('Omar').click(); await wait(150);`);
-    await js(`btn('.decision-actions button', 'Confirm flag').click(); await wait(150);`);
-    check(`Confirm flag records the teacher’s decision (${w})`, await js(`return caseOf('omar').decision === 'confirmed' && /confirmed/i.test(toastText()) && !btn('.decision-actions button', 'Dismiss') .disabled && ![...document.querySelectorAll('.decision-actions button')].some(b => /Confirm flag/.test(b.innerText))`));
+    await js(`btn('.decision-actions button', 'Accept concern (private)').click(); await wait(150);`);
+    check(`Accept concern records the teacher’s decision (${w})`, await js(`return caseOf('omar').decision === 'confirmed' && /Concern accepted/i.test(toastText()) && !btn('.decision-actions button', 'Dismiss') .disabled && ![...document.querySelectorAll('.decision-actions button')].some(b => /Accept concern/.test(b.innerText))`));
     await js(`setVal(field('Add a note'), 'Talked with Omar’s parents about plant words.'); await wait(60); btn('.note-form button', 'Save note').click(); await wait(150);`);
     check(`Add note saves it, teacher-only (${w})`, await js(`return /Talked with Omar/.test(document.querySelector('[aria-labelledby=notes-title]').innerText) && caseOf('omar').notes.some(n => /Talked with Omar/.test(n.text) && !n.demo)`));
     await js(`btn('.decision-actions button', 'Record support').click(); await wait(100); btn('.decision-form button', 'Save support').click(); await wait(80);`);

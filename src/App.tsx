@@ -630,7 +630,7 @@ function FlagCase({ data, studentId, handlers }: { data: AssessmentAppData; stud
     {support.waitingPreview && <p className="pattern-note"><Icon name="clock" size={16}/><span>{support.waiting.length} result{support.waiting.length === 1 ? "" : "s"} waiting for your review {support.waiting.length === 1 ? "isn’t" : "aren’t"} counted. Shared as marked now, the flag could become <strong>{PRIORITY_WORDS[support.waitingPreview].label}</strong>. <Button className="text-button" onClick={() => handlers.onReviewAnswer(support.waiting[0].id)}>Review it</Button></span></p>}
     <section className="card decision-card" aria-label="Your decision">
       <div className="decision-actions">
-        {!closed && support.priority && record?.decision !== "confirmed" && <Button className="primary-button" onClick={() => handlers.onConfirm(studentId)}><Icon name="check"/> Confirm flag</Button>}
+        {!closed && support.priority && record?.decision !== "confirmed" && <Button className="primary-button" onClick={() => handlers.onConfirm(studentId)}><Icon name="check"/> Accept concern (private)</Button>}
         {!closed && <Button className="secondary-button" aria-expanded={showSupport} onClick={() => { setShowSupport(!showSupport); setError(""); }}><Icon name="plus" size={16}/> Record support</Button>}
         {!closed && <Button className="secondary-button" aria-expanded={mode === "resolve"} onClick={() => { setMode(mode === "resolve" ? null : "resolve"); setReason(""); setError(""); }}>Resolve</Button>}
         {/* Fix M70 (H5): the most final choice comes last */}
@@ -638,7 +638,7 @@ function FlagCase({ data, studentId, handlers }: { data: AssessmentAppData; stud
         {closed && <Button className="secondary-button" onClick={() => handlers.onReopen(studentId)}>Reopen flag</Button>}
         {support.weakestTopics[0] && <Button className="secondary-button" onClick={() => handlers.onPractice([studentId], support.weakestTopics[0].topicKey)}>Assign practice</Button>}
       </div>
-      {record?.decision === "confirmed" && !closed && <p className="decision-state"><Icon name="check" size={16}/> You confirmed this flag{record.decidedAt ? ` on ${dateLabel(record.decidedAt)}` : ""}. It stays in your support records; only you see it.</p>}
+      {record?.decision === "confirmed" && !closed && <p className="decision-state"><Icon name="check" size={16}/> You accepted this concern{record.decidedAt ? ` on ${dateLabel(record.decidedAt)}` : ""}. It is a private support record: only you see it, and nothing is shared with {firstName} or the parent.</p>}
       {record?.decision && record.reason && <p className="muted small">{record.decision === "dismissed" ? "Dismissed" : record.decision === "resolved" ? "Resolved" : "Confirmed"} on {dateLabel(record.decidedAt ?? "")}: “{record.reason}”</p>}
       {mode && <div className="decision-form">
         <label className="field">{mode === "dismiss" ? "Why are you dismissing this flag?" : "What shows the student no longer needs support?"}<textarea value={reason} onChange={(event) => { setReason(event.target.value); setError(""); }} placeholder={mode === "dismiss" ? "Was ill on the day of the test." : "Two secure results in fractions since the practice."}/></label>
@@ -2650,7 +2650,7 @@ export default function App() {
     const at = new Date().toISOString();
     const name = getStudent(data, studentId).name;
     updateSupportCase(studentId, (record) => ({ ...record, decision: decision === "reopened" ? undefined : decision, decidedAt: decision === "reopened" ? undefined : at, reason: decision === "reopened" ? undefined : reason, history: [...record.history, { at, decision, ...(reason ? { reason } : {}) }] }),
-      decision === "confirmed" ? `Flag confirmed for ${name}. Only you see it; you can send ${name.split(" ")[0]} a practice idea below.` : decision === "dismissed" ? `Flag dismissed for ${name}. It comes back only if new evidence is shared.` : decision === "resolved" ? `Flag resolved for ${name}.` : `Flag reopened for ${name}.`);
+      decision === "confirmed" ? `Concern accepted for ${name}. Only you see it; you can send ${name.split(" ")[0]} a practice idea below.` : decision === "dismissed" ? `Flag dismissed for ${name}. It comes back only if new evidence is shared.` : decision === "resolved" ? `Flag resolved for ${name}.` : `Flag reopened for ${name}.`);
   };
   const supportHandlers: SupportHandlers = {
     onConfirm: (studentId) => decideFlag(studentId, "confirmed"),
