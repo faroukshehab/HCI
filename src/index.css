@@ -1424,3 +1424,6 @@ html:has(.step-bar) { scroll-padding-bottom: 0; }
 .toast { pointer-events: none; }
 
 .task-steps { margin: 4px 0 0; padding-left: 22px; display: grid; gap: 6px; }
+
+/* B+ M35 (H4): every role's notification panel says how its list works. */
+.notification-how { margin: 0; padding: 0 10px 8px; font-size: var(--fs-sm); color: var(--text-2); }
