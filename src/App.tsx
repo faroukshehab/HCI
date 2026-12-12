@@ -2334,7 +2334,8 @@ function ParentHome({ data, onOpen, onOpenFeedback }: { data: AssessmentAppData;
   const followUps = parentFollowUps(submissions);
   const topics = parentProgress(data, submissions).flatMap((group) => group.topics.map((topic) => ({ ...topic, subject: group.subject })));
   const strengths = topics.filter((topic) => topic.status === "doing-well").slice(0, 3);
-  const workingOn = [...topics.filter((topic) => topic.status === "practising"), ...topics.filter((topic) => topic.status === "improving")].slice(0, 3);
+  // B+ M41 (H4): every topic Results lists as practising or getting better is listed here too (no cut-off at 3), in the same words.
+  const workingOn = [...topics.filter((topic) => topic.status === "practising"), ...topics.filter((topic) => topic.status === "improving")];
   const activityCount = new Set([...gaps.map((gap) => gap.topicKey), ...followUps.map((item) => item.topicKey)]).size;
   const shortcuts: { page: string; icon: IconName; status: string }[] = [
     { page: "Results", icon: "trend", status: submissions.length ? `${submissions.length} shared · by subject` : "None yet" },
@@ -2350,7 +2351,7 @@ function ParentHome({ data, onOpen, onOpenFeedback }: { data: AssessmentAppData;
       <div className="card-head-inline"><h2 id="glance-title" className="section-title">At a glance</h2><Button className="text-button" onClick={() => onOpen("Results")}>Progress by subject <Icon name="arrow" size={16}/></Button></div>
       <div className="glance-grid">
         <div><h3 className="glance-head ok"><Icon name="check" size={16}/> Doing well (all results)</h3>{strengths.length ? <ul>{strengths.map((topic) => <li key={topic.topicKey}><strong>{topic.label}</strong><small>{topic.subject}</small></li>)}</ul> : <p className="muted">Shows up after more checked results.</p>}</div>
-        <div><h3 className="glance-head warn"><Icon name="trend" size={16}/> Working on (all results)</h3>{workingOn.length ? <ul>{workingOn.map((topic) => <li key={topic.topicKey}><strong>{topic.label}</strong><small>{topic.status === "improving" ? "Getting better" : followUps.some((item) => item.topicKey === topic.topicKey) ? "Ms. Raghda is following up in class" : "A practice topic"}</small></li>)}</ul> : <p className="muted">Nothing to work on right now.</p>}</div>
+        <div><h3 className="glance-head warn"><Icon name="trend" size={16}/> Working on (all results)</h3>{workingOn.length ? <ul>{workingOn.map((topic) => <li key={topic.topicKey}><strong>{topic.label}</strong><small>{parentStatusWords[topic.status].label} · {parentStatusWords[topic.status].text(firstName)}{topic.status === "practising" && followUps.some((item) => item.topicKey === topic.topicKey) ? " She is also following it up in class." : ""}</small></li>)}</ul> : <p className="muted">Nothing to work on right now.</p>}</div>
       </div>
     </section>}
     <nav className="shortcut-grid" aria-label="Shortcuts">{shortcuts.map((item) => <Button key={item.page} className="shortcut" onClick={() => onOpen(item.page)}><span className="shortcut-icon"><Icon name={item.icon} size={20}/></span><strong>{item.page}</strong><small>{item.status}</small></Button>)}</nav>
