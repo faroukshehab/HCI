@@ -87,3 +87,27 @@ These commits change only expected texts or selectors in the browser tests, beca
 
 - Translating students' free-text help questions for the teacher (M58): needs a translation service.
 - Recalling messages already delivered to a child or parent (M20): needs a delivery and recall model, ideally server-side.
+
+## Re-check by the same three blind evaluators
+
+Each evaluator (E1, E2, E3) re-checked only their own remaining violation cells from the B audit (35, 35 and 32 cells) on a build of this branch, at both 1440×900 and 1280×800. Each used a separate local port (8445, 8446, 8447), so their demo data could not affect one another. No new violations were reported. Merged with the same rule as before (a cell is a violation if any evaluator still finds one, at the highest severity):
+
+| Heuristic | A: violations | B (tested): OK / violation / N/A | B+: OK / violation / N/A | B+ violations, sev 2 / 1 |
+|---|---|---|---|---|
+| H1 | 14 | 23 / 8 / 0 | 27 / 4 / 0 | 1 / 3 |
+| H2 | 17 | 18 / 13 / 0 | 22 / 9 / 0 | 2 / 7 |
+| H3 | 10 | 25 / 6 / 0 | 26 / 5 / 0 | 3 / 2 |
+| H4 | 22 | 14 / 17 / 0 | 27 / 4 / 0 | 0 / 4 |
+| H5 | 9 | 16 / 4 / 11 | 17 / 3 / 11 | 1 / 2 |
+| H6 | 9 | 25 / 6 / 0 | 26 / 5 / 0 | 1 / 4 |
+| H7 | 2 | 26 / 1 / 4 | 27 / 0 / 4 | 0 / 0 |
+| H8 | 9 | 24 / 7 / 0 | 27 / 4 / 0 | 0 / 4 |
+| H9 | 1 | 14 / 1 / 16 | 14 / 1 / 16 | 0 / 1 |
+| H10 | 5 | 26 / 2 / 3 | 27 / 1 / 3 | 0 / 1 |
+| **All 310 cells** | **98** | **211 / 65 / 34** | **240 / 36 / 34** | **8 / 28** |
+
+What the 36 remaining cells (35 open findings) are about:
+- **Kept on purpose by the rules (grading, visibility, the publish gate):** generated feedback that reads like the wrong advice (E2-46, E3-43); parents see comments without the child's answers (E2-52); verifying text also approves the shown mark and feedback (E2-03); a typo fix still forces a mark choice (E2-08); a correction can still raise the AI suggestion (E2-05, now warned); an unchanged reopened result can still be re-shared (E3-29, now warned).
+- **No undo for things another person already received** (needs a recall rule, future work): sent messages, replies and parent notes (E3-15, E3-34, E1-43, E2-56); assignments cannot be withdrawn (E1-30, E3-25); repeated "We practised this" on one day (E1-40, E2-54, now undoable).
+- **Fixes here that did not fully work:** M48 warns only when a decided gap is reset, not when the gap disappears (E2-13); M26 stacked the fields, but the upload dialog's select still cuts long names (E3-27). These were not changed after the re-check, so the table above stays valid.
+- **Smaller wording and layout leftovers (severity 1):** toasts can still cover a control for a moment (E1-04, E2-06); the left-column chips still appear and disappear (E2-41); counters repeat the same number (E1-25); "Verified ✓ · re-verify after changes" mixes status and action (E2-07); some seeded items are named by unit only (E1-37, E3-38); German leftovers and translation of free text (E1-06, E2-38, E2-45); and others (E1-33, E1-35, E2-29, E2-37, E2-47, E2-48, E2-50, E3-02).
