@@ -20,6 +20,7 @@ export const NOTIFICATION_WORDS: Record<NotificationKind, string> = {
   practice: "Practice idea",
   "review-topic": "Topic to look at again",
   support: "Extra help",
+  assigned: "New work",
 };
 
 /** Kinds a teacher can send by hand (the others come from sharing results and replying to questions). */
@@ -51,6 +52,17 @@ export function resultNotification(data: AssessmentAppData, submission: Submissi
     submissionId: submission.id,
     assessmentId: submission.assessmentId,
     key: `result:${submission.id}:${submission.publishedAt ?? ""}`,
+  };
+}
+
+/** B+ (M34): the notification a student gets when new work is assigned to them. */
+export function assignedNotification(studentId: string, templateId: string, title: string, dueDate?: string) {
+  return {
+    studentId,
+    kind: "assigned" as NotificationKind,
+    title: "Your teacher gave you new work",
+    message: `${title}${dueDate ? ` · due ${new Date(dueDate + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : ""}. You'll find it under Home.`,
+    key: `assigned:${templateId}:${studentId}`,
   };
 }
 

@@ -55,7 +55,7 @@ import {
 import { BALANCE_PRESETS, CONFIDENCE_LEVELS, DIFFICULTY_LEVELS, OUTCOMES, PATTERN_RULE, answerOutcome, assignmentState, balanceSuggestions, currentParentRead, languagesFor, questionBank, helpByQuestion, helpForQuestion, parentProgress, type ParentTopicStatus, ladderState, stepAllowed, stepOf, LADDER, type LadderStep, classAverage, difficultyCounts, difficultyOf, isBalanced, targetCounts, templateDuplicates, type BalancePreset, type BalanceSuggestion, confidenceGrid, confidencePatterns, confidenceRows, rowMatches, singleSignals, studentConfidenceSummary, type AnswerOutcome, type ConfidencePattern, type ConfidenceRow } from "./insights";
 import { getHelpText, getSelfCheck } from "./helpContent";
 import { STUDY_VERSION_LABEL } from "./studyVersion";
-import { NOTIFICATION_WORDS, SENDABLE_KINDS, addNotification, markNotificationsRead, notificationsFor, replyNotification, resultNotification, sentTo, teacherNotification, unreadCount, type StudentNotificationView } from "./notifications";
+import { NOTIFICATION_WORDS, SENDABLE_KINDS, addNotification, assignedNotification, markNotificationsRead, notificationsFor, replyNotification, resultNotification, sentTo, teacherNotification, unreadCount, type StudentNotificationView } from "./notifications";
 import { answerChecks, markBreakdown, needsAttention, openChecks, reviewProgress } from "./review";
 import { LOW_RESULT, PRIORITY_WORDS, SECURE, STATUS_WORDS, SUPPORT_KIND_WORDS, WEAK_TOPIC, classOverview, flaggedStudents, studentSupport, topicInsights, type Evidence, type Recommendation, type SupportPriority, type SupportStatus, type TopicInsight } from "./support";
 import type { MarkChange, NotificationKind, SupportCaseRecord, SupportKind } from "./assessmentData";
@@ -2687,6 +2687,7 @@ export default function App() {
     if (fresh.length === 0) { toast("!Everyone you chose already has this assessment, so nothing was assigned again. Choose other students."); return false; }
     const now = new Date().toISOString();
     setData((current) => ({ ...current, templates: newTemplate ? [newTemplate, ...current.templates.filter((item) => item.id !== newTemplate.id)] : current.templates, assignments: [...fresh.filter((studentId) => !current.assignments.some((item) => item.studentId === studentId && item.templateId === templateId)).map((studentId, index) => ({ id: `assignment-${Date.now()}-${index}`, studentId, assessmentId: template.assessmentId, templateId, assignedAt: now, dueDate: options.dueDate, help: { ...options.help } })), ...current.assignments] }));
+    setData((current) => fresh.reduce((next, studentId) => addNotification(next, assignedNotification(studentId, templateId, template.title, options.dueDate)).data, current));
     const skipped = studentIds.length - fresh.length;
     toast(`${template.title} assigned to ${fresh.length === 1 ? getStudent(data, fresh[0]).name : `${fresh.length} students`}${skipped ? ` · ${skipped} already had it` : ""}.`);
     return true;

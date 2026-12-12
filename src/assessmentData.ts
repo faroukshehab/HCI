@@ -216,7 +216,7 @@ export interface AssessmentAppData {
   demoResultSeeded?: number;
 }
 
-export type NotificationKind = "result" | "result-updated" | "reply" | "feedback" | "practice" | "review-topic" | "support";
+export type NotificationKind = "result" | "result-updated" | "reply" | "feedback" | "practice" | "review-topic" | "support" | "assigned";
 /** One message in a student's notification list. Only student-safe text: never AI analysis or teacher-only notes. */
 export interface StudentNotificationRecord {
   id: string;
