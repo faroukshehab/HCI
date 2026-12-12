@@ -78,25 +78,24 @@ Text sizes are from the final census of every page at 1280 × 800 (same script a
 - After the design-only fixes M01–M74, the evaluators re-checked their own findings: **27 fixed, 26 partly fixed, 18 still present**.
 - What remains is 19 problems at severity 2 and 25 at severity 1, with **none at severity 3 or 4**. The problems not fixed need system or content changes, which the golden rule forbids.
 
-**Before / after (1440 px wide)**
+<div style="break-inside: avoid; page-break-inside: avoid;">
+<p><strong>Before / after (1440 px wide)</strong></p>
+<p><em>Figure 1. T1 upload confirmation: Design A (left) and Design B (right). B adds a visible stepper, a "Change" link on each row and larger rating targets (B-06, B-17).</em></p>
+<table><thead><tr><th>Design A</th><th>Design B</th></tr></thead>
+<tbody><tr><td><img alt="Design A, T1 upload confirmation" src="screenshots/design-a/t1-06-upload-confirm-1440.png"></td><td><img alt="Design B, T1 upload confirmation" src="screenshots/design-b/t1-06-upload-confirm-1440.png"></td></tr></tbody></table>
+</div>
 
-*Figure 1. T1 upload confirmation: Design A (left) and Design B (right). B adds a visible stepper, a "Change" link on each row and larger rating targets (B-06, B-17).*
+<div style="break-inside: avoid; page-break-inside: avoid;">
+<p><em>Figure 2. T2 review summary: Design A (left) and Design B (right). B adds the "Before you can share" checklist, "What this means" notes and one verb for sharing (B-01, B-11, B-18).</em></p>
+<table><thead><tr><th>Design A</th><th>Design B</th></tr></thead>
+<tbody><tr><td><img alt="Design A, T2 review summary" src="screenshots/design-a/t2-05-summary-1440.png"></td><td><img alt="Design B, T2 review summary" src="screenshots/design-b/t2-05-summary-1440.png"></td></tr></tbody></table>
+</div>
 
-| Design A | Design B |
-|---|---|
-| ![Design A, T1 upload confirmation](screenshots/design-a/t1-06-upload-confirm-1440.png) | ![Design B, T1 upload confirmation](screenshots/design-b/t1-06-upload-confirm-1440.png) |
-
-*Figure 2. T2 review summary: Design A (left) and Design B (right). B adds the "Before you can share" checklist, "What this means" notes and one verb for sharing (B-01, B-11, B-18).*
-
-| Design A | Design B |
-|---|---|
-| ![Design A, T2 review summary](screenshots/design-a/t2-05-summary-1440.png) | ![Design B, T2 review summary](screenshots/design-b/t2-05-summary-1440.png) |
-
-*Figure 3. T4 parent Home: Design A (left) and Design B (right). B puts the score, the teacher's message, the topics to practise and the read status in one panel (B-23).*
-
-| Design A | Design B |
-|---|---|
-| ![Design A, T4 parent Home](screenshots/design-a/t4-01-parent-home-1440.png) | ![Design B, T4 parent Home](screenshots/design-b/t4-01-parent-home-1440.png) |
+<div style="break-inside: avoid; page-break-inside: avoid;">
+<p><em>Figure 3. T4 parent Home: Design A (left) and Design B (right). B puts the score, the teacher's message, the topics to practise and the read status in one panel (B-23).</em></p>
+<table><thead><tr><th>Design A</th><th>Design B</th></tr></thead>
+<tbody><tr><td><img alt="Design A, T4 parent Home" src="screenshots/design-a/t4-01-parent-home-1440.png"></td><td><img alt="Design B, T4 parent Home" src="screenshots/design-b/t4-01-parent-home-1440.png"></td></tr></tbody></table>
+</div>
 
 ---
 
@@ -143,8 +142,8 @@ Text sizes are from the final census of every page at 1280 × 800 (same script a
 - **Design paradigm: within-subjects (paired).** Every participant used both designs.
   - **Tool** (how the DV is measured): the SUS questionnaire in Google Forms.
   - **Protocol** (sequence of steps): open design 1 in a fresh browser context → T1–T4 → SUS form → open design 2 in a fresh context → T1–T4 → SUS form.
-- **Trials and blocks:** each design is one block of the four tasks. To avoid an order effect, the order of the blocks was rotated across participants: 5 used A → B and 5 used B → A (table above).
-- **Sample size:** N = 10, the brief's minimum. Participants were assigned to the orders in a fixed rotation (P01 A → B, P02 B → A, …), not at random.
+- **Trials and blocks:** a trial is one level of the IV (one design) given to the participant to measure a response; here each trial is one design with its four tasks (T1–T4), followed by the SUS form. A block is the sequence of the two trials for one participant. To avoid an order effect, two blocks were used, A → B and B → A, rotated across participants: 5 got block A → B and 5 got block B → A (table above).
+- **Sample size:** N = 10, the brief's minimum. Tutorial 9 recommends choosing participants randomly; this study did not. The 10 participants are simulated personas, and they were assigned to the blocks in a fixed rotation (P01 A → B, P02 B → A, …), not at random.
 - **Control variables:** identical data, content, features, system rules and tasks in A and B; neutral labels (K/M); a fresh browser context per design; the same machine; both designs on the same day.
 - **Parity checks:** the full T1–T4 path was run in both designs on fresh data. Timestamps and generated IDs were masked, the upload used the same clock, and the stored data was hashed. The two hashes were identical.
 - **Goal of the controls:** to rule out the confound hypothesis (see 2.c), so that a difference in SUS can only come from the interface design.
@@ -153,12 +152,12 @@ Text sizes are from the final census of every page at 1280 × 800 (same script a
 
 ## 2. Variables & Hypotheses
 
-**a) Independent variable (IV):** interface design, with two levels: Design A (Milestone 3 prototype) and Design B (heuristic redesign).
+**a) Independent variable (IV):** the interface design. It is controlled by the experimenter (we decide which design each participant uses and in which order) and is categorical, with two levels: Design A (Milestone 3 prototype) and Design B (heuristic redesign).
 
-**b) Dependent variable (DV):** the SUS score per participant and design (0–100). Each single item is an ordinal Likert answer; the SUS score is calculated from all ten, so it is a quantitative, **continuous** variable.
+**b) Dependent variable (DV):** user satisfaction, measured with the SUS questionnaire (the tool) as one SUS score per participant and design (0–100). It is the variable affected by the IV. Each single SUS item, used directly, is a Likert answer, which is qualitative (**ordinal**) data. This study does not use the items directly: it uses the SUS score calculated from all ten items, which is quantitative (**continuous**) data.
 
 **c) Research question and hypotheses**
-- **Research question (type: comparison):** does the mean SUS score of Design B differ from that of Design A?
+- **Research question (type: comparison):** does the mean SUS score of Design B differ from that of Design A? As in every comparison question, the IV (design) is categorical.
 - **H0 (Null Hypothesis):** There is no significant difference in usability or user satisfaction between the two designs (Design A and Design B). In terms of the mean SUS score: μA = μB.
 - **H1 (Alternative Hypothesis):** There is a significant difference in usability or user satisfaction between the two designs (Design A and Design B). In terms of the mean SUS score: μA ≠ μB (two-tailed).
 - **Confound hypothesis:** a difference could be caused by something other than the design: the order in which the designs were used (learning effect), different data or content, or a different browser state. These are neutralised by the counterbalanced order, the identical data and content (parity checks), and a fresh browser context for each design.
@@ -209,7 +208,7 @@ The test was chosen with the tutorial's three questions:
 | SUS B | 66.8 | 18.4 | 75.0 | 5.82 |
 | Diff (B − A) | 18.3 | 12.6 | 22.5 | 3.98 |
 
-(Means are rounded as in Jamovi; unrounded: A 48.50, B 66.75, difference 18.25.)
+(Means are rounded as in Jamovi; unrounded: A 48.50, B 66.75, difference 18.25.) These descriptive statistics alone cannot support the hypothesis or reject H0; the inferential test below (paired t-test) is needed for that.
 
 **Jamovi steps** (as in the tutorial, adapted for paired data):
 1. Variables tab: define `Participant` and `Order` (nominal), and `SUS_A` and `SUS_B` (continuous).
