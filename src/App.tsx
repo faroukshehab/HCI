@@ -472,6 +472,8 @@ function TeacherQueue({ data, searchTerm, onSearch, onReview, onUpload }: { data
   // Stage 4: case and accents are ignored ("bruche" finds "Brüche"); every word must match the student, assessment or file.
   const matches = (submission: SubmissionRecord) => matchesSearch(searchTerm, [getStudent(data, submission.studentId).name, getAssessment(data, submission.assessmentId).title, submission.fileName]);
   const searching = searchTerm.trim().length > 0;
+  // B+ M27 (H1): while searching, each tab shows how many of its items match.
+  const countMatching = (key: keyof typeof tests) => data.submissions.filter((submission) => tests[key](queueState(data, submission)) && matches(submission)).length;
   const elsewhere = searching ? tabs0.filter((item) => item !== tab).map((item) => ({ item, n: data.submissions.filter((submission) => tests[item](queueState(data, submission)) && matches(submission)).length })).filter((entry) => entry.n > 0) : [];
   const queue = data.submissions.filter((submission) => { const state = queueState(data, submission); return tests[tab](state) && (tab !== "review" || subTests[subFilter](state)); })
     .filter(matches)
@@ -480,7 +482,7 @@ function TeacherQueue({ data, searchTerm, onSearch, onReview, onUpload }: { data
   return <div className="page">
     <PageHead title="Review submissions"><Button className="secondary-button" onClick={() => setUploading(true)}><Icon name="upload" size={16}/> Upload student work</Button><SearchBox value={searchTerm} onChange={onSearch} label="Search by student or assessment"/></PageHead>
     {uploading && <TeacherUploadDialog data={data} onUpload={(fileName, language, assignmentId) => { onUpload(fileName, language, assignmentId); /* B+ M49 (H4): the new work must be visible where the message says it appears */ if (searchTerm.trim()) onSearch(""); setTab("review"); setSubFilter("all"); }} onClose={() => setUploading(false)}/>}
-    <div className="tab-bar"><div className="tabs" role="group" aria-label="Filter submissions">{tabs.map((item) => <Button key={item.id} className={tab === item.id ? "selected" : ""} onClick={() => setTab(item.id)}>{item.label}<span className="count">{count(item.id)}</span></Button>)}</div>
+    <div className="tab-bar"><div className="tabs" role="group" aria-label="Filter submissions">{tabs.map((item) => <Button key={item.id} className={tab === item.id ? "selected" : ""} onClick={() => setTab(item.id)}>{item.label}<span className="count" aria-label={searching ? `${countMatching(item.id)} of ${count(item.id)} match the search` : undefined}>{searching ? `${countMatching(item.id)} of ${count(item.id)}` : count(item.id)}</span></Button>)}</div>
       {tab === "review" && <label className="inline-select">Show<select value={subFilter} onChange={(event) => setSubFilter(event.target.value as typeof subFilter)}><option value="all">All</option><option value="action">Needs a decision</option><option value="ocr">Scanned text to check</option></select></label>}
     </div>
     {tab !== "shared" && <p className="queue-legend muted small">“Draft mark” still includes marks the AI suggested that you haven’t approved. “Approved mark” means you approved every question. Nothing is shared until you share it.</p>}
