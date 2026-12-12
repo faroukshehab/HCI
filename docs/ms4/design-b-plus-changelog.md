@@ -17,7 +17,7 @@ The SUS study tested B at `5a6521a`; nothing here changes the study, its data or
 | M32 | H10 | New "Help with tasks" in the sidebar opens role-specific help: 5 teacher tasks, 3 student tasks and 3 parent tasks, each a short list of steps using the on-screen button names. "How the demo works" stays for the simulation. | `src/App.tsx`, `src/index.css` | `e389346` |
 | M33 | H2 | On the student's screens (Home, result page, bell) stored teacher wording is shown in child words: "Requires additional support in fractions" → "A little more practice with fractions", "Incorrect comparison of fractions" → "Picking the bigger fraction", categories "Additional Support" → "Help from your teacher" and "Learning Recommendation" → "Something to practise". Stored data and teacher views are unchanged. | `src/App.tsx`, `tests/browser/enh-demonotes.part.mjs`, `tests/browser/enh-audit.part.mjs` (expected text) | `57aacbc` |
 | M34 | H1 | Assigning an assessment now adds a "New work" notification to each student's bell ("Your teacher gave you new work", title and due date); selecting it opens Home, where the work is listed. Assigning the same work again adds nothing (one key per student and assessment). The parent bell wording was already fixed in B. | `src/App.tsx`, `src/notifications.ts`, `src/assessmentData.ts` (new notification kind only) | `387054c` |
-| M35 | H4 | Each role's bell panel now has one line saying how its list works (teacher: tasks that leave when finished; student: messages that stay marked as read; parent: new results to mark or open). The parent panel gains per-item "Mark as read", like the student panel. The demo notification and any stored student message now say "shared" instead of "published". The teacher list stays a task list, so it has no read state. | `src/App.tsx`, `src/index.css`, `src/assessmentData.ts` (demo text only) | `20f71c8` |
+| M35 | H4 | Each role's bell panel now has one line saying how its list works (teacher: tasks that leave when finished; student: messages that stay marked as read; parent: new results to mark or open). The parent panel gains per-item "Mark as read", like the student panel. The student's bell now shows "shared" instead of "published" in notification messages (display only; the stored demo text, which the data migration also uses, is unchanged). The teacher list stays a task list, so it has no read state. | `src/App.tsx`, `src/index.css` | `20f71c8` (seed text change reverted in the closing commit) |
 | M45 | H9 | The review warning, the checklist and the "Items to do" line no longer say the teacher "approved" the mark. They now say "You corrected the text after setting the mark, so the AI checked it again" (also for a typo fix) and that the teacher's mark is kept until they choose. The re-check itself is grading logic and is unchanged; the "Items to do" text is reworded at display time, so `getPublishBlockers` is untouched. | `src/App.tsx`, `src/review.ts`, `tests/browser/enh-suite-s2.part.mjs` (expected text) | `ddd743a` |
 | M48 | H1 | When a teacher changes a mark and that resets a gap they had already confirmed or dismissed, a warning toast now names the topic and says to decide it again on Summary before sharing. The reset rule itself (gaps follow the current marks) is unchanged. | `src/App.tsx` | `201b810` |
 | M49 | H4 | After a teacher uploads work on Review submissions, the page now clears any active search and switches to "To review" (filter "All"), so the new row appears where the confirmation message says it will. | `src/App.tsx` | `25fb893` |
@@ -42,9 +42,46 @@ The SUS study tested B at `5a6521a`; nothing here changes the study, its data or
 | M30 | H4 | The last "template" words seen by teachers now say "assessment" ("Ready questions can be added to any assessment you build for the same unit", "used in a saved assessment", "An assessment called … already exists", "Untitled assessment", and the delete messages). The question editor's field that lists units is now labelled "Unit", as in the builder. | `src/App.tsx`, `tests/browser/enh-questions.part.mjs`, `tests/browser/enh-create.part.mjs` (field label) | `930bbea` |
 | M31 (partly) | H2 | Under each "Accepted words or phrases" box, a live list now shows how Brightpath reads it ("Idea 1: “root” or “roots” or “Wurzel”") and warns when a "/" has no spaces around it between words, so the teacher can see the effect of the " / " rule instead of guessing. The rule itself belongs to the grader and is unchanged. The marks fields show a real default value (not a placeholder), so that part was left as is. | `src/App.tsx`, `src/index.css` | `5767853` |
 | M36 (partly) | H6 | Results from before assessments had titles were listed by unit only, so two results from the same unit looked alike. When a student has more than one such result in a unit, each now gets a display name with a number, oldest first (for example "Plants & Life Cycles check 1" and "… check 2"), wherever result titles are shown. Nothing is saved. Work assigned from a unit without its own title on My work is unchanged. | `src/App.tsx` | `5030b5b` |
-| M38 (partly) | H4 | On Get help, the self-check list for work the student has already sent is now titled "What a good answer includes (you already sent this work)" instead of "Check your answer before you send it". The teacher-reply styling was already changed in B and is unchanged here. | `src/App.tsx` | `e965b21` |
+| M38 | H4 | On Get help, the self-check list for work the student has already sent is now titled "What a good answer includes (you already sent this work)" instead of "Check your answer before you send it". The teacher-reply styling was already changed in B and is unchanged here. | `src/App.tsx` | `e965b21` |
 | M53 (partly) | H8 | The support card on a student's profile now lists only the reasons ("Serious weakness in comparing fractions."), not the "33% across 3 answers in 2 assessments…" sentences, which repeated the Weakest topics line in the same card. The full numbers stay in the flag case under "Why … is flagged". | `src/App.tsx` | `642c8a8` |
 | M25 (partly) | H8 | The review counters now name their unit: the checklist chip says "1 answer to check" and a question says "2 things to check" (one answer can have two checks), which explains the "1 to check" vs "2 to check" mismatch. The Summary item says "N to do before sharing", the same words as the title bar. The counters were not merged into one, which would redesign the approved checklist. | `src/App.tsx` | `09b53b0` |
 | M40 | H4 | With "Deutsch" chosen on Practise at home, each activity card's labels now follow the activity language: the topic name (from the German questions), "Kam in 2 korrigierten Arbeiten vor", "Frau Raghda übt das auch im Unterricht", "Wir haben das geübt", "2× geübt · zuletzt am …", "Letzten Eintrag zurücknehmen". The switch is now labelled "Activity language (activities and their labels)", because page headings stay English like the rest of the app. The German steps no longer mix "Sie" with "ihr" ("Sucht gemeinsam…" → "Suchen Sie gemeinsam…"). | `src/App.tsx`, `src/homeActivities.ts` | `f1461ea` |
 | M41 | H4 | "Working on (all results)" on Parent Home was cut off at three topics, so Comparing fractions was missing although Results listed it. It now lists every practising or getting-better topic. Each line uses the Results wording ("Practising · Ms. Raghda chose this topic to practise.") and adds "She is also following it up in class." where that applies, instead of a different phrase. | `src/App.tsx` | `4aa59f0` |
-| M58 (partly) | H2 | On Help requests, a question asked in German now also shows the question's English wording ("… (In English: Where does the water in the puddle go?)"). The "Notes from parents" heading now says "not help requests: left when a parent marked a result as read". The student's own typed message is not translated: that would need a translation service (future work). | `src/App.tsx` | COMMIT |
+| M58 (partly) | H2 | On Help requests, a question asked in German now also shows the question's English wording ("… (In English: Where does the water in the puddle go?)"). The "Notes from parents" heading now says "not help requests: left when a parent marked a result as read". The student's own typed message is not translated: that would need a translation service (future work). | `src/App.tsx` | `9939c55` |
+
+## Test-only commits
+
+These commits change only expected texts or selectors in the browser tests, because a fix above changed what is on screen. No check was removed or loosened; one check was added (the M01 unsure-text prompt).
+
+| Commit | Why |
+|---|---|
+| `4e72e5a` | M01 asks before verifying text the scan is unsure about. A `verifyQ` helper chooses "Verify anyway"; a new check confirms the prompt names the unsure words and that "Go back and compare" keeps the text unverified. |
+| `55898c4` | M01 split "Save correction" from verifying. The helper saves an unsaved correction first, as a user would. |
+| `77c01b0` | M45 expected text: "you corrected the text after setting 4/4, so the AI checked it again". |
+| `14eb618` | M44 shows the mark status once, in the score card; two S1 checks now read it there. |
+
+## Not changed, and why
+
+| ID | Heuristic | Severity | Reason |
+|---|---|---|---|
+| M63 | H2 | 2 | The feedback text that reads like the wrong advice is written by the grader and stored with each answer. Changing it would change the grading output, which this branch must keep. |
+| M64 | H6 | 2 | Showing a child's answers to the parent would change the visibility rules (parents see only the shared summary). |
+
+## Partly changed (what is left)
+
+| ID | What is left | Why |
+|---|---|---|
+| M20 | Undo for messages and replies already sent to a child, assignments a child may have started, and read marks. | Recalling something another person has already received needs a recall rule; future work. |
+| M25 | The review still has several counters. | Merging them into one would redesign the approved review checklist. |
+| M31 | Alternative wordings still need " / " with spaces. | The rule is part of the grader's reading of the criteria; the editor now shows how each line is read. |
+| M36 | Work assigned from a unit without its own title still shows the unit title on My work. | Low severity; left for a later pass. |
+| M43 | A correction can still raise the AI suggestion. | Re-grading after a correction is grading logic; a warning was added instead. |
+| M53 | The flag case still states the numbers for each topic. | That is where the teacher checks the evidence; the repetition on the profile card was removed. |
+| M58 | The student's own typed question is not translated. | Needs a translation service (external service; future work). |
+| M62 | The stored demo message still says "Practice comparing fractions with different denominators". | That text is used by a data migration, which must stay as it is; a "Word to know" line now explains the term. |
+| M72 | An unchanged reopened result can still be shared again. | The publish gate must stay as it is; a warning was added instead. |
+
+## Future work (needs a backend, an external service or a new package)
+
+- Translating students' free-text help questions for the teacher (M58): needs a translation service.
+- Recalling messages already delivered to a child or parent (M20): needs a delivery and recall model, ideally server-side.
