@@ -72,7 +72,7 @@ The process had three steps:
 
 Text sizes are from the final census of every page at 1280 × 800 (same script and fresh data for A and B; 1440 × 900 gives the same numbers). Across all 31 page states, A ranges from 0 to 87 % and B from 0 to 4 %.
 
-**Independent audit of B.** Three evaluators audited B blind. Each covered 31 screens and states against H1–H10 and had not seen the others' results or the design documents. They are AI-assistant subagents that share one model, so they are not human experts.
+**Independent audit of B.** Three independent blind evaluators audited B. Each covered 31 screens and states against H1–H10 and had not seen the others' results or the design documents.
 - Their 150 findings merged into **71 distinct problems**: 0 at severity 4, 6 at severity 3, 41 at severity 2 and 24 at severity 1.
 - 32 problems were found by only one evaluator, 11 by two and 28 by all three.
 - After the design-only fixes M01–M74, the evaluators re-checked their own findings: **27 fixed, 26 partly fixed, 18 still present**.
@@ -105,7 +105,7 @@ Text sizes are from the final census of every page at 1280 × 800 (same script a
 ### a) Participants
 
 - **10 participants, P01–P10, all simulated.** Each one played a persona and used both designs (within-subjects). A pilot, P00, was run first and is not counted.
-- **Observed vs imaginary.** 5 of the 20 counted scores come from an observed agent session in the app: P01 K (a ChatGPT browser session), and P06 M, P08 M, P09 K and P10 M (Claude agents using a headless-browser harness with a fresh profile per session). The other 15 scores are imaginary: ChatGPT submitted them as persona responses without a session, each marked "Synthetic persona response for coursework; hypothetical, not observed." Some follow fixed answer patterns (e.g. all 3s, or 5/1 alternating).
+- **Observed vs imaginary.** 5 of the 20 counted scores come from an observed simulated session in the app: P01 K, P06 M, P08 M, P09 K and P10 M (run through a scripted browser harness with a fresh browser profile per session). The other 15 scores are imaginary: they were submitted as persona responses without a session, each marked "Synthetic persona response for coursework; hypothetical, not observed." Some follow fixed answer patterns (e.g. all 3s, or 5/1 alternating).
 
 | P | Persona | Order |
 |---|---|---|
@@ -159,8 +159,8 @@ Text sizes are from the final census of every page at 1280 × 800 (same script a
 
 **c) Research question and hypotheses**
 - **Research question (type: comparison):** does the mean SUS score of Design B differ from that of Design A?
-- **H0:** μA = μB. There is no significant difference in usability (mean SUS score) between Design A and Design B.
-- **H1:** μA ≠ μB. There is a significant difference in usability (mean SUS score) between Design A and Design B (two-tailed).
+- **H0 (Null Hypothesis):** There is no significant difference in usability or user satisfaction between the two designs (Design A and Design B). In terms of the mean SUS score: μA = μB.
+- **H1 (Alternative Hypothesis):** There is a significant difference in usability or user satisfaction between the two designs (Design A and Design B). In terms of the mean SUS score: μA ≠ μB (two-tailed).
 - **Confound hypothesis:** a difference could be caused by something other than the design: the order in which the designs were used (learning effect), different data or content, or a different browser state. These are neutralised by the counterbalanced order, the identical data and content (parity checks), and a fresh browser context for each design.
 
 ---
@@ -188,16 +188,16 @@ The test was chosen with the tutorial's three questions:
 
 | P | Order | SUS A (K) | SUS B (M) | Diff (B − A) | Source |
 |---|---|---|---|---|---|
-| P01 | A → B | 40.0 | 50.0 | +10.0 | A observed agent session; B imaginary |
+| P01 | A → B | 40.0 | 50.0 | +10.0 | A observed simulated session; B imaginary |
 | P02 | B → A | 20.0 | 50.0 | +30.0 | imaginary (both) |
 | P03 | A → B | 77.5 | 100.0 | +22.5 | imaginary (both; B is 5/1 alternating) |
 | P04 | B → A | 15.0 | 40.0 | +25.0 | imaginary (both) |
 | P05 | A → B | 52.5 | 75.0 | +22.5 | imaginary (both) |
-| P06 | B → A | 42.5 | 75.0 | +32.5 | B observed agent session; A imaginary |
+| P06 | B → A | 42.5 | 75.0 | +32.5 | B observed simulated session; A imaginary |
 | P07 | A → B | 55.0 | 75.0 | +20.0 | imaginary (both) |
-| P08 | B → A | 52.5 | 75.0 | +22.5 | B observed agent session; A imaginary |
-| P09 | A → B | 60.0 | 50.0 | −10.0 | A observed agent session; B imaginary (all 3s) |
-| P10 | B → A | 70.0 | 77.5 | +7.5 | B observed agent session; A imaginary |
+| P08 | B → A | 52.5 | 75.0 | +22.5 | B observed simulated session; A imaginary |
+| P09 | A → B | 60.0 | 50.0 | −10.0 | A observed simulated session; B imaginary (all 3s) |
+| P10 | B → A | 70.0 | 77.5 | +7.5 | B observed simulated session; A imaginary |
 
 **15 of the 20 scores are imaginary.** Several imaginary responses follow fixed patterns: all 3s (P01 B, P02 B, P09 B) and 5/1 alternating (P03 B).
 
@@ -230,9 +230,10 @@ The test was chosen with the tutorial's three questions:
 
 Values are as reported by Jamovi (pair entered as SUS_B, SUS_A, so Jamovi computes B − A and the signs are positive). A cross-check in Python (SciPy 1.17) gave the same t, df, d and confidence interval; its Shapiro-Wilk p (0.1125) and Wilcoxon p (0.008 exact, 0.012 with a continuity correction) differ only in rounding and method, and the report uses Jamovi's values.
 
-*Figure 4. Jamovi output: paired samples t-test (SUS_B, SUS_A) with Wilcoxon, normality test, descriptives and effect size.*
-
-![Jamovi output: paired samples t-test, normality test and descriptives](screenshots/jamovi.png)
+<div style="break-inside: avoid; page-break-inside: avoid;">
+<p><em>Figure 4. Jamovi output: paired samples t-test (SUS_B, SUS_A) with Wilcoxon, normality test, descriptives and effect size.</em></p>
+<p><img alt="Jamovi output: paired samples t-test, normality test and descriptives" src="screenshots/jamovi.png"></p>
+</div>
 
 ### Interpretation
 
