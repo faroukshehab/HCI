@@ -66,7 +66,7 @@ if (FEATURES.includes("s2")) {
   check(P('title bar says what is left'), /2 things to do before sharing/.test(await T('.review-actions')), await T('.review-actions'));
   await js(`btn('.qnav-item', 'Summary').click(); await wait(120); btn('.publish-checklist details', 'Items to do').open = true; await wait(60);`);
   const rail = await T('.publish-checklist');
-  check(P('checklist explains the changed mark in words'), /Marks to re-check after a text fix \| 1 left/.test(rail) && /text changed after you approved/.test(rail), rail.slice(0, 260));
+  check(P('checklist explains the changed mark in words'), /Marks to re-check after a text fix \| 1 left/.test(rail) && /corrected the text after setting the mark, so the AI checked it again/.test(rail), rail.slice(0, 260));
   await js(`btn('.qnav-item', 'Question 1').click(); await wait(120); await verifyQ(120);`);
   check(P('re-verifying alone does NOT unblock (a choice is still required)'), await js(`return ${pub}.disabled`) && /1 thing to do/.test(await T('.review-actions')));
   check(P('the question shows "Choose a mark"'), /Choose a mark/.test(await T('.qnav-item.active')));

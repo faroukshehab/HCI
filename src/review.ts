@@ -19,7 +19,7 @@ const words = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 export function answerChecks(question: QuestionDefinition, answer: AnswerRecord): AnswerCheck[] {
   const checks: AnswerCheck[] = [];
   const text = answer.extractedText || "";
-  if (answer.suggestionChanged) checks.push({ kind: "changed", text: `The text changed after you approved the mark. The AI now suggests ${answer.aiScore}; your mark is ${answer.teacherScore}.`, resolved: false, fix: "Accept the AI mark or keep yours." });
+  if (answer.suggestionChanged) checks.push({ kind: "changed", text: `You corrected the text after setting the mark, so the AI checked it again and now suggests ${answer.aiScore}; your mark ${answer.teacherScore} is kept until you choose.`, resolved: false, fix: "Accept the AI mark or keep yours." });
   if ((answer.ocrUncertain?.length ?? 0) > 0 || answer.ocrConfidence < OCR_UNSURE) checks.push({ kind: "uncertain", text: answer.ocrUncertain?.length ? `The scan is unsure about: ${answer.ocrUncertain.join(", ")}.` : `The scan is only ${answer.ocrConfidence}% sure of this text.`, resolved: answer.verified, fix: "Compare with the original work, correct the text, then verify it." });
   if (words(text) < SHORT_ANSWER_WORDS) checks.push({ kind: "incomplete", text: text.trim() ? `A very short answer (${words(text)} word${words(text) === 1 ? "" : "s"}). It may be unfinished.` : "No answer text was found.", resolved: answer.verified, fix: "Check the original work for anything the scan missed." });
   const ideas = answer.teacherScore < question.maxScore || answer.aiScore < question.maxScore ? findWrongIdeas(question, text) : [];
