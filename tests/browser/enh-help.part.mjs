@@ -17,10 +17,10 @@ if (FEATURES.includes("help")) {
     check(`"Not yet" points to the bigger hint, which is now open (${w})`, await js(`return /bigger hint below/.test(document.querySelector('.did-help-answer').innerText) && !!btn('.ladder-step button', 'bigger hint')`));
     await js(`btn('.ladder-step button', 'bigger hint').click(); await wait(150);`); check(`The small hint's note still points to the bigger hint after it is used (${w})`, await js(`return /bigger hint below/.test(document.querySelector('.did-help-answer').innerText)`)); 
     check(`After the bigger hint, the example opens (${w})`, await js(`return !!btn('.ladder-step button', 'an example')`));
-    await js(`btn('details', 'Check your answer').open = true; await wait(80);`);
+    await js(`document.querySelector('details.self-check').open = true; await wait(80);`);
     check(`"Check your answer" list is shown for the question in English (${w})`, await js(`return document.querySelectorAll('.self-check li').length >= 2 && /Did you/.test(document.querySelector('.self-check').innerText)`));
     await shot(`h2-student-ladder-progress${tag}`, true); await record(`Student help progress ${w}`, { scan: true });
-    await js(`setVal(btn('.help-compose label.field', 'Language').querySelector('select'), 'de'); await wait(120); btn('details', 'Check your answer').open = true; await wait(60);`);
+    await js(`setVal(btn('.help-compose label.field', 'Language').querySelector('select'), 'de'); await wait(120); document.querySelector('details.self-check').open = true; await wait(60);`);
     check(`The same list in German when German is chosen (${w})`, await js(`return /Hast du/.test(document.querySelector('.self-check').innerText)`));
     await js(`setVal(btn('.help-compose label.field', 'Language').querySelector('select'), 'en'); await wait(120);`);
     await js(`btn('.ladder-step button', 'Ask my teacher').click(); await wait(100); const [tried, msg] = document.querySelectorAll('.ask-teacher-form textarea'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(tried, 'I coloured 3 parts of a circle.'); tried.dispatchEvent(new Event('input', { bubbles: true })); set.call(msg, 'Which number is the whole?'); msg.dispatchEvent(new Event('input', { bubbles: true })); await wait(60); btn('.ask-teacher-form button', 'Send to my teacher').click(); await wait(150);`);
