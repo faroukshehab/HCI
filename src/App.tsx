@@ -1399,7 +1399,7 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
         <li><b>Topics to practise:</b> {confirmedGaps.length ? confirmedGaps.map((topic) => getTopicLabel(data, topic)).join(", ") : "none"}{dismissedGaps.length ? ` · not shared: ${dismissedGaps.map((topic) => getTopicLabel(data, topic)).join(", ")}` : ""}</li>
         <li><b>Areas you are following up:</b> {confirmedFlags.length ? confirmedFlags.map((flag) => getTopicLabel(data, flag.topicKey)).join(", ") : "none"}</li>
         <li><b>Personal message:</b> {submission.overallFeedback?.trim() ? `“${submission.overallFeedback.trim().slice(0, 90)}${submission.overallFeedback.trim().length > 90 ? "…" : ""}”` : "none"}</li>
-        <li><b>Notification:</b> {firstName} {hasParent ? "and their parent are" : "is"} notified that the result is ready.</li>
+        <li><b>Notification:</b> {hasParent ? `${firstName} and their parent are notified that the result is ready.` : `${firstName} is notified that the result is ready. No parent account is linked to ${firstName}, so no parent is notified.`}</li>
       </ul>
       {overallUnsaved && <p className="confirm-warning" role="alert"><Icon name="alert" size={16}/><span>You typed a personal message that isn’t saved, so it won’t be shared. Choose “Cancel”, then “Save message” to include it.</span></p>}
       <p className="confirm-note">They see only the marks and comments you approved, not the AI’s explanations or any AI suggestion you changed. You can reopen and correct this result later.</p>
@@ -2563,7 +2563,7 @@ export default function App() {
       return addNotification(withResult, resultNotification(withResult, next)).data;
     });
     const name = getStudent(data, target.studentId).name;
-    toast(`${target.reopened ? "Corrected result shared" : "Results shared"} with ${name}. ${name.split(" ")[0]}${target.studentId === DEMO_PARENT_CHILD_ID ? " and their parent have" : " has"} been notified.`);
+    toast(`${target.reopened ? "Corrected result shared" : "Results shared"} with ${name}. ${target.studentId === DEMO_PARENT_CHILD_ID ? `${name.split(" ")[0]} and their parent have been notified.` : `${name.split(" ")[0]} has been notified (no parent account is linked).`}`);
     setReviewing(false);
     setSelectedSubmissionId(null);
     // Fix M49 (H4, H1): sharing always returns to Review submissions with no old search, so the list shows everything.
