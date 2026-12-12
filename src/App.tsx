@@ -54,7 +54,6 @@ import {
 } from "./assessmentData";
 import { BALANCE_PRESETS, CONFIDENCE_LEVELS, DIFFICULTY_LEVELS, OUTCOMES, PATTERN_RULE, answerOutcome, assignmentState, balanceSuggestions, currentParentRead, languagesFor, questionBank, helpByQuestion, helpForQuestion, parentProgress, type ParentTopicStatus, ladderState, stepAllowed, stepOf, LADDER, type LadderStep, classAverage, difficultyCounts, difficultyOf, isBalanced, targetCounts, templateDuplicates, type BalancePreset, type BalanceSuggestion, confidenceGrid, confidencePatterns, confidenceRows, rowMatches, singleSignals, studentConfidenceSummary, type AnswerOutcome, type ConfidencePattern, type ConfidenceRow } from "./insights";
 import { getHelpText, getSelfCheck } from "./helpContent";
-import { STUDY_VERSION_LABEL } from "./studyVersion";
 import { NOTIFICATION_WORDS, SENDABLE_KINDS, addNotification, assignedNotification, markNotificationsRead, notificationsFor, replyNotification, resultNotification, sentTo, teacherNotification, unreadCount, type StudentNotificationView } from "./notifications";
 import { answerChecks, markBreakdown, needsAttention, openChecks, reviewProgress } from "./review";
 import { LOW_RESULT, PRIORITY_WORDS, SECURE, STATUS_WORDS, SUPPORT_KIND_WORDS, WEAK_TOPIC, classOverview, flaggedStudents, studentSupport, topicInsights, type Evidence, type Recommendation, type SupportPriority, type SupportStatus, type TopicInsight } from "./support";
@@ -149,7 +148,6 @@ function Sidebar({ active, setActive, role, setRole, counts, onOpenHelp, onOpenT
       <div className="sidebar-bottom">
         <Button className="demo-link" onClick={onOpenTaskHelp}><Icon name="help" size={16}/> Help with tasks</Button>
         <Button className="demo-link" onClick={onOpenHelp}><Icon name="sparkles" size={16}/> How the demo works</Button>
-        <p className="study-version">{STUDY_VERSION_LABEL}</p>
         <div className="role-switch" role="group" aria-label="Demo role"><small>Viewing as</small><div>{["Teacher", "Student", "Parent"].map((item) => <Button key={item} className={role === item ? "selected" : ""} aria-pressed={role === item} onClick={() => setRole(item)}>{item}</Button>)}</div></div>
       </div>
     </aside>
