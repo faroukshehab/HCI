@@ -1429,3 +1429,6 @@ html:has(.step-bar) { scroll-padding-bottom: 0; }
 .notification-how { margin: 0; padding: 0 10px 8px; font-size: var(--fs-sm); color: var(--text-2); }
 .words-to-know { margin: 6px 0 0; font-size: var(--fs-sm); color: var(--text-2); }
 .added-words-note { display: flex; gap: 6px; align-items: flex-start; margin: 6px 0 0; font-size: var(--fs-sm); color: var(--warn); }
+.sort-header { all: unset; cursor: pointer; font: inherit; color: inherit; border-radius: 4px; }
+.sort-header:hover { text-decoration: underline; }
+.sort-header:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }

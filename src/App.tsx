@@ -888,10 +888,15 @@ function TeacherStudents({ data, searchTerm, onSearch, onReview, onProfile }: { 
     const latestShared = [...published].sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""))[0];
     return { student, published, average, needsReview, latestShared };
   });
+  // B+ M74 (H7): each column header sorts the list; selecting it again reverses the order.
+  const [sort, setSort] = useState<{ key: "name" | "shared" | "average" | "status"; dir: 1 | -1 }>({ key: "name", dir: 1 });
+  const statusOf = (row: (typeof rows)[number]) => row.needsReview ? queueState(data, row.needsReview) : "Up to date";
+  rows.sort((a, b) => { const v = sort.key === "name" ? a.student.name.localeCompare(b.student.name) : sort.key === "shared" ? a.published.length - b.published.length : sort.key === "average" ? (a.average ?? -1) - (b.average ?? -1) : statusOf(a).localeCompare(statusOf(b)); return (v || a.student.name.localeCompare(b.student.name)) * sort.dir; });
+  const sortHeader = (key: typeof sort.key, label: string) => <span role="columnheader" aria-sort={sort.key === key ? (sort.dir === 1 ? "ascending" : "descending") : "none"}><button type="button" className="sort-header" onClick={() => setSort((current) => ({ key, dir: current.key === key ? (current.dir === 1 ? -1 : 1) : (key === "name" || key === "status" ? 1 : -1) }))}>{label}<span aria-hidden="true">{sort.key === key ? (sort.dir === 1 ? " ▲" : " ▼") : " ↕"}</span></button></span>;
   return <div className="page">
     <PageHead title="Students" sub={`${data.students.length} students in Grade 4B. Select a name to open the profile.`}><SearchBox value={searchTerm} onChange={onSearch} label="Search students"/></PageHead>
     <section className="card card-flush student-table" role="table" aria-label="Students">
-      <div className="student-table-row head" role="row"><span role="columnheader">Student</span><span role="columnheader">Shared</span><span role="columnheader">Average</span><span role="columnheader">Status</span><span role="columnheader"><span className="sr-only">Action</span></span></div>
+      <div className="student-table-row head" role="row">{sortHeader("name", "Student")}{sortHeader("shared", "Shared")}{sortHeader("average", "Average")}{sortHeader("status", "Status")}<span role="columnheader"><span className="sr-only">Action</span></span></div>
       {rows.map(({ student, published, average, needsReview, latestShared }) => { const state = needsReview ? queueState(data, needsReview) : "Up to date"; return <div className="student-table-row" role="row" key={student.id}>
         <span role="cell" className="student-cell"><Avatar initials={student.initials} color={student.color}/><span><button type="button" className="student-link" onClick={() => onProfile(student.id)}>{student.name}</button><small>Age {student.age}{(() => { const practice = (data.practiceLog ?? []).filter((entry) => entry.studentId === student.id); return practice.length ? ` · practised at home ${practice.length}×` : ""; })()}</small></span></span>
         <span role="cell">{published.length}</span>
