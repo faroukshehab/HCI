@@ -2105,7 +2105,7 @@ function StudentProgress({ data, openId, onOpen, onPractise }: { data: Assessmen
     const felt = studentConfidenceSummary(confidenceRows(data, { submissionIds: [open.id], sharedOnly: true }));
     const feltLines = [
       felt.sureAndRight ? `You felt very sure and got ${felt.sureAndRight === 1 ? "1 question" : `${felt.sureAndRight} questions`} fully right. Great work!` : "",
-      felt.unsureButRight ? `You weren’t sure, but you got ${felt.unsureButRight === 1 ? "1 question" : `${felt.unsureButRight} questions`} fully right. You know more than you think!` : "",
+      felt.unsureButRight ? `You felt only “a bit sure” or “not sure” about ${felt.unsureButRight === 1 ? "1 question" : `${felt.unsureButRight} questions`}, but got ${felt.unsureButRight === 1 ? "it" : "them"} fully right. You know more than you think!` : "",
       felt.toLookAgain ? `Your teacher’s comments show the next step for ${felt.toLookAgain === 1 ? "1 question" : `${felt.toLookAgain} questions`}.` : "",
     ].filter(Boolean);
     return <div className="page page-narrow">
