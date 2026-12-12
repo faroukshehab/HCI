@@ -78,6 +78,28 @@ Text sizes are from the final census of every page at 1280 × 800 (same script a
 - After the design-only fixes M01–M74, the evaluators re-checked their own findings: **27 fixed, 26 partly fixed, 18 still present**.
 - What remains is 19 problems at severity 2 and 25 at severity 1, with **none at severity 3 or 4**. The problems not fixed need system or content changes, which the golden rule forbids.
 
+**Heuristic coverage: A vs B.** Design A was audited the same way as B: three other independent blind evaluators, each on its own fresh copy of A, used the same 31 screens and states and the same merge rule (a cell is a violation if any evaluator found one, at the highest severity). **Design A is intentionally left unchanged:** it is the study's baseline, so nothing found in A was fixed. B's figures are after its fixes and the evaluators' re-check.
+
+<div style="break-inside: avoid; page-break-inside: avoid;">
+<table>
+<colgroup><col style="width:7%"><col style="width:12%"><col style="width:11%"><col style="width:12%"><col style="width:11%"><col style="width:47%"></colgroup>
+<thead><tr><th>Heuristic</th><th>A: OK / violation / N/A (of 31)</th><th>A violations, sev 3 / 2 / 1</th><th>B: OK / violation / N/A (of 31)</th><th>B violations, sev 3 / 2 / 1</th><th>Example B changes that address A's violations</th></tr></thead><tbody>
+<tr><td>H1</td><td>17 / 14 / 0</td><td>1 / 9 / 4</td><td>23 / 8 / 0</td><td>0 / 5 / 3</td><td>M50 new pages open at the top; M11 bell count; M14 full upload list; B-08, B-21, B-26</td></tr>
+<tr><td>H2</td><td>13 / 17 / 1</td><td>2 / 4 / 11</td><td>18 / 13 / 0</td><td>0 / 6 / 7</td><td>M18 concern shown next to low averages; M22 gap heading; M42 plain send-dialog text; B-10</td></tr>
+<tr><td>H3</td><td>21 / 10 / 0</td><td>2 / 8 / 0</td><td>25 / 6 / 0</td><td>0 / 5 / 1</td><td>M10 panel closes with Escape / outside click; B-15 "Leave without sending?"; B-17</td></tr>
+<tr><td>H4</td><td>9 / 22 / 0</td><td>1 / 21 / 0</td><td>14 / 17 / 0</td><td>0 / 6 / 11</td><td>B-01 / M07 one verb for sharing; M15 clear buttons in "Cancel this correction?"; M16 one date format; M21</td></tr>
+<tr><td>H5</td><td>13 / 9 / 9</td><td>5 / 3 / 1</td><td>16 / 4 / 11</td><td>0 / 2 / 2</td><td>M01 verifying text no longer approves the mark; M13 duplicate-upload warning; M06 unsaved message; M28; B-18</td></tr>
+<tr><td>H6</td><td>21 / 9 / 1</td><td>6 / 3 / 0</td><td>25 / 6 / 0</td><td>0 / 1 / 5</td><td>M12 dates and titles on review rows; M36 results named by assessment; B-13, B-16, B-23</td></tr>
+<tr><td>H7</td><td>24 / 2 / 5</td><td>0 / 0 / 2</td><td>26 / 1 / 4</td><td>0 / 0 / 1</td><td>B-19 "Verify and go to next"; B-16 direct "Send my work"; M14 sorted student list</td></tr>
+<tr><td>H8</td><td>21 / 9 / 1</td><td>0 / 2 / 7</td><td>24 / 7 / 0</td><td>0 / 1 / 6</td><td>B-02, B-12 type scale and 44–48 px targets; M03 toasts no longer cover buttons; M61</td></tr>
+<tr><td>H9</td><td>12 / 1 / 18</td><td>0 / 1 / 0</td><td>14 / 1 / 16</td><td>0 / 1 / 0</td><td>M37 disabled send button says why; B-06 upload footer names what is missing; B-27</td></tr>
+<tr><td>H10</td><td>24 / 5 / 2</td><td>0 / 5 / 0</td><td>26 / 2 / 3</td><td>0 / 2 / 0</td><td>B-11 "What this means" notes; B-27 empty states explain what will appear</td></tr>
+<tr><td><strong>All (310 cells)</strong></td><td><strong>175 / 98 / 37</strong></td><td><strong>17 / 56 / 25</strong></td><td><strong>211 / 65 / 34</strong></td><td><strong>0 / 29 / 36</strong></td><td></td></tr>
+</tbody></table>
+</div>
+
+Across the 310 screen × heuristic cells, A has 98 violation cells (17 of them at severity 3) and B has 65 (none at severity 3); B has fewer violation cells on every heuristic except H9 (1 each), and neither design has a severity-4 problem. Before its own fixes M01–M74, B had 94 violation cells, so most of the gap comes from those fixes (full matrices in `heuristic-audit-design-a-independent.md` and `heuristic-audit-design-b-independent.md`).
+
 <div style="break-inside: avoid; page-break-inside: avoid;">
 <p><strong>Before / after (1440 px wide)</strong></p>
 <p><em>Figure 1. T1 upload confirmation: Design A (left) and Design B (right). B adds a visible stepper, a "Change" link on each row and larger rating targets (B-06, B-17).</em></p>
@@ -283,7 +305,7 @@ This conclusion is limited to the simulated responses. It shows that the experim
   10. I needed to learn a lot of things before I could get going with this system.
 - Page 3: "Anything that was confusing or that you liked?" (optional).
 
-**Supporting files** in `docs/ms4/`: `study-protocol.md` (run log, void rows, row selection), `sus-jamovi.csv`, `design-b-changelog.md`, `heuristic-evaluation-design-a.md`, `heuristic-audit-design-b-independent.md`, `screenshots/`.
+**Supporting files** in `docs/ms4/`: `study-protocol.md` (run log, void rows, row selection), `sus-jamovi.csv`, `design-b-changelog.md`, `heuristic-evaluation-design-a.md`, `heuristic-audit-design-a-independent.md`, `heuristic-audit-design-b-independent.md`, `screenshots/`.
 
 ---
 
