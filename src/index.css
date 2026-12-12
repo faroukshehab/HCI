@@ -1432,3 +1432,6 @@ html:has(.step-bar) { scroll-padding-bottom: 0; }
 .sort-header { all: unset; cursor: pointer; font: inherit; color: inherit; border-radius: 4px; }
 .sort-header:hover { text-decoration: underline; }
 .sort-header:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.queue-legend { margin: 0 0 8px; }
+/* B+ M26 (H2): Student and Assessment are stacked in the upload dialog so long assessment names are not cut off at 1280 px. */
+.upload-dialog .field-row { display: grid; grid-template-columns: 1fr; }
