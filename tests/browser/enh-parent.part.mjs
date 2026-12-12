@@ -25,8 +25,8 @@ if (FEATURES.includes("parent")) {
     await js(`const s = btn('.page-head select', ''); s.value = 'de'; s.dispatchEvent(new Event('change', { bubbles: true })); await wait(120);`);
     check(`Activities switch to German (${w})`, await js(`const a = document.querySelector('.activity'); return a.getAttribute('lang') === 'de' && /Sie brauchen/.test(a.innerText) && a.open && !document.querySelectorAll('.activity')[1]?.open`));
     await shot(`p5-parent-practise-german${tag}`, true);
-    await js(`btn('.activity-card', 'Plant vocabulary').querySelector('.activity-foot button').click(); await wait(150);`);
-    check(`"We practised this" is counted (${w})`, await js(`return /Practised 2×/.test(btn('.activity-card', 'Plant vocabulary').querySelector('.activity-foot').innerText)`));
+    await js(`btn('.activity-card', 'Pflanzenwortschatz').querySelector('.activity-foot button').click(); await wait(150);`);
+    check(`"We practised this" ("Wir haben das geübt" in German) is counted (${w})`, await js(`return /2× geübt/.test(btn('.activity-card', 'Pflanzenwortschatz').querySelector('.activity-foot').innerText)`));
     // Teacher sees the note and the practice; nothing else changes
     await js(`await role('Teacher'); await go('Help requests')`);
     const notes = await js(`return [...document.querySelectorAll('.parent-note')].map(n => n.innerText.replace(/\\n/g, ' '))`);
