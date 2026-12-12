@@ -1164,11 +1164,27 @@ function ReviewWorkspace({ data, submission, routeQuestion, onQuestionChange, on
   const earlierSupport = studentSupport(data, submission.studentId);
   const recurring = [...new Set([...thisWrongIdeas.filter((idea) => earlierSupport.wrongIdeas.some((earlier) => earlier.label === idea)), ...earlierSupport.wrongIdeas.filter((idea) => idea.count >= 2).map((idea) => idea.label)])];
   const markChanges = questions.flatMap((question, index) => (submission.answers.find((item) => item.questionId === question.id)?.markHistory ?? []).map((change) => ({ ...change, index })));
-  const suggestedMessage = () => [
-    `Well done, ${firstName}!`,
-    strengths.length ? `You did really well in ${strengths.slice(0, 2).join(" and ").toLowerCase()}.` : "Thank you for working so carefully.",
-    toImprove.length ? `Next, let’s practise ${toImprove.slice(0, 2).join(" and ").toLowerCase()} together.` : "Keep up the great work!",
-  ].join(" ");
+  // B+ (M05, H2): the suggestion is in the language the child wrote in, fits the score, and leaves out gaps the teacher dismissed.
+  const dismissedLabels = (submission.learningGaps ?? []).filter((topic) => submission.learningGapDecisions?.[topic] === "dismissed").map((topic) => getTopicLabel(data, topic));
+  const suggestedMessage = () => {
+    const practise = toImprove.filter((label) => !dismissedLabels.includes(label)).slice(0, 2);
+    const good = strengths.slice(0, 2);
+    const score = getSubmissionProgress(data, submission);
+    if (language === "de") {
+      const and = (list: string[]) => list.join(" und ");
+      return [
+        score >= 75 ? `Sehr gut gemacht, ${firstName}!` : score >= 50 ? `Gute Arbeit, ${firstName}!` : `Danke für deine Arbeit, ${firstName}.`,
+        good.length ? `Bei ${and(good)} warst du richtig stark.` : score >= 50 ? "Du hast sorgfältig gearbeitet." : "Du hast es versucht, und das ist wichtig.",
+        practise.length ? `Als Nächstes üben wir zusammen ${and(practise)}.` : score >= 75 ? "Mach weiter so!" : "Wir schauen uns die Aufgaben zusammen noch einmal an.",
+      ].join(" ");
+    }
+    const and = (list: string[]) => list.join(" and ").toLowerCase();
+    return [
+      score >= 75 ? `Well done, ${firstName}!` : score >= 50 ? `Good work, ${firstName}.` : `Thank you for your work, ${firstName}.`,
+      good.length ? `You did really well in ${and(good)}.` : score >= 50 ? "Thank you for working so carefully." : "You kept trying, and that matters.",
+      practise.length ? `Next, let’s practise ${and(practise)} together.` : score >= 75 ? "Keep up the great work!" : "Let’s look at these questions again together.",
+    ].join(" ");
+  };
   const saveOverall = () => { if (locked) return; if (overallDraft === (submission.overallFeedback ?? "")) { toast("Your personal message is already saved."); return; } edit(submission.id, (current) => ({ ...current, overallFeedback: overallDraft.trim() ? overallDraft : undefined })); toast(overallDraft.trim() ? "Personal message saved. It is shared with the result." : "Personal message removed."); };
   const markLabel = !answer ? "" : locked ? "Shared mark" : answer.markSource === "teacher" ? (differsFromAi ? "Changed by you" : "Approved by you") : "AI draft · not approved yet";
   return <div className="review-page">
