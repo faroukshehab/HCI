@@ -481,7 +481,7 @@ function TeacherQueue({ data, searchTerm, onSearch, onReview, onUpload }: { data
   const tabs: { id: typeof tab; label: string }[] = [{ id: "review", label: "To review" }, { id: "ready", label: "Ready to share" }, { id: "shared", label: "Shared" }];
   return <div className="page">
     <PageHead title="Review submissions"><Button className="secondary-button" onClick={() => setUploading(true)}><Icon name="upload" size={16}/> Upload student work</Button><SearchBox value={searchTerm} onChange={onSearch} label="Search by student or assessment"/></PageHead>
-    {uploading && <TeacherUploadDialog data={data} onUpload={onUpload} onClose={() => setUploading(false)}/>}
+    {uploading && <TeacherUploadDialog data={data} onUpload={(fileName, language, assignmentId) => { onUpload(fileName, language, assignmentId); /* B+ M49 (H4): the new work must be visible where the message says it appears */ if (searchTerm.trim()) onSearch(""); setTab("review"); setSubFilter("all"); }} onClose={() => setUploading(false)}/>}
     <div className="tab-bar"><div className="tabs" role="group" aria-label="Filter submissions">{tabs.map((item) => <Button key={item.id} className={tab === item.id ? "selected" : ""} onClick={() => setTab(item.id)}>{item.label}<span className="count">{count(item.id)}</span></Button>)}</div>
       {tab === "review" && <label className="inline-select">Show<select value={subFilter} onChange={(event) => setSubFilter(event.target.value as typeof subFilter)}><option value="all">All</option><option value="action">Needs a decision</option><option value="ocr">Scanned text to check</option></select></label>}
     </div>
