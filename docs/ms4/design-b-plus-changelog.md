@@ -101,13 +101,22 @@ Each evaluator (E1, E2, E3) re-checked only their own remaining violation cells 
 | H5 | 9 | 16 / 4 / 11 | 17 / 3 / 11 | 1 / 2 |
 | H6 | 9 | 25 / 6 / 0 | 26 / 5 / 0 | 1 / 4 |
 | H7 | 2 | 26 / 1 / 4 | 27 / 0 / 4 | 0 / 0 |
-| H8 | 9 | 24 / 7 / 0 | 27 / 4 / 0 | 0 / 4 |
+| H8 | 9 | 24 / 7 / 0 | 29 / 2 / 0 | 0 / 2 |
 | H9 | 1 | 14 / 1 / 16 | 14 / 1 / 16 | 0 / 1 |
 | H10 | 5 | 26 / 2 / 3 | 27 / 1 / 3 | 0 / 1 |
-| **All 310 cells** | **98** | **211 / 65 / 34** | **240 / 36 / 34** | **8 / 28** |
+| **All 310 cells** | **98** | **211 / 65 / 34** | **242 / 34 / 34** | **8 / 26** |
 
-What the 36 remaining cells (35 open findings) are about:
+What the 34 remaining cells (34 open findings) are about:
 - **Kept on purpose by the rules (grading, visibility, the publish gate):** generated feedback that reads like the wrong advice (E2-46, E3-43); parents see comments without the child's answers (E2-52); verifying text also approves the shown mark and feedback (E2-03); a typo fix still forces a mark choice (E2-08); a correction can still raise the AI suggestion (E2-05, now warned); an unchanged reopened result can still be re-shared (E3-29, now warned).
 - **No undo for things another person already received** (needs a recall rule, future work): sent messages, replies and parent notes (E3-15, E3-34, E1-43, E2-56); assignments cannot be withdrawn (E1-30, E3-25); repeated "We practised this" on one day (E1-40, E2-54, now undoable).
-- **Fixes here that did not fully work:** M48 warns only when a decided gap is reset, not when the gap disappears (E2-13); M26 stacked the fields, but the upload dialog's select still cuts long names (E3-27). These were not changed after the re-check, so the table above stays valid.
+- **A fix here that did not fully work:** M48 warns only when a decided gap is reset, not when the gap disappears (E2-13). A second attempt was reverted after the re-check (see below).
 - **Smaller wording and layout leftovers (severity 1):** toasts can still cover a control for a moment (E1-04, E2-06); the left-column chips still appear and disappear (E2-41); counters repeat the same number (E1-25); "Verified ✓ · re-verify after changes" mixes status and action (E2-07); some seeded items are named by unit only (E1-37, E3-38); German leftovers and translation of free text (E1-06, E2-38, E2-45); and others (E1-33, E1-35, E2-29, E2-37, E2-47, E2-48, E2-50, E3-02).
+
+## Second round (Dec 13): M26 and M48 only
+
+| ID | Heuristic | Change | Commit | Re-check |
+|---|---|---|---|---|
+| M26 | H2 | The stacked-fields rule named `.upload-dialog`, but the teacher upload dialog is `.confirm-dialog.teacher-upload`, so it never applied. The rule now names it, the dialog is a little wider, options start with the assessment's own title, and the full chosen name is shown under the menu. | `2d9ec79` | E3: E3-27 fixed; T2 × H8 and T7 × H8 now OK (every student and assessment choice checked at 1440×900 and 1280×800) |
+| M48 | H1 | Warning when a decided gap disappears or comes back, shown after the "Mark saved" notice (which replaced earlier warnings). | `a5621aa`, reverted in `ca9611d` | E2: still only "Mark saved" seen on Omar's Fractions result; T6 × H1 stays V2. The warning depends on save timing, so it was reverted. |
+
+The table above includes this round: H8 went from 4 to 2 violation cells, and the total from 36 to 34. Only E3's two cells and E2's one cell were re-checked.
