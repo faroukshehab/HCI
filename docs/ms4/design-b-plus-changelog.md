@@ -51,7 +51,7 @@ The SUS study tested B at `5a6521a`; nothing here changes the study, its data or
 
 ## Test-only commits
 
-These commits change only expected texts or selectors in the browser tests, because a fix above changed what is on screen. No check was removed or loosened; one check was added (the M01 unsure-text prompt).
+These commits change only expected texts or selectors in the browser tests, because a fix above changed what is on screen. No check was removed or loosened; one check was added (the M01 unsure-text prompt). Final run on this branch: typecheck OK, 15 of 15 data suites, 658 of 660 browser checks (the 2 failures are the known date-dependent checks for the Dec 1 due date, also failing on B).
 
 | Commit | Why |
 |---|---|
@@ -59,6 +59,8 @@ These commits change only expected texts or selectors in the browser tests, beca
 | `55898c4` | M01 split "Save correction" from verifying. The helper saves an unsaved correction first, as a user would. |
 | `77c01b0` | M45 expected text: "you corrected the text after setting 4/4, so the AI checked it again". |
 | `14eb618` | M44 shows the mark status once, in the score card; two S1 checks now read it there. |
+| `f46965c` | M38 retitles the self-check list for work already sent; three steps open it by its class instead of its title. |
+| `cd50cdc` | M40 shows German card labels when "Deutsch" is chosen; the practice-count check looks for "Pflanzenwortschatz" and "2× geübt". |
 
 ## Not changed, and why
 
